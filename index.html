@@ -1,0 +1,2688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MYNS SOLAR — Business Suite & Quote Studio</title>
+  <!-- PWA & Mobile Web App Meta Tags -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#1F3A52" />
+  <!-- Inline SVG App Icon / Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231F3A52'/%3E%3Ccircle cx='38' cy='22' r='10' fill='%23E6A832'/%3E%3Cpolygon points='12,44 22,28 46,28 38,44' fill='%231F3A52' stroke='%23FFFFFF' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M24 28L20 44M34 28L30 44M16 36H42' stroke='%23E6A832' stroke-width='2'/%3E%3C/svg%3E" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              DEFAULT: '#1F3A52',
+              dark: '#15283A',
+              light: '#2D506E'
+            },
+            amberbrand: {
+              DEFAULT: '#E6A832',
+              dark: '#C98F21',
+              light: '#F5CE7A'
+            },
+            cream: {
+              DEFAULT: '#F7EFE2',
+              dark: '#EDE0CA'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F7EFE2;
+      color: #1F3A52;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+    .glass-header {
+      background: rgba(31, 58, 82, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .bottom-nav-glass {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .nav-active-desktop {
+      background: #E6A832;
+      color: #15283A !important;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(230, 168, 50, 0.35);
+    }
+    .nav-active-mobile {
+      color: #1F3A52 !important;
+      font-weight: 700;
+    }
+    .nav-active-mobile .nav-pill {
+      background: #F7EFE2;
+      color: #E6A832;
+    }
+    .toast-enter {
+      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes slideUp {
+      from { transform: translate(-50%, 16px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .shake { animation: shake 0.28s ease-in-out; }
+    /* Print-only view */
+    #print-area { display: none; }
+    @media print {
+      body > *:not(#print-area) { display: none !important; }
+      #print-area {
+        display: block !important;
+        background: #ffffff !important;
+        color: #1F3A52 !important;
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ========================================== -->
+  <!-- LOGIN GATE OVERLAY                         -->
+  <!-- ========================================== -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-navy-dark via-navy to-navy-light">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/15">
+      <!-- Top Brand Accent -->
+      <div class="h-1.5 w-full flex">
+        <div class="w-3/5 bg-navy"></div>
+        <div class="w-2/5 bg-amberbrand"></div>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-6">
+        <!-- Logo & Heading -->
+        <div class="flex flex-col items-center text-center space-y-2">
+          <div class="w-16 h-16 rounded-2xl bg-navy flex items-center justify-center shadow-lg border border-amberbrand/40">
+            <svg class="w-10 h-10" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="26" cy="12" r="6" fill="#E6A832" />
+              <path d="M26 2V4M26 20V22M36 12H34M18 12H16M33 5L31.5 6.5M20.5 17.5L19 19M33 19L31.5 17.5M20.5 6.5L19 5" stroke="#E6A832" stroke-width="2" stroke-linecap="round"/>
+              <polygon points="6,28 14,16 32,16 26,28" fill="#1F3A52" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+              <line x1="15" y1="16" x2="11" y2="28" stroke="#E6A832" stroke-width="1.3"/>
+              <line x1="23" y1="16" x2="19" y2="28" stroke="#E6A832" stroke-width="1.3"/>
+              <line x1="10" y1="22" x2="29" y2="22" stroke="#E6A832" stroke-width="1.3"/>
+              <path d="M16 28V33M11 33H21" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-2xl font-black tracking-tight text-navy">MYNS <span class="text-amberbrand">SOLAR</span></h1>
+            <p class="text-xs text-slate-500 font-medium">Business Suite &amp; Quote Studio • Kano, Nigeria</p>
+          </div>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+          <div id="login-error" class="hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2.5 rounded-xl text-center">
+            Invalid username or password.
+          </div>
+
+          <div>
+            <label for="login-username" class="block text-xs font-bold text-navy mb-1.5">Username</label>
+            <input id="login-username" type="text" autocomplete="username" required placeholder="Enter username" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amberbrand" />
+          </div>
+
+          <div>
+            <label for="login-password" class="block text-xs font-bold text-navy mb-1.5">Password</label>
+            <div class="relative">
+              <input id="login-password" type="password" autocomplete="current-password" required placeholder="Enter password" class="w-full pl-3.5 pr-11 py-2.5 text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amberbrand" />
+              <button type="button" onclick="togglePasswordVisibility('login-password', this)" aria-label="Toggle password visibility" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 hover:text-navy px-1.5 py-1 cursor-pointer">
+                Show
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs">
+            <label class="flex items-center gap-2 text-slate-600 cursor-pointer select-none">
+              <input id="login-remember" type="checkbox" checked class="w-4 h-4 accent-navy rounded" />
+              <span>Remember me on this device</span>
+            </label>
+          </div>
+
+          <button type="submit" class="w-full py-3 bg-navy hover:bg-navy-dark active:scale-[0.99] text-white font-extrabold text-sm rounded-xl shadow-md transition cursor-pointer">
+            Sign In to Workspace
+          </button>
+        </form>
+
+        <!-- Helpful First-Time Hint -->
+        <div class="bg-cream/80 border border-amberbrand/50 rounded-xl p-3 text-center">
+          <p class="text-[11px] font-bold text-navy">First-Time Setup Credentials</p>
+          <p class="text-[11px] text-slate-600 mt-0.5">
+            Username: <strong class="text-navy">admin</strong> &nbsp;•&nbsp; Password: <strong class="text-navy">myns2026</strong>
+          </p>
+          <p class="text-[10px] text-slate-500 mt-1">You can change these anytime in <strong>Backup &amp; Settings</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MAIN APP WORKSPACE (Hidden until login)    -->
+  <!-- ========================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col pb-20 lg:pb-8">
+
+    <!-- Top Brand Accent Strip -->
+    <div class="h-1 w-full flex shrink-0">
+      <div class="w-3/5 bg-navy"></div>
+      <div class="w-2/5 bg-amberbrand"></div>
+    </div>
+
+    <!-- Sticky Glass-Like Header -->
+    <header class="glass-header text-white sticky top-0 z-30 border-b border-white/10 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <!-- Brand Logo -->
+        <button type="button" onclick="switchTab('dashboard')" class="flex items-center gap-2.5 text-left cursor-pointer group">
+          <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+            <svg class="w-6 h-6" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="26" cy="12" r="6" fill="#E6A832" />
+              <path d="M26 2V4M26 20V22M36 12H34M18 12H16M33 5L31.5 6.5M20.5 17.5L19 19M33 19L31.5 17.5M20.5 6.5L19 5" stroke="#E6A832" stroke-width="2" stroke-linecap="round"/>
+              <polygon points="6,28 14,16 32,16 26,28" fill="#1F3A52" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+              <line x1="15" y1="16" x2="11" y2="28" stroke="#E6A832" stroke-width="1.3"/>
+              <line x1="23" y1="16" x2="19" y2="28" stroke="#E6A832" stroke-width="1.3"/>
+              <line x1="10" y1="22" x2="29" y2="22" stroke="#E6A832" stroke-width="1.3"/>
+              <path d="M16 28V33M11 33H21" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-base sm:text-lg font-black tracking-tight leading-none">
+                MYNS <span class="text-amberbrand">SOLAR</span>
+              </h1>
+              <span class="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-1.5 py-0.5 rounded-full">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-300 mt-0.5 leading-none">Kano, Nigeria • Smart Business Suite</p>
+          </div>
+        </button>
+
+        <!-- Desktop Top Navigation -->
+        <nav class="hidden lg:flex items-center gap-1 bg-white/10 p-1 rounded-xl border border-white/10">
+          <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="desktop-nav-btn nav-active-desktop text-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+            Dashboard
+          </button>
+          <button type="button" data-tab="quote" onclick="switchTab('quote')" class="desktop-nav-btn text-slate-200 hover:bg-white/10 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+            Quote Builder
+          </button>
+          <button type="button" data-tab="expenses" onclick="switchTab('expenses')" class="desktop-nav-btn text-slate-200 hover:bg-white/10 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+            Expenses
+          </button>
+          <button type="button" data-tab="inventory" onclick="switchTab('inventory')" class="desktop-nav-btn text-slate-200 hover:bg-white/10 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer relative">
+            Inventory
+            <span class="low-stock-badge hidden ml-1 bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+          </button>
+          <button type="button" data-tab="analytics" onclick="switchTab('analytics')" class="desktop-nav-btn text-slate-200 hover:bg-white/10 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+            Analytics
+          </button>
+          <button type="button" data-tab="calculator" onclick="switchTab('calculator')" class="desktop-nav-btn text-slate-200 hover:bg-white/10 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+            Sizing Calc
+          </button>
+          <button type="button" data-tab="reports" onclick="switchTab('reports')" class="desktop-nav-btn text-slate-200 hover:bg-white/10 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+            Backup
+          </button>
+        </nav>
+
+        <!-- Quick Action & Lock/Logout Buttons -->
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="openQuickAddModal()" class="bg-amberbrand hover:bg-amberbrand-dark active:scale-95 text-navy-dark font-extrabold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-md transition cursor-pointer flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span class="hidden sm:inline">Quick Add</span>
+          </button>
+          <button type="button" onclick="handleLogout()" title="Lock / Logout" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-bold px-2.5 sm:px-3 py-2 rounded-xl transition cursor-pointer flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            <span class="hidden md:inline">Lock</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-5">
+
+      <!-- ========================================== -->
+      <!-- TAB 1: DASHBOARD                           -->
+      <!-- ========================================== -->
+      <section id="tab-dashboard" class="tab-panel space-y-4">
+
+        <!-- Collapsible Financial Summary Menu (NO Total Sales Card) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-navy/10 overflow-hidden">
+          <button type="button" onclick="toggleSummaryMenu()" class="w-full flex items-center justify-between px-4 py-3 bg-navy text-white text-left cursor-pointer hover:bg-navy-dark transition">
+            <div class="flex items-center gap-2.5">
+              <div class="w-7 h-7 rounded-lg bg-amberbrand/20 text-amberbrand flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                </svg>
+              </div>
+              <div>
+                <span class="text-sm font-bold tracking-wide block leading-none">Financial Summary Menu</span>
+                <span class="text-[10px] text-slate-300">Live calculations • Updated automatically</span>
+              </div>
+            </div>
+            <span id="summary-menu-icon" class="text-xs font-bold text-amberbrand bg-white/10 px-2.5 py-1 rounded-lg">Hide ▲</span>
+          </button>
+
+          <div id="summary-menu-content" class="p-3 sm:p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3 bg-cream/50">
+            <!-- 1. Material Cost -->
+            <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200/80 border-t-4 border-t-slate-500">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Material Cost</p>
+              <p id="kpi-material-cost" class="text-base sm:text-lg font-black text-slate-800 mt-1 break-words">₦0</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">Sum of job materials</p>
+            </div>
+            <!-- 2. Total Expenses -->
+            <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200/80 border-t-4 border-t-orange-500">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Expenses</p>
+              <p id="kpi-expenses" class="text-base sm:text-lg font-black text-orange-600 mt-1 break-words">₦0</p>
+              <p id="kpi-expenses-sub" class="text-[10px] text-slate-400 mt-0.5">Job + business exp.</p>
+            </div>
+            <!-- 3. Gross Profit -->
+            <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200/80 border-t-4 border-t-sky-600">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Gross Profit</p>
+              <p id="kpi-gross-profit" class="text-base sm:text-lg font-black text-sky-700 mt-1 break-words">₦0</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">Sale − Material Cost</p>
+            </div>
+            <!-- 4. Net Profit -->
+            <div class="bg-cream rounded-xl p-3.5 shadow-sm border border-amberbrand/60 border-t-4 border-t-amberbrand">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-navy/80">Net Profit</p>
+              <p id="kpi-net-profit" class="text-base sm:text-lg font-black text-navy mt-1 break-words">₦0</p>
+              <p class="text-[10px] font-semibold text-amberbrand-dark mt-0.5">After all expenses</p>
+            </div>
+            <!-- 5. Pending Balances -->
+            <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-200/80 border-t-4 border-t-rose-500 col-span-2 sm:col-span-1">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Pending Balances</p>
+              <p id="kpi-balance" class="text-base sm:text-lg font-black text-rose-600 mt-1 break-words">₦0</p>
+              <p id="kpi-job-count" class="text-[10px] text-slate-400 mt-0.5">0 jobs recorded</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search, Filter & Sort Toolbar -->
+        <div class="bg-white rounded-2xl shadow-sm border border-navy/10 p-3.5 space-y-3">
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <div class="relative flex-1">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+              <input id="search-input" type="text" oninput="renderDashboard()" placeholder="Search quote #, client, phone, or system..." class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amberbrand" />
+            </div>
+            <select id="sort-select" onchange="renderDashboard()" class="px-3 py-2.5 text-xs sm:text-sm font-semibold border border-slate-200 rounded-xl bg-slate-50/70 text-navy focus:outline-none focus:ring-2 focus:ring-amberbrand cursor-pointer">
+              <option value="newest">Sort: Newest</option>
+              <option value="highest_profit">Sort: Highest Profit</option>
+              <option value="highest_balance">Sort: Highest Balance</option>
+            </select>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div id="status-filters" class="flex overflow-x-auto gap-1.5 pb-0.5 no-scrollbar">
+              <button type="button" data-filter="All" onclick="setStatusFilter('All')" class="filter-btn bg-navy text-white text-xs font-semibold px-3.5 py-1.5 rounded-full whitespace-nowrap cursor-pointer">All</button>
+              <button type="button" data-filter="Quoted" onclick="setStatusFilter('Quoted')" class="filter-btn bg-slate-100 text-slate-700 text-xs font-semibold px-3.5 py-1.5 rounded-full whitespace-nowrap cursor-pointer">Quoted</button>
+              <button type="button" data-filter="In Progress" onclick="setStatusFilter('In Progress')" class="filter-btn bg-slate-100 text-slate-700 text-xs font-semibold px-3.5 py-1.5 rounded-full whitespace-nowrap cursor-pointer">In Progress</button>
+              <button type="button" data-filter="Pending Balance" onclick="setStatusFilter('Pending Balance')" class="filter-btn bg-slate-100 text-slate-700 text-xs font-semibold px-3.5 py-1.5 rounded-full whitespace-nowrap cursor-pointer">Pending Balance</button>
+              <button type="button" data-filter="Completed" onclick="setStatusFilter('Completed')" class="filter-btn bg-slate-100 text-slate-700 text-xs font-semibold px-3.5 py-1.5 rounded-full whitespace-nowrap cursor-pointer">Completed</button>
+            </div>
+            <button type="button" onclick="switchTab('quote')" class="text-xs font-bold text-navy bg-cream hover:bg-amberbrand/40 border border-amberbrand/60 px-3 py-1.5 rounded-xl cursor-pointer transition">
+              + Create Invoice / Pic
+            </button>
+          </div>
+        </div>
+
+        <!-- Jobs Cards Grid -->
+        <div id="jobs-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        <div id="no-jobs-msg" class="hidden bg-white rounded-2xl p-10 text-center border border-dashed border-slate-300">
+          <p class="text-sm font-bold text-navy">No matching jobs or quotes found.</p>
+          <p class="text-xs text-slate-500 mt-1">Tap "+ Quick Add" or open "Quote Builder" to create a new one.</p>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- TAB 2: ADVANCED QUOTE / INVOICE BUILDER    -->
+      <!-- ========================================== -->
+      <section id="tab-quote" class="tab-panel hidden space-y-4">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+          <!-- Left Column: Builder Controls -->
+          <div class="xl:col-span-6 bg-white rounded-2xl shadow-sm border border-navy/10 p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h2 class="text-lg font-extrabold text-navy">Quote / Invoice Builder</h2>
+                <p class="text-xs text-slate-500">Write an itemized invoice &amp; send directly to WhatsApp as a PNG picture.</p>
+              </div>
+              <!-- Doc Type Toggle -->
+              <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0">
+                <button type="button" id="qb-type-quote" onclick="setDocType('Quotation')" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-navy text-white transition cursor-pointer">Quote</button>
+                <button type="button" id="qb-type-invoice" onclick="setDocType('Invoice')" class="px-3 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-navy transition cursor-pointer">Invoice</button>
+              </div>
+            </div>
+
+            <!-- Quote Meta -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="qb-quote-no" class="block text-[11px] font-bold text-navy mb-1">Quote / Invoice #</label>
+                <input id="qb-quote-no" type="text" oninput="renderInvoicePreview()" class="w-full px-3 py-2 text-sm font-bold text-amberbrand-dark bg-cream/60 border border-amberbrand/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-amberbrand" />
+              </div>
+              <div>
+                <label for="qb-issue-date" class="block text-[11px] font-bold text-navy mb-1">Issue Date</label>
+                <input id="qb-issue-date" type="date" oninput="renderInvoicePreview()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amberbrand" />
+              </div>
+              <div>
+                <label for="qb-due-date" class="block text-[11px] font-bold text-navy mb-1">Valid Until / Due</label>
+                <input id="qb-due-date" type="date" oninput="renderInvoicePreview()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amberbrand" />
+              </div>
+            </div>
+
+            <!-- Client Info -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div>
+                <label for="qb-client-name" class="block text-[11px] font-bold text-navy mb-1">Client Name *</label>
+                <input id="qb-client-name" type="text" oninput="renderInvoicePreview()" placeholder="e.g. Alhaji Musa Abdullahi" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amberbrand" />
+              </div>
+              <div>
+                <label for="qb-client-phone" class="block text-[11px] font-bold text-navy mb-1">Client Phone (WhatsApp)</label>
+                <div class="flex gap-1.5">
+                  <input id="qb-client-phone" type="tel" oninput="renderInvoicePreview()" placeholder="e.g. 08031234567" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amberbrand" />
+                  <button type="button" onclick="pickContactForBuilder()" title="Pick from Android Contacts" class="shrink-0 px-2.5 py-2 bg-cream hover:bg-amberbrand/30 text-navy border border-amberbrand/60 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="sm:col-span-2">
+                <label for="qb-client-address" class="block text-[11px] font-bold text-navy mb-1">Client Address / Location</label>
+                <input id="qb-client-address" type="text" oninput="renderInvoicePreview()" placeholder="e.g. Dorayi, Kano State" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amberbrand" />
+              </div>
+            </div>
+
+            <!-- Quick Add Presets -->
+            <div class="space-y-1.5 pt-1">
+              <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Quick-Add Solar Presets</p>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="addPresetItem('5kVA Hybrid Inverter', 1, 680000)" class="text-[11px] font-semibold bg-slate-100 hover:bg-cream text-navy border border-slate-200 hover:border-amberbrand px-2.5 py-1 rounded-lg cursor-pointer">+ 5kVA Inverter</button>
+                <button type="button" onclick="addPresetItem('550W Solar Panel (Mono)', 4, 105000)" class="text-[11px] font-semibold bg-slate-100 hover:bg-cream text-navy border border-slate-200 hover:border-amberbrand px-2.5 py-1 rounded-lg cursor-pointer">+ 550W Panel</button>
+                <button type="button" onclick="addPresetItem('5kWh Lithium Battery', 1, 1450000)" class="text-[11px] font-semibold bg-slate-100 hover:bg-cream text-navy border border-slate-200 hover:border-amberbrand px-2.5 py-1 rounded-lg cursor-pointer">+ 5kWh Lithium</button>
+                <button type="button" onclick="addPresetItem('Mounting & Accessories', 1, 120000)" class="text-[11px] font-semibold bg-slate-100 hover:bg-cream text-navy border border-slate-200 hover:border-amberbrand px-2.5 py-1 rounded-lg cursor-pointer">+ Accessories</button>
+                <button type="button" onclick="addPresetItem('Installation & Labor', 1, 95000)" class="text-[11px] font-semibold bg-slate-100 hover:bg-cream text-navy border border-slate-200 hover:border-amberbrand px-2.5 py-1 rounded-lg cursor-pointer">+ Labor</button>
+              </div>
+            </div>
+
+            <!-- Line Items -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <p class="text-[11px] font-bold text-navy uppercase tracking-wider">Itemized Line Items</p>
+                <button type="button" onclick="addQuoteItemRow()" class="text-xs font-bold text-navy bg-cream hover:bg-amberbrand/40 border border-amberbrand/50 px-2.5 py-1 rounded-lg cursor-pointer">+ Add Row</button>
+              </div>
+              <div id="qb-items-container" class="space-y-2"></div>
+            </div>
+
+            <!-- Discount, VAT, Deposit & Material Cost -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-slate-100">
+              <div>
+                <label for="qb-discount" class="block text-[11px] font-bold text-navy mb-1">Discount (₦)</label>
+                <input id="qb-discount" type="number" min="0" step="any" value="0" oninput="renderInvoicePreview()" class="w-full px-2.5 py-2 text-sm border border-slate-200 rounded-xl" />
+              </div>
+              <div>
+                <label for="qb-vat" class="block text-[11px] font-bold text-navy mb-1">VAT / Tax (%)</label>
+                <input id="qb-vat" type="number" min="0" step="any" value="0" oninput="renderInvoicePreview()" class="w-full px-2.5 py-2 text-sm border border-slate-200 rounded-xl" />
+              </div>
+              <div>
+                <label for="qb-paid" class="block text-[11px] font-bold text-navy mb-1">Deposit Paid (₦)</label>
+                <input id="qb-paid" type="number" min="0" step="any" value="0" oninput="renderInvoicePreview()" class="w-full px-2.5 py-2 text-sm border border-slate-200 rounded-xl" />
+              </div>
+              <div>
+                <label for="qb-material-cost" class="block text-[11px] font-bold text-slate-600 mb-1" title="Internal cost for KPI tracking (not shown on client image)">Est. Cost (₦)*</label>
+                <input id="qb-material-cost" type="number" min="0" step="any" placeholder="Internal" class="w-full px-2.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl" />
+              </div>
+            </div>
+
+            <!-- Dedicated Bank Account Details Preset -->
+            <div class="bg-cream/60 rounded-xl p-3 border border-amberbrand/50 space-y-2">
+              <p class="text-[11px] font-extrabold text-navy uppercase tracking-wider">Bank Account Details (Shown on Invoice &amp; PNG)</p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div>
+                  <label for="qb-bank-name" class="block text-[10px] font-bold text-navy/80 mb-0.5">Bank Name</label>
+                  <input id="qb-bank-name" type="text" oninput="saveBankDetails(); renderInvoicePreview()" placeholder="e.g. GTBank / Access" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg" />
+                </div>
+                <div>
+                  <label for="qb-bank-account-name" class="block text-[10px] font-bold text-navy/80 mb-0.5">Account Name</label>
+                  <input id="qb-bank-account-name" type="text" oninput="saveBankDetails(); renderInvoicePreview()" placeholder="e.g. MYNS SOLAR" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg" />
+                </div>
+                <div>
+                  <label for="qb-bank-account-no" class="block text-[10px] font-bold text-navy/80 mb-0.5">Account Number</label>
+                  <input id="qb-bank-account-no" type="text" oninput="saveBankDetails(); renderInvoicePreview()" placeholder="e.g. 0123456789" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Terms / Notes -->
+            <div>
+              <label for="qb-notes" class="block text-[11px] font-bold text-navy mb-1">Payment Terms / Warranty Notes</label>
+              <textarea id="qb-notes" rows="2" oninput="renderInvoicePreview()" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amberbrand">Quote valid for 7 days. 1-year workmanship warranty. Please include Quote # as transfer reference.</textarea>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
+              <button type="button" onclick="sendQuoteAsWhatsAppImage()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-sm rounded-xl shadow-md flex items-center justify-center gap-2 cursor-pointer transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                Send to WhatsApp (as Pic)
+              </button>
+              <button type="button" onclick="saveBuilderQuoteToJobs()" class="w-full py-3 bg-navy hover:bg-navy-dark active:scale-[0.99] text-white font-extrabold text-sm rounded-xl shadow-md flex items-center justify-center gap-2 cursor-pointer transition">
+                <svg class="w-4 h-4 text-amberbrand" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                Save Quote to Jobs
+              </button>
+              <button type="button" onclick="downloadQuotePNG()" class="w-full py-2.5 bg-cream hover:bg-amberbrand/40 text-navy border border-amberbrand font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
+                Download Quote PNG
+              </button>
+              <button type="button" onclick="printBuilderInvoice()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-navy border border-slate-300 font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                Print / Save PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Column: Live Branded Invoice Preview Card -->
+          <div class="xl:col-span-6 space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-navy/70">Live Branded Preview</span>
+              <span class="text-[11px] text-slate-500">Matches exported PNG picture</span>
+            </div>
+            <div id="live-invoice-preview" class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- TAB 3: EXPENSES                            -->
+      <!-- ========================================== -->
+      <section id="tab-expenses" class="tab-panel hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-navy/10 p-4 sm:p-5 h-fit">
+            <div class="border-b border-slate-100 pb-3 mb-4">
+              <h2 id="exp-form-title" class="text-base font-extrabold text-navy">Add Business Expense</h2>
+              <p class="text-xs text-slate-500">Fuel, rent, wages, tools. Deducted from Net Profit.</p>
+            </div>
+            <form id="expense-form" onsubmit="handleSaveExpense(event)" class="space-y-3">
+              <input type="hidden" id="exp-edit-id" value="" />
+              <div>
+                <label for="exp-title" class="block text-[11px] font-bold text-navy mb-1">Description *</label>
+                <input id="exp-title" type="text" required placeholder="e.g. Delivery van fuel" class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="exp-category" class="block text-[11px] font-bold text-navy mb-1">Category</label>
+                  <select id="exp-category" class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl bg-white">
+                    <option value="Fuel">Fuel</option>
+                    <option value="Rent">Rent</option>
+                    <option value="Wages">Wages</option>
+                    <option value="Tools">Tools</option>
+                    <option value="Transport">Transport</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="exp-amount" class="block text-[11px] font-bold text-navy mb-1">Amount (₦) *</label>
+                  <input id="exp-amount" type="number" step="any" min="0" required placeholder="0" class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl" />
+                </div>
+              </div>
+              <div>
+                <label for="exp-date" class="block text-[11px] font-bold text-navy mb-1">Date</label>
+                <input id="exp-date" type="date" class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl" />
+              </div>
+              <div class="flex gap-2 pt-1">
+                <button type="submit" id="exp-submit-btn" class="flex-1 py-2.5 text-sm font-bold bg-navy hover:bg-navy-dark text-white rounded-xl shadow cursor-pointer">+ Save Expense</button>
+                <button type="button" id="exp-cancel-btn" onclick="resetExpenseForm()" class="hidden px-4 py-2.5 text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl cursor-pointer">Cancel</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-navy/10 p-4 sm:p-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+              <div>
+                <h3 class="text-base font-extrabold text-navy">Standalone Business Expenses</h3>
+                <p class="text-xs text-slate-500">Every edit/delete recalculates Dashboard KPIs live.</p>
+              </div>
+              <span id="exp-list-total" class="text-sm font-black text-orange-600 bg-orange-50 border border-orange-200 px-3 py-1 rounded-full">₦0</span>
+            </div>
+            <div id="expenses-list" class="space-y-2.5"></div>
+            <p id="no-expenses-msg" class="hidden text-center text-sm text-slate-500 py-8">No standalone business expenses recorded yet.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- TAB 4: INVENTORY                           -->
+      <!-- ========================================== -->
+      <section id="tab-inventory" class="tab-panel hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-navy/10 p-4 sm:p-5 h-fit">
+            <div class="border-b border-slate-100 pb-3 mb-4">
+              <h2 class="text-base font-extrabold text-navy">Add Inventory Item</h2>
+              <p class="text-xs text-slate-500">Track panels, inverters, batteries &amp; accessories.</p>
+            </div>
+            <form id="inventory-form" onsubmit="handleAddInventory(event)" class="space-y-3">
+              <div>
+                <label for="inv-name" class="block text-[11px] font-bold text-navy mb-1">Item Name *</label>
+                <input id="inv-name" type="text" required placeholder="e.g. 550W Mono Solar Panel" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+              </div>
+              <div>
+                <label for="inv-category" class="block text-[11px] font-bold text-navy mb-1">Category</label>
+                <select id="inv-category" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+                  <option value="Solar Panels">Solar Panels</option>
+                  <option value="Inverters">Inverters</option>
+                  <option value="Batteries">Batteries</option>
+                  <option value="Accessories">Accessories</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label for="inv-qty" class="block text-[11px] font-bold text-navy mb-1">Qty *</label>
+                  <input id="inv-qty" type="number" min="0" required placeholder="0" class="w-full px-2.5 py-2 text-sm border border-slate-200 rounded-xl" />
+                </div>
+                <div>
+                  <label for="inv-threshold" class="block text-[11px] font-bold text-navy mb-1">Alert ≤</label>
+                  <input id="inv-threshold" type="number" min="0" value="3" class="w-full px-2.5 py-2 text-sm border border-slate-200 rounded-xl" />
+                </div>
+                <div>
+                  <label for="inv-cost" class="block text-[11px] font-bold text-navy mb-1">Unit ₦</label>
+                  <input id="inv-cost" type="number" min="0" step="any" placeholder="0" class="w-full px-2.5 py-2 text-sm border border-slate-200 rounded-xl" />
+                </div>
+              </div>
+              <button type="submit" class="w-full py-2.5 text-sm font-bold bg-navy hover:bg-navy-dark text-white rounded-xl shadow cursor-pointer">+ Add to Stock</button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-navy/10 p-4 sm:p-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+              <div>
+                <h3 class="text-base font-extrabold text-navy">Current Stock</h3>
+                <p class="text-xs text-slate-500">Quick + / − stock updates with low-stock alerts.</p>
+              </div>
+              <span id="inv-total-value" class="text-xs sm:text-sm font-extrabold text-navy bg-cream border border-amberbrand/50 px-3 py-1 rounded-full">Stock: ₦0</span>
+            </div>
+            <div id="inventory-list" class="space-y-2.5"></div>
+            <p id="no-inventory-msg" class="hidden text-center text-sm text-slate-500 py-8">No inventory items yet.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- TAB 5: ANALYTICS                           -->
+      <!-- ========================================== -->
+      <section id="tab-analytics" class="tab-panel hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-navy/10 p-4 sm:p-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+              <div>
+                <h2 class="text-base font-extrabold text-navy">Monthly Net Profit vs. Expenses</h2>
+                <p class="text-xs text-slate-500">Updated live from localStorage records</p>
+              </div>
+              <div class="flex items-center gap-3 text-[11px] font-semibold">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-navy inline-block"></span> Profit</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amberbrand inline-block"></span> Expense</span>
+              </div>
+            </div>
+            <div id="chart-monthly-bars" class="w-full overflow-x-auto"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-navy/10 p-4 sm:p-5">
+            <div class="border-b border-slate-100 pb-3 mb-4">
+              <h2 class="text-base font-extrabold text-navy">Expense Category Breakdown</h2>
+              <p class="text-xs text-slate-500">Combined job expenses &amp; standalone business costs</p>
+            </div>
+            <div id="chart-expense-donut" class="flex flex-col sm:flex-row items-center justify-center gap-6"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- TAB 6: SIZING CALCULATOR                   -->
+      <!-- ========================================== -->
+      <section id="tab-calculator" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-navy/10 p-4 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-navy">Solar System Sizing Calculator</h2>
+              <p class="text-xs text-slate-500">Estimate Inverter kVA, Battery bank &amp; Solar array, then send directly into Quote Builder.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="calc-voltage" class="text-xs font-bold text-navy">Voltage:</label>
+              <select id="calc-voltage" onchange="renderSizingCalc()" class="px-2.5 py-1.5 text-xs font-bold border border-slate-200 rounded-lg bg-cream text-navy cursor-pointer">
+                <option value="12">12V</option>
+                <option value="24" selected>24V</option>
+                <option value="48">48V</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 items-end bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <div class="col-span-2">
+              <label class="block text-[11px] font-bold text-navy mb-1">Appliance</label>
+              <input id="calc-app-name" type="text" placeholder="e.g. Ceiling Fan" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-navy mb-1">Watts (W)</label>
+              <input id="calc-app-watts" type="number" min="1" placeholder="75" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-navy mb-1">Qty / Hrs</label>
+              <div class="flex gap-1">
+                <input id="calc-app-qty" type="number" min="1" value="1" class="w-1/2 px-2 py-2 text-sm border border-slate-200 rounded-lg bg-white" />
+                <input id="calc-app-hrs" type="number" min="0.5" step="0.5" value="8" class="w-1/2 px-2 py-2 text-sm border border-slate-200 rounded-lg bg-white" />
+              </div>
+            </div>
+            <button type="button" onclick="addAppliance()" class="col-span-2 sm:col-span-1 py-2 bg-navy hover:bg-navy-dark text-white text-xs font-bold rounded-lg cursor-pointer">+ Add Load</button>
+          </div>
+
+          <div id="calc-appliances-list" class="space-y-2"></div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-center">
+              <p class="text-[10px] font-bold uppercase text-slate-500">Daily Load</p>
+              <p id="calc-res-wh" class="text-lg font-black text-navy mt-1">0 Wh</p>
+              <p id="calc-res-peak" class="text-[10px] text-slate-500">Peak: 0 W</p>
+            </div>
+            <div class="bg-sky-50 rounded-xl p-3.5 border border-sky-200 text-center">
+              <p class="text-[10px] font-bold uppercase text-sky-700">Rec. Inverter</p>
+              <p id="calc-res-inverter" class="text-lg font-black text-sky-800 mt-1">0 kVA</p>
+              <p class="text-[10px] text-sky-600">+30% margin</p>
+            </div>
+            <div class="bg-cream rounded-xl p-3.5 border border-amberbrand/60 text-center">
+              <p class="text-[10px] font-bold uppercase text-navy/80">Battery Bank</p>
+              <p id="calc-res-battery" class="text-lg font-black text-navy mt-1">0 kWh</p>
+              <p id="calc-res-ah" class="text-[10px] font-semibold text-amberbrand-dark">0 Ah</p>
+            </div>
+            <div class="bg-emerald-50 rounded-xl p-3.5 border border-emerald-200 text-center">
+              <p class="text-[10px] font-bold uppercase text-emerald-700">Solar Array</p>
+              <p id="calc-res-solar" class="text-lg font-black text-emerald-800 mt-1">0 W</p>
+              <p id="calc-res-panels" class="text-[10px] text-emerald-700">~0 × 550W panels</p>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="button" onclick="createQuoteFromSizing()" class="bg-amberbrand hover:bg-amberbrand-dark text-navy-dark font-extrabold text-sm px-5 py-3 rounded-xl shadow cursor-pointer">
+              Create Quote from Sizing →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- TAB 7: REPORTS, BACKUP & SECURITY          -->
+      <!-- ========================================== -->
+      <section id="tab-reports" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-navy/10 p-5 sm:p-6 space-y-5">
+          <div class="border-b border-slate-100 pb-4">
+            <h2 class="text-lg font-extrabold text-navy">Reports, CSV Export &amp; Backup</h2>
+            <p class="text-xs text-slate-500">Keep regular backups before clearing browser data or switching phones.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button type="button" onclick="exportToCSV()" class="inline-flex items-center justify-center gap-2 bg-amberbrand hover:bg-amberbrand-dark text-navy-dark text-sm font-bold px-4 py-3 rounded-xl shadow cursor-pointer">
+              Export CSV
+            </button>
+            <button type="button" onclick="backupJSON()" class="inline-flex items-center justify-center gap-2 bg-navy hover:bg-navy-dark text-white text-sm font-bold px-4 py-3 rounded-xl shadow cursor-pointer">
+              Backup Data (JSON)
+            </button>
+            <label class="inline-flex items-center justify-center gap-2 bg-cream hover:bg-amberbrand/30 text-navy border border-amberbrand text-sm font-bold px-4 py-3 rounded-xl cursor-pointer">
+              Restore Backup (JSON)
+              <input type="file" accept=".json,application/json" onchange="restoreJSON(event)" class="hidden" />
+            </label>
+          </div>
+
+          <div id="report-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+          <div class="bg-cream/60 rounded-xl p-4 border border-amberbrand/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-bold text-navy">Restore Sample Data</p>
+              <p class="text-[11px] text-slate-600">Reset demo jobs, expenses, and inventory items.</p>
+            </div>
+            <button type="button" onclick="resetSampleData()" class="shrink-0 px-4 py-2 text-xs font-bold text-rose-700 bg-white hover:bg-rose-50 border border-rose-200 rounded-xl cursor-pointer">
+              Reset Sample Data
+            </button>
+          </div>
+        </div>
+
+        <!-- Change Login Credentials Card -->
+        <div class="bg-white rounded-2xl shadow-sm border border-navy/10 p-5 sm:p-6 space-y-4">
+          <div class="border-b border-slate-100 pb-3 flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold text-navy">Security &amp; Login Credentials</h2>
+              <p class="text-xs text-slate-500">Update your username and password stored locally on this device.</p>
+            </div>
+            <button type="button" onclick="handleLogout()" class="text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-1.5 rounded-xl cursor-pointer">
+              Lock App Now
+            </button>
+          </div>
+
+          <form id="credentials-form" onsubmit="handleUpdateCredentials(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div>
+              <label for="cred-current-pass" class="block text-[11px] font-bold text-navy mb-1">Current Password *</label>
+              <input id="cred-current-pass" type="password" required placeholder="Current password" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amberbrand" />
+            </div>
+            <div>
+              <label for="cred-new-user" class="block text-[11px] font-bold text-navy mb-1">New Username *</label>
+              <input id="cred-new-user" type="text" required placeholder="e.g. admin" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amberbrand" />
+            </div>
+            <div>
+              <label for="cred-new-pass" class="block text-[11px] font-bold text-navy mb-1">New Password * (min 4 chars)</label>
+              <input id="cred-new-pass" type="password" required minlength="4" placeholder="New password" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amberbrand" />
+            </div>
+            <div class="sm:col-span-3 flex justify-end">
+              <button type="submit" class="px-5 py-2.5 bg-navy hover:bg-navy-dark text-white font-bold text-xs sm:text-sm rounded-xl shadow cursor-pointer">
+                Update Login Credentials
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- TAB 8: MORE MENU (Mobile Hub)              -->
+      <!-- ========================================== -->
+      <section id="tab-more" class="tab-panel hidden space-y-3">
+        <div class="bg-white rounded-2xl shadow-sm border border-navy/10 p-4 space-y-2.5">
+          <h2 class="text-base font-extrabold text-navy px-1">More Tools &amp; Settings</h2>
+          <button type="button" onclick="switchTab('analytics')" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-slate-50 hover:bg-cream border border-slate-200 text-left cursor-pointer">
+            <div>
+              <p class="text-sm font-bold text-navy">Analytics &amp; Charts</p>
+              <p class="text-xs text-slate-500">Monthly net profit vs. expenses &amp; category donut</p>
+            </div>
+            <span class="text-amberbrand font-bold">→</span>
+          </button>
+          <button type="button" onclick="switchTab('calculator')" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-slate-50 hover:bg-cream border border-slate-200 text-left cursor-pointer">
+            <div>
+              <p class="text-sm font-bold text-navy">Solar Sizing Calculator</p>
+              <p class="text-xs text-slate-500">Calculate kVA, battery bank &amp; panels from load</p>
+            </div>
+            <span class="text-amberbrand font-bold">→</span>
+          </button>
+          <button type="button" onclick="switchTab('reports')" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-slate-50 hover:bg-cream border border-slate-200 text-left cursor-pointer">
+            <div>
+              <p class="text-sm font-bold text-navy">Reports, Backup &amp; Security</p>
+              <p class="text-xs text-slate-500">Export CSV/JSON or change login password</p>
+            </div>
+            <span class="text-amberbrand font-bold">→</span>
+          </button>
+          <button type="button" onclick="handleLogout()" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-left cursor-pointer">
+            <div>
+              <p class="text-sm font-bold text-rose-700">Lock / Logout</p>
+              <p class="text-xs text-rose-600/80">Return to login screen</p>
+            </div>
+            <span class="text-rose-600 font-bold">⎋</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="lg:hidden bottom-nav-glass fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 shadow-lg">
+      <div class="grid grid-cols-5 h-16 max-w-md mx-auto">
+        <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="mobile-nav-btn nav-active-mobile flex flex-col items-center justify-center gap-0.5 text-[10px] text-slate-500 cursor-pointer">
+          <span class="nav-pill p-1.5 rounded-xl transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          </span>
+          Dashboard
+        </button>
+        <button type="button" data-tab="quote" onclick="switchTab('quote')" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] text-slate-500 cursor-pointer">
+          <span class="nav-pill p-1.5 rounded-xl transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          </span>
+          Quote
+        </button>
+        <button type="button" data-tab="expenses" onclick="switchTab('expenses')" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] text-slate-500 cursor-pointer">
+          <span class="nav-pill p-1.5 rounded-xl transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          </span>
+          Expenses
+        </button>
+        <button type="button" data-tab="inventory" onclick="switchTab('inventory')" class="mobile-nav-btn relative flex flex-col items-center justify-center gap-0.5 text-[10px] text-slate-500 cursor-pointer">
+          <span class="nav-pill p-1.5 rounded-xl transition relative">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+            <span class="low-stock-badge hidden absolute -top-0.5 -right-1 bg-rose-500 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+          </span>
+          Inventory
+        </button>
+        <button type="button" data-tab="more" onclick="switchTab('more')" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] text-slate-500 cursor-pointer">
+          <span class="nav-pill p-1.5 rounded-xl transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </span>
+          More
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Quick Add Job Modal -->
+  <div id="quick-add-modal" class="fixed inset-0 bg-navy-dark/70 z-50 hidden items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto border border-slate-200">
+      <div class="bg-navy text-white px-5 py-4 rounded-t-2xl flex items-center justify-between sticky top-0 z-10">
+        <div>
+          <h3 class="font-bold text-base">Quick Add Job</h3>
+          <p class="text-xs text-amberbrand">Save a job directly to your tracker</p>
+        </div>
+        <button type="button" onclick="closeQuickAddModal()" class="text-white/80 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <form id="quick-add-form" onsubmit="handleQuickAddJob(event)" class="p-4 sm:p-5 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-navy mb-1">Quote # *</label>
+            <input id="qa-quoteNo" type="text" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-cream/40 font-bold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-navy mb-1">Client Name *</label>
+            <input id="qa-client" type="text" required placeholder="e.g. Alhaji Musa" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-navy mb-1">Phone Number</label>
+          <input id="qa-phone" type="tel" placeholder="0803..." class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-navy mb-1">System Description *</label>
+          <input id="qa-description" type="text" required placeholder="e.g. 5kVA Inverter + 4x 550W Panels..." class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-navy mb-1">Material Cost (₦) *</label>
+            <input id="qa-materialCost" type="number" step="any" min="0" required oninput="updateQALive()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-navy mb-1">Sale Price (₦) *</label>
+            <input id="qa-salePrice" type="number" step="any" min="0" required oninput="updateQALive()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-navy mb-1">Job Expense (₦)</label>
+            <input id="qa-jobExpense" type="number" step="any" min="0" value="0" oninput="updateQALive()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-navy mb-1">Amount Paid (₦)</label>
+            <input id="qa-paid" type="number" step="any" min="0" value="0" oninput="updateQALive()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+        </div>
+        <div class="bg-cream rounded-xl p-2.5 border border-amberbrand/50 grid grid-cols-3 text-center text-xs">
+          <div><span class="block text-[10px] text-navy/70 font-bold">GROSS</span><strong id="qa-live-gross" class="text-sky-700">₦0</strong></div>
+          <div><span class="block text-[10px] text-navy/70 font-bold">NET</span><strong id="qa-live-net" class="text-navy">₦0</strong></div>
+          <div><span class="block text-[10px] text-navy/70 font-bold">BALANCE</span><strong id="qa-live-balance" class="text-rose-600">₦0</strong></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeQuickAddModal()" class="px-4 py-2 text-sm font-semibold bg-slate-100 text-slate-700 rounded-xl cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2 text-sm font-bold bg-amberbrand text-navy-dark rounded-xl shadow cursor-pointer">Save Job</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Job Modal -->
+  <div id="edit-modal" class="fixed inset-0 bg-navy-dark/70 z-50 hidden items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto border border-slate-200">
+      <div class="bg-navy text-white px-5 py-4 rounded-t-2xl flex items-center justify-between sticky top-0 z-10">
+        <div>
+          <h3 class="font-bold text-base">Edit Job / Quote</h3>
+          <p id="edit-modal-subtitle" class="text-xs text-amberbrand font-medium"></p>
+        </div>
+        <button type="button" onclick="closeEditModal()" class="text-white/80 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <form id="edit-job-form" onsubmit="handleUpdateJob(event)" class="p-4 sm:p-5 space-y-3">
+        <input type="hidden" id="edit-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-navy mb-1">Client Name *</label>
+            <input id="edit-client" type="text" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-navy mb-1">Phone Number</label>
+            <input id="edit-phone" type="tel" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-navy mb-1">System Description *</label>
+          <input id="edit-description" type="text" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-navy mb-1">Material Cost (₦)</label>
+            <input id="edit-materialCost" type="number" step="any" min="0" required oninput="updateEditLiveCalc()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-navy mb-1">Sale Price (₦)</label>
+            <input id="edit-salePrice" type="number" step="any" min="0" required oninput="updateEditLiveCalc()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-navy mb-1">Job Expense (₦)</label>
+            <input id="edit-jobExpense" type="number" step="any" min="0" oninput="updateEditLiveCalc()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-navy mb-1">Amount Paid (₦)</label>
+            <input id="edit-paid" type="number" step="any" min="0" oninput="updateEditLiveCalc()" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+        </div>
+        <div class="bg-cream rounded-xl p-2.5 border border-amberbrand/50 grid grid-cols-3 text-center text-xs">
+          <div><span class="block text-[10px] text-navy/70 font-bold">GROSS</span><strong id="edit-live-gross" class="text-sky-700">₦0</strong></div>
+          <div><span class="block text-[10px] text-navy/70 font-bold">NET</span><strong id="edit-live-net" class="text-navy">₦0</strong></div>
+          <div><span class="block text-[10px] text-navy/70 font-bold">BALANCE</span><strong id="edit-live-balance" class="text-rose-600">₦0</strong></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-navy mb-1">Status</label>
+            <select id="edit-status" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+              <option value="Quoted">Quoted</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-navy mb-1">Date</label>
+            <input id="edit-date" type="date" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-navy mb-1">Notes</label>
+          <textarea id="edit-notes" rows="2" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeEditModal()" class="px-4 py-2 text-sm font-semibold bg-slate-100 text-slate-700 rounded-xl cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2 text-sm font-bold bg-amberbrand text-navy-dark rounded-xl shadow cursor-pointer">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Record Payment Modal -->
+  <div id="payment-modal" class="fixed inset-0 bg-navy-dark/70 z-50 hidden items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-slate-200 overflow-hidden">
+      <div class="bg-navy text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base">Record Payment</h3>
+          <p id="pay-modal-subtitle" class="text-xs text-amberbrand font-medium"></p>
+        </div>
+        <button type="button" onclick="closePaymentModal()" class="text-white/80 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-4">
+        <div class="bg-cream rounded-xl p-3 flex justify-between text-xs font-bold border border-amberbrand/50">
+          <span>Remaining Balance:</span>
+          <span id="pay-modal-balance" class="text-rose-600 text-sm">₦0</span>
+        </div>
+        <form id="payment-form" onsubmit="handleRecordPayment(event)" class="space-y-3">
+          <input type="hidden" id="pay-job-id" />
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-navy mb-1">Amount (₦) *</label>
+              <input id="pay-amount" type="number" step="any" min="1" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-navy mb-1">Method</label>
+              <select id="pay-method" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+                <option value="Transfer">Transfer</option>
+                <option value="Cash">Cash</option>
+                <option value="POS">POS</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-navy mb-1">Payment Date</label>
+            <input id="pay-date" type="date" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow cursor-pointer">Save Payment</button>
+        </form>
+        <div class="border-t border-slate-100 pt-3">
+          <p class="text-xs font-bold text-navy mb-2">Installment History</p>
+          <div id="pay-history-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal (No browser confirm()) -->
+  <div id="confirm-modal" class="fixed inset-0 bg-navy-dark/70 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 space-y-4 border border-slate-200">
+      <div class="space-y-1">
+        <h3 id="confirm-title" class="text-base font-extrabold text-navy">Confirm Action</h3>
+        <p id="confirm-message" class="text-xs text-slate-600 leading-relaxed"></p>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl cursor-pointer">Cancel</button>
+        <button type="button" id="confirm-ok-btn" class="px-4 py-2 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white rounded-xl cursor-pointer">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable Invoice / Receipt Area -->
+  <div id="print-area"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 bg-navy text-white px-4 py-2.5 rounded-xl shadow-xl border-l-4 border-amberbrand text-xs sm:text-sm font-semibold hidden z-50 whitespace-nowrap"></div>
+
+  <script>
+    // ====================================================
+    // STORAGE KEYS & DEFAULTS
+    // ====================================================
+    const JOBS_KEY = 'myns_solar_jobs_v6';
+    const EXPENSES_KEY = 'myns_solar_expenses_v6';
+    const INVENTORY_KEY = 'myns_solar_inventory_v6';
+    const QUOTE_SEQ_KEY = 'myns_solar_quote_seq_v6';
+    const BANK_KEY = 'myns_solar_bank_v6';
+    const AUTH_CREDS_KEY = 'myns_solar_auth_creds_v6';
+    const AUTH_SESSION_KEY = 'myns_solar_auth_session_v6';
+
+    const DEFAULT_CREDS = { username: 'admin', password: 'myns2026' };
+
+    const SAMPLE_JOBS = [
+      {
+        id: 'job-1',
+        quoteNo: 'MYNS-2026-001',
+        client: 'Alhaji Sani Bello',
+        phone: '08031234567',
+        description: '2x 220Ah Tubular Batteries + 4x 550W Panels + 3.5kVA Hybrid Inverter',
+        materialCost: 1450000,
+        salePrice: 1850000,
+        jobExpense: 65000,
+        paid: 1200000,
+        status: 'In Progress',
+        date: '2026-12-10',
+        notes: 'Balance payable upon final testing in Dorayi.',
+        payments: [{ date: '2026-12-10', amount: 1200000, method: 'Transfer' }]
+      },
+      {
+        id: 'job-2',
+        quoteNo: 'MYNS-2026-002',
+        client: 'Hajiya Fatima Yusuf',
+        phone: '08098765432',
+        description: '2x 240Ah Tubular Batteries + 5x 550W Panels + 3kVA Inverter + Accessories',
+        materialCost: 1210000,
+        salePrice: 1463000,
+        jobExpense: 55000,
+        paid: 1463000,
+        status: 'Completed',
+        date: '2026-12-15',
+        notes: 'Paid in full. Installation completed.',
+        payments: [
+          { date: '2026-12-12', amount: 1000000, method: 'Transfer' },
+          { date: '2026-12-15', amount: 463000, method: 'Cash' }
+        ]
+      }
+    ];
+
+    const SAMPLE_EXPENSES = [
+      { id: 'exp-1', title: 'Delivery Van Fuel', category: 'Fuel', amount: 25000, date: '2026-12-14' },
+      { id: 'exp-2', title: 'Shop Rent & Electricity', category: 'Rent', amount: 45000, date: '2026-12-18' }
+    ];
+
+    const SAMPLE_INVENTORY = [
+      { id: 'inv-1', name: '550W Monocrystalline Panel', category: 'Solar Panels', qty: 10, threshold: 4, unitCost: 105000 },
+      { id: 'inv-2', name: '5kWh Lithium Battery', category: 'Batteries', qty: 2, threshold: 3, unitCost: 1250000 },
+      { id: 'inv-3', name: '5kVA Hybrid Inverter', category: 'Inverters', qty: 3, threshold: 2, unitCost: 580000 },
+      { id: 'inv-4', name: 'DC Breakers & 10mm Cable Roll', category: 'Accessories', qty: 1, threshold: 2, unitCost: 45000 }
+    ];
+
+    // ====================================================
+    // APP STATE
+    // ====================================================
+    let jobs = [];
+    let expenses = [];
+    let inventory = [];
+    let currentFilter = 'All';
+    let docType = 'Quotation';
+    let confirmCallback = null;
+
+    let quoteItems = [
+      { desc: '5kVA Hybrid Inverter', qty: 1, price: 680000 },
+      { desc: '550W Solar Panel (Mono)', qty: 4, price: 105000 },
+      { desc: '5kWh Lithium Battery', qty: 1, price: 1450000 },
+      { desc: 'Installation & Labor', qty: 1, price: 95000 }
+    ];
+    let appliances = [
+      { name: 'LED Bulbs', watts: 15, qty: 6, hrs: 8 },
+      { name: 'Ceiling Fan', watts: 75, qty: 3, hrs: 10 },
+      { name: 'TV & Decoder', watts: 120, qty: 1, hrs: 6 }
+    ];
+
+    // ====================================================
+    // AUTHENTICATION / LOGIN GATE
+    // ====================================================
+    function getStoredCreds() {
+      try {
+        const raw = localStorage.getItem(AUTH_CREDS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.username && parsed.password) return parsed;
+        }
+      } catch (e) {}
+      return { ...DEFAULT_CREDS };
+    }
+
+    function isAuthenticated() {
+      try {
+        return localStorage.getItem(AUTH_SESSION_KEY) === 'active' || sessionStorage.getItem(AUTH_SESSION_KEY) === 'active';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function showWorkspace() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      const creds = getStoredCreds();
+      const userField = document.getElementById('cred-new-user');
+      if (userField) userField.value = creds.username;
+    }
+
+    function showLoginScreen() {
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('login-password').value = '';
+      document.getElementById('login-error').classList.add('hidden');
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value;
+      const remember = document.getElementById('login-remember').checked;
+      const creds = getStoredCreds();
+
+      if (username === creds.username && password === creds.password) {
+        try {
+          if (remember) {
+            localStorage.setItem(AUTH_SESSION_KEY, 'active');
+            sessionStorage.removeItem(AUTH_SESSION_KEY);
+          } else {
+            sessionStorage.setItem(AUTH_SESSION_KEY, 'active');
+            localStorage.removeItem(AUTH_SESSION_KEY);
+          }
+        } catch (err) {}
+        document.getElementById('login-error').classList.add('hidden');
+        showWorkspace();
+        showToast(`Welcome back, ${creds.username}!`);
+      } else {
+        const errEl = document.getElementById('login-error');
+        errEl.classList.remove('hidden');
+        errEl.classList.remove('shake');
+        void errEl.offsetWidth;
+        errEl.classList.add('shake');
+      }
+    }
+
+    function handleLogout() {
+      try {
+        localStorage.removeItem(AUTH_SESSION_KEY);
+        sessionStorage.removeItem(AUTH_SESSION_KEY);
+      } catch (err) {}
+      showLoginScreen();
+      showToast('App locked.');
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isPass = input.type === 'password';
+      input.type = isPass ? 'text' : 'password';
+      btn.textContent = isPass ? 'Hide' : 'Show';
+    }
+
+    function handleUpdateCredentials(e) {
+      e.preventDefault();
+      const currentPass = document.getElementById('cred-current-pass').value;
+      const newUser = document.getElementById('cred-new-user').value.trim();
+      const newPass = document.getElementById('cred-new-pass').value;
+      const creds = getStoredCreds();
+
+      if (currentPass !== creds.password) {
+        showToast('Current password is incorrect.');
+        return;
+      }
+      if (!newUser || newPass.length < 4) {
+        showToast('Username required & password min 4 chars.');
+        return;
+      }
+      try {
+        localStorage.setItem(AUTH_CREDS_KEY, JSON.stringify({ username: newUser, password: newPass }));
+      } catch (err) {}
+      document.getElementById('cred-current-pass').value = '';
+      document.getElementById('cred-new-pass').value = '';
+      showToast('Login credentials updated!');
+    }
+
+    // ====================================================
+    // UTILITIES & CONFIRM MODAL
+    // ====================================================
+    function toNum(v) {
+      const n = parseFloat(v);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function formatNaira(v) {
+      const num = toNum(v);
+      const sign = num < 0 ? '-' : '';
+      return sign + '₦' + Math.abs(Math.round(num)).toLocaleString('en-NG');
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function normalizePhoneNG(raw) {
+      const digits = String(raw || '').replace(/\D/g, '');
+      if (!digits) return '';
+      return digits.startsWith('0') ? '234' + digits.slice(1) : digits;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('toast-enter');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      const m = document.getElementById('confirm-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const m = document.getElementById('confirm-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') confirmCallback();
+      closeConfirmModal();
+    });
+
+    // Safe rounded-rect helper for HTML5 Canvas (works in all browsers/WebViews)
+    function roundRectPath(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    // ====================================================
+    // PERSISTENCE
+    // ====================================================
+    function loadData() {
+      try { jobs = JSON.parse(localStorage.getItem(JOBS_KEY)) || JSON.parse(JSON.stringify(SAMPLE_JOBS)); }
+      catch (e) { jobs = JSON.parse(JSON.stringify(SAMPLE_JOBS)); }
+      try { expenses = JSON.parse(localStorage.getItem(EXPENSES_KEY)) || JSON.parse(JSON.stringify(SAMPLE_EXPENSES)); }
+      catch (e) { expenses = JSON.parse(JSON.stringify(SAMPLE_EXPENSES)); }
+      try { inventory = JSON.parse(localStorage.getItem(INVENTORY_KEY)) || JSON.parse(JSON.stringify(SAMPLE_INVENTORY)); }
+      catch (e) { inventory = JSON.parse(JSON.stringify(SAMPLE_INVENTORY)); }
+      loadBankDetails();
+    }
+
+    function saveJobs() { try { localStorage.setItem(JOBS_KEY, JSON.stringify(jobs)); } catch (e) {} }
+    function saveExpenses() { try { localStorage.setItem(EXPENSES_KEY, JSON.stringify(expenses)); } catch (e) {} }
+    function saveInventory() { try { localStorage.setItem(INVENTORY_KEY, JSON.stringify(inventory)); } catch (e) {} }
+
+    function loadBankDetails() {
+      try {
+        const b = JSON.parse(localStorage.getItem(BANK_KEY) || '{}');
+        if (b.bankName) document.getElementById('qb-bank-name').value = b.bankName;
+        if (b.accountName) document.getElementById('qb-bank-account-name').value = b.accountName;
+        if (b.accountNo) document.getElementById('qb-bank-account-no').value = b.accountNo;
+      } catch (e) {}
+    }
+
+    function saveBankDetails() {
+      try {
+        localStorage.setItem(BANK_KEY, JSON.stringify({
+          bankName: document.getElementById('qb-bank-name').value.trim(),
+          accountName: document.getElementById('qb-bank-account-name').value.trim(),
+          accountNo: document.getElementById('qb-bank-account-no').value.trim()
+        }));
+      } catch (e) {}
+    }
+
+    function getNextQuoteNumber() {
+      const year = new Date().getFullYear();
+      let maxSeq = parseInt(localStorage.getItem(QUOTE_SEQ_KEY) || '2', 10);
+      jobs.forEach(j => {
+        const m = String(j.quoteNo || '').match(/(\d+)$/);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (n > maxSeq) maxSeq = n;
+        }
+      });
+      const next = maxSeq + 1;
+      return `MYNS-${year}-${String(next).padStart(3, '0')}`;
+    }
+
+    function bumpQuoteSequence(numStr) {
+      const m = String(numStr || '').match(/(\d+)$/);
+      if (m) {
+        const n = parseInt(m[1], 10);
+        const cur = parseInt(localStorage.getItem(QUOTE_SEQ_KEY) || '0', 10);
+        if (n > cur) try { localStorage.setItem(QUOTE_SEQ_KEY, String(n)); } catch (e) {}
+      }
+    }
+
+    function refreshAll() {
+      renderKPIs();
+      renderDashboard();
+      renderExpenses();
+      renderInventory();
+      renderCharts();
+      renderReports();
+    }
+
+    // ====================================================
+    // NAVIGATION
+    // ====================================================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tabName);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.desktop-nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) btn.classList.add('nav-active-desktop');
+        else btn.classList.remove('nav-active-desktop');
+      });
+
+      const mobileMap = { analytics: 'more', calculator: 'more', reports: 'more' };
+      const mobileActive = mobileMap[tabName] || tabName;
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        if (btn.dataset.tab === mobileActive) btn.classList.add('nav-active-mobile');
+        else btn.classList.remove('nav-active-mobile');
+      });
+
+      if (tabName === 'analytics') renderCharts();
+      if (tabName === 'reports') renderReports();
+      if (tabName === 'calculator') renderSizingCalc();
+      if (tabName === 'quote') renderInvoicePreview();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleSummaryMenu() {
+      const c = document.getElementById('summary-menu-content');
+      const icon = document.getElementById('summary-menu-icon');
+      const hidden = c.classList.toggle('hidden');
+      icon.textContent = hidden ? 'Show ▼' : 'Hide ▲';
+    }
+
+    // ====================================================
+    // KPIs (Strictly 5 Cards, NO Total Sales)
+    // ====================================================
+    function renderKPIs() {
+      const totalMaterialCost = jobs.reduce((s, j) => s + toNum(j.materialCost), 0);
+      const totalSalePrice = jobs.reduce((s, j) => s + toNum(j.salePrice), 0);
+      const totalJobExp = jobs.reduce((s, j) => s + toNum(j.jobExpense), 0);
+      const totalBizExp = expenses.reduce((s, e) => s + toNum(e.amount), 0);
+      const totalExpenses = totalJobExp + totalBizExp;
+      const grossProfit = totalSalePrice - totalMaterialCost;
+      const netProfit = grossProfit - totalExpenses;
+      const pendingBalances = jobs.reduce((s, j) => s + Math.max(0, toNum(j.salePrice) - toNum(j.paid)), 0);
+
+      document.getElementById('kpi-material-cost').textContent = formatNaira(totalMaterialCost);
+      document.getElementById('kpi-expenses').textContent = formatNaira(totalExpenses);
+      document.getElementById('kpi-expenses-sub').textContent = `Job ${formatNaira(totalJobExp)} + Biz ${formatNaira(totalBizExp)}`;
+      document.getElementById('kpi-gross-profit').textContent = formatNaira(grossProfit);
+      document.getElementById('kpi-net-profit').textContent = formatNaira(netProfit);
+      document.getElementById('kpi-balance').textContent = formatNaira(pendingBalances);
+      document.getElementById('kpi-job-count').textContent = `${jobs.length} ${jobs.length === 1 ? 'job' : 'jobs'} recorded`;
+    }
+
+    // ====================================================
+    // DASHBOARD CARDS
+    // ====================================================
+    function getStatusBadge(status) {
+      const map = {
+        'Quoted': 'bg-slate-100 text-slate-700 border-slate-200',
+        'In Progress': 'bg-sky-50 text-sky-800 border-sky-200',
+        'Completed': 'bg-emerald-50 text-emerald-800 border-emerald-200'
+      };
+      return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${map[status] || map['Quoted']} whitespace-nowrap">${escapeHtml(status)}</span>`;
+    }
+
+    function setStatusFilter(status) {
+      currentFilter = status;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        if (btn.dataset.filter === status) {
+          btn.classList.add('bg-navy', 'text-white');
+          btn.classList.remove('bg-slate-100', 'text-slate-700');
+        } else {
+          btn.classList.remove('bg-navy', 'text-white');
+          btn.classList.add('bg-slate-100', 'text-slate-700');
+        }
+      });
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      const q = (document.getElementById('search-input').value || '').toLowerCase().trim();
+      const sortBy = document.getElementById('sort-select').value || 'newest';
+
+      let filtered = jobs.filter(j => {
+        const balance = Math.max(0, toNum(j.salePrice) - toNum(j.paid));
+        const matchStatus = currentFilter === 'All' || (currentFilter === 'Pending Balance' ? balance > 0 : j.status === currentFilter);
+        const text = `${j.quoteNo} ${j.client} ${j.phone} ${j.description}`.toLowerCase();
+        return matchStatus && (!q || text.includes(q));
+      });
+
+      if (sortBy === 'highest_profit') {
+        filtered.sort((a, b) => ((toNum(b.salePrice) - toNum(b.materialCost) - toNum(b.jobExpense)) - (toNum(a.salePrice) - toNum(a.materialCost) - toNum(a.jobExpense))));
+      } else if (sortBy === 'highest_balance') {
+        filtered.sort((a, b) => Math.max(0, toNum(b.salePrice) - toNum(b.paid)) - Math.max(0, toNum(a.salePrice) - toNum(a.paid)));
+      } else {
+        filtered.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      }
+
+      const listEl = document.getElementById('jobs-list');
+      const noMsg = document.getElementById('no-jobs-msg');
+      if (filtered.length === 0) { listEl.innerHTML = ''; noMsg.classList.remove('hidden'); return; }
+      noMsg.classList.add('hidden');
+
+      listEl.innerHTML = filtered.map(j => {
+        const mat = toNum(j.materialCost), sale = toNum(j.salePrice), je = toNum(j.jobExpense), paid = toNum(j.paid);
+        const gross = sale - mat, net = gross - je, rawBal = sale - paid, balance = Math.max(0, rawBal);
+        const payCount = Array.isArray(j.payments) ? j.payments.length : 0;
+
+        return `
+          <article class="bg-white rounded-2xl shadow-sm border border-navy/10 p-4 flex flex-col justify-between gap-3 hover:shadow-md transition">
+            <div class="space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-xs font-black text-amberbrand-dark">${escapeHtml(j.quoteNo)}</span>
+                    ${j.date ? `<span class="text-[11px] text-slate-400">• ${escapeHtml(j.date)}</span>` : ''}
+                  </div>
+                  <h3 class="text-base font-extrabold text-navy truncate">${escapeHtml(j.client)}</h3>
+                  ${j.phone ? `<p class="text-xs text-slate-500">${escapeHtml(j.phone)}</p>` : ''}
+                </div>
+                <div class="flex flex-col items-end gap-1">
+                  ${getStatusBadge(j.status)}
+                  ${rawBal < 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Credit: ${formatNaira(Math.abs(rawBal))}</span>` : ''}
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(j.description)}</p>
+              ${j.notes ? `<p class="text-[11px] text-slate-500 italic bg-slate-50 rounded-lg px-2.5 py-1.5">${escapeHtml(j.notes)}</p>` : ''}
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-100 text-center">
+              <div class="bg-slate-50 rounded-lg p-2"><p class="text-[10px] font-bold text-slate-500 uppercase">Sale</p><p class="text-xs font-bold text-navy">${formatNaira(sale)}</p></div>
+              <div class="bg-slate-50 rounded-lg p-2"><p class="text-[10px] font-bold text-slate-500 uppercase">Material</p><p class="text-xs font-bold text-slate-700">${formatNaira(mat)}</p></div>
+              <div class="bg-orange-50/70 rounded-lg p-2"><p class="text-[10px] font-bold text-orange-700 uppercase">Job Exp</p><p class="text-xs font-bold text-orange-600">${formatNaira(je)}</p></div>
+              <div class="bg-sky-50/70 rounded-lg p-2"><p class="text-[10px] font-bold text-sky-700 uppercase">Gross</p><p class="text-xs font-bold text-sky-700">${formatNaira(gross)}</p></div>
+              <div class="bg-cream rounded-lg p-2 border border-amberbrand/40"><p class="text-[10px] font-bold text-navy/70 uppercase">Net</p><p class="text-xs font-black ${net >= 0 ? 'text-navy' : 'text-rose-600'}">${formatNaira(net)}</p></div>
+              <div class="bg-rose-50/70 rounded-lg p-2"><p class="text-[10px] font-bold text-rose-700 uppercase">Balance</p><p class="text-xs font-bold ${balance > 0 ? 'text-rose-600' : 'text-emerald-700'}">${formatNaira(balance)}</p></div>
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-slate-100">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-bold text-emerald-700">Paid: ${formatNaira(paid)} ${payCount ? `(${payCount}x)` : ''}</span>
+                <button type="button" onclick="openPaymentModal('${j.id}')" class="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold border border-emerald-200 rounded-lg cursor-pointer">+ Record Payment</button>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <div class="flex gap-1.5">
+                  <button type="button" onclick="shareWhatsAppQuoteById('${j.id}')" class="px-2.5 py-1.5 text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg cursor-pointer">WhatsApp</button>
+                  <button type="button" onclick="printReceipt('${j.id}')" class="px-2.5 py-1.5 text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-navy border border-slate-300 rounded-lg cursor-pointer">Receipt</button>
+                </div>
+                <div class="flex gap-1.5">
+                  <button type="button" onclick="openEditModal('${j.id}')" class="px-3 py-1.5 text-[11px] font-bold bg-cream hover:bg-amberbrand text-navy border border-amberbrand/50 rounded-lg cursor-pointer">Edit</button>
+                  <button type="button" onclick="deleteJob('${j.id}')" class="px-3 py-1.5 text-[11px] font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg cursor-pointer">Del</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ====================================================
+    // ADVANCED QUOTE / INVOICE BUILDER
+    // ====================================================
+    function setDocType(type) {
+      docType = type;
+      const qBtn = document.getElementById('qb-type-quote');
+      const iBtn = document.getElementById('qb-type-invoice');
+      if (type === 'Quotation') {
+        qBtn.className = 'px-3 py-1.5 text-xs font-bold rounded-lg bg-navy text-white transition cursor-pointer';
+        iBtn.className = 'px-3 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-navy transition cursor-pointer';
+      } else {
+        iBtn.className = 'px-3 py-1.5 text-xs font-bold rounded-lg bg-navy text-white transition cursor-pointer';
+        qBtn.className = 'px-3 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-navy transition cursor-pointer';
+      }
+      renderInvoicePreview();
+    }
+
+    function renderQuoteItemRows() {
+      const container = document.getElementById('qb-items-container');
+      container.innerHTML = quoteItems.map((item, idx) => `
+        <div class="grid grid-cols-12 gap-1.5 items-center bg-slate-50 p-2 rounded-xl border border-slate-200">
+          <input type="text" value="${escapeHtml(item.desc)}" oninput="updateQuoteItem(${idx}, 'desc', this.value)" placeholder="Item description" class="col-span-5 px-2 py-1.5 text-xs bg-white border border-slate-200 rounded-lg" />
+          <input type="number" min="1" value="${item.qty}" oninput="updateQuoteItem(${idx}, 'qty', this.value)" placeholder="Qty" class="col-span-2 px-2 py-1.5 text-xs text-center bg-white border border-slate-200 rounded-lg" />
+          <input type="number" min="0" step="any" value="${item.price}" oninput="updateQuoteItem(${idx}, 'price', this.value)" placeholder="Unit ₦" class="col-span-4 px-2 py-1.5 text-xs text-right bg-white border border-slate-200 rounded-lg" />
+          <button type="button" onclick="removeQuoteItem(${idx})" class="col-span-1 text-rose-500 hover:text-rose-700 font-bold text-base leading-none cursor-pointer">&times;</button>
+        </div>
+      `).join('');
+    }
+
+    function addQuoteItemRow(desc = '', qty = 1, price = 0) {
+      quoteItems.push({ desc, qty, price });
+      renderQuoteItemRows();
+      renderInvoicePreview();
+    }
+
+    function addPresetItem(desc, qty, price) {
+      quoteItems.push({ desc, qty, price });
+      renderQuoteItemRows();
+      renderInvoicePreview();
+      showToast(`Added ${desc}`);
+    }
+
+    function updateQuoteItem(idx, field, val) {
+      if (field === 'desc') quoteItems[idx].desc = val;
+      else quoteItems[idx][field] = toNum(val);
+      renderInvoicePreview();
+    }
+
+    function removeQuoteItem(idx) {
+      quoteItems.splice(idx, 1);
+      renderQuoteItemRows();
+      renderInvoicePreview();
+    }
+
+    function getBuilderData() {
+      const quoteNo = document.getElementById('qb-quote-no').value.trim() || getNextQuoteNumber();
+      const issueDate = document.getElementById('qb-issue-date').value || new Date().toISOString().slice(0, 10);
+      const dueDate = document.getElementById('qb-due-date').value || '';
+      const clientName = document.getElementById('qb-client-name').value.trim() || 'Valued Customer';
+      const clientPhone = document.getElementById('qb-client-phone').value.trim();
+      const clientAddress = document.getElementById('qb-client-address').value.trim();
+      const discount = toNum(document.getElementById('qb-discount').value);
+      const vatPct = toNum(document.getElementById('qb-vat').value);
+      const paid = toNum(document.getElementById('qb-paid').value);
+      const bankName = document.getElementById('qb-bank-name').value.trim();
+      const accountName = document.getElementById('qb-bank-account-name').value.trim();
+      const accountNo = document.getElementById('qb-bank-account-no').value.trim();
+      const notes = document.getElementById('qb-notes').value.trim();
+
+      const subtotal = quoteItems.reduce((s, i) => s + (toNum(i.qty) * toNum(i.price)), 0);
+      const afterDiscount = Math.max(0, subtotal - discount);
+      const vatAmount = afterDiscount * (vatPct / 100);
+      const grandTotal = afterDiscount + vatAmount;
+      const balance = Math.max(0, grandTotal - paid);
+
+      return {
+        docType, quoteNo, issueDate, dueDate, clientName, clientPhone, clientAddress,
+        items: quoteItems, subtotal, discount, vatPct, vatAmount, grandTotal, paid, balance,
+        bankName, accountName, accountNo, notes
+      };
+    }
+
+    function renderInvoicePreview() {
+      const d = getBuilderData();
+      const hasBank = d.bankName || d.accountName || d.accountNo;
+      const rows = d.items.length === 0
+        ? `<tr><td colspan="4" class="py-4 text-center text-xs text-slate-400">No items added</td></tr>`
+        : d.items.map(i => `
+            <tr class="border-b border-slate-100">
+              <td class="py-2 pr-2 text-xs text-navy font-medium">${escapeHtml(i.desc || 'Item')}</td>
+              <td class="py-2 px-1 text-xs text-center text-slate-600">${toNum(i.qty)}</td>
+              <td class="py-2 px-1 text-xs text-right text-slate-600">${formatNaira(i.price)}</td>
+              <td class="py-2 pl-2 text-xs text-right font-bold text-navy">${formatNaira(toNum(i.qty) * toNum(i.price))}</td>
+            </tr>
+          `).join('');
+
+      document.getElementById('live-invoice-preview').innerHTML = `
+        <div class="bg-navy text-white p-4 sm:p-5 flex items-start justify-between gap-3 border-b-4 border-amberbrand">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" viewBox="0 0 40 40" fill="none"><circle cx="26" cy="12" r="6" fill="#E6A832"/><polygon points="6,28 14,16 32,16 26,28" fill="#1F3A52" stroke="#FFF" stroke-width="2"/><line x1="15" y1="16" x2="11" y2="28" stroke="#E6A832" stroke-width="1.3"/><line x1="23" y1="16" x2="19" y2="28" stroke="#E6A832" stroke-width="1.3"/><line x1="10" y1="22" x2="29" y2="22" stroke="#E6A832" stroke-width="1.3"/></svg>
+            </div>
+            <div>
+              <h3 class="text-lg font-black tracking-tight leading-none">MYNS <span class="text-amberbrand">SOLAR</span></h3>
+              <p class="text-[10px] text-slate-300 mt-1">Kano, Nigeria • Solar &amp; Inverter Solutions</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-amberbrand text-navy-dark text-[10px] font-black uppercase tracking-wider">${escapeHtml(d.docType)}</span>
+            <p class="text-sm font-black mt-1 text-white">${escapeHtml(d.quoteNo)}</p>
+            <p class="text-[10px] text-slate-300">${escapeHtml(d.issueDate)}</p>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap justify-between gap-3 text-xs bg-cream/60 rounded-xl p-3 border border-amberbrand/30">
+            <div>
+              <p class="text-[10px] font-bold uppercase text-navy/60">Prepared For</p>
+              <p class="font-extrabold text-navy text-sm">${escapeHtml(d.clientName)}</p>
+              ${d.clientPhone ? `<p class="text-slate-600">${escapeHtml(d.clientPhone)}</p>` : ''}
+              ${d.clientAddress ? `<p class="text-slate-600">${escapeHtml(d.clientAddress)}</p>` : ''}
+            </div>
+            ${d.dueDate ? `<div class="text-right"><p class="text-[10px] font-bold uppercase text-navy/60">Valid Until / Due</p><p class="font-bold text-navy">${escapeHtml(d.dueDate)}</p></div>` : ''}
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b-2 border-navy text-[10px] uppercase text-navy font-extrabold">
+                  <th class="py-1.5 pr-2">Description</th>
+                  <th class="py-1.5 px-1 text-center">Qty</th>
+                  <th class="py-1.5 px-1 text-right">Unit</th>
+                  <th class="py-1.5 pl-2 text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+
+          <div class="flex justify-end">
+            <div class="w-full max-w-[240px] space-y-1 text-xs">
+              <div class="flex justify-between text-slate-600"><span>Subtotal:</span><span>${formatNaira(d.subtotal)}</span></div>
+              ${d.discount > 0 ? `<div class="flex justify-between text-emerald-700"><span>Discount:</span><span>-${formatNaira(d.discount)}</span></div>` : ''}
+              ${d.vatPct > 0 ? `<div class="flex justify-between text-slate-600"><span>VAT (${d.vatPct}%):</span><span>${formatNaira(d.vatAmount)}</span></div>` : ''}
+              <div class="flex justify-between text-sm font-black text-navy pt-1.5 border-t-2 border-navy"><span>Grand Total:</span><span>${formatNaira(d.grandTotal)}</span></div>
+              ${d.paid > 0 ? `<div class="flex justify-between text-emerald-700 font-bold"><span>Deposit Paid:</span><span>${formatNaira(d.paid)}</span></div>` : ''}
+              <div class="flex justify-between font-black text-rose-600 bg-rose-50 px-2.5 py-1.5 rounded-lg"><span>Balance Due:</span><span>${formatNaira(d.balance)}</span></div>
+            </div>
+          </div>
+
+          ${hasBank ? `
+            <div class="text-[11px] bg-cream/70 p-3 rounded-xl border border-amberbrand/50 grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div><span class="block text-[9px] font-bold uppercase text-navy/60">Bank</span><strong class="text-navy">${escapeHtml(d.bankName || '—')}</strong></div>
+              <div><span class="block text-[9px] font-bold uppercase text-navy/60">Account Name</span><strong class="text-navy">${escapeHtml(d.accountName || '—')}</strong></div>
+              <div><span class="block text-[9px] font-bold uppercase text-navy/60">Account No.</span><strong class="text-navy">${escapeHtml(d.accountNo || '—')}</strong></div>
+            </div>
+          ` : ''}
+
+          ${d.notes ? `<div class="text-[11px] text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 leading-relaxed"><strong class="text-navy block mb-0.5">Terms &amp; Notes</strong>${escapeHtml(d.notes)}</div>` : ''}
+          <p class="text-[10px] text-center text-slate-400 pt-2 border-t border-slate-100">Thank you for choosing MYNS SOLAR — Clean, Reliable Energy.</p>
+        </div>
+      `;
+    }
+
+    async function pickContactForBuilder() {
+      if ('contacts' in navigator && 'ContactsManager' in window) {
+        try {
+          const selected = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+          if (selected && selected.length > 0) {
+            const c = selected[0];
+            if (c.tel && c.tel[0]) document.getElementById('qb-client-phone').value = c.tel[0];
+            if (c.name && c.name[0]) document.getElementById('qb-client-name').value = c.name[0];
+            renderInvoicePreview();
+            showToast('Contact imported!');
+          }
+        } catch (err) { showToast('Contact picker cancelled.'); }
+      } else {
+        showToast('Contact picker requires Android Chrome over HTTPS.');
+      }
+    }
+
+    // ====================================================
+    // PURE HTML5 CANVAS PNG RENDERER (roundRectPath + wrap)
+    // ====================================================
+    function wrapText(ctx, text, maxWidth) {
+      const words = String(text || '').split(' ');
+      const lines = [];
+      let current = '';
+      words.forEach(w => {
+        const test = current ? current + ' ' + w : w;
+        if (ctx.measureText(test).width > maxWidth && current) {
+          lines.push(current);
+          current = w;
+        } else {
+          current = test;
+        }
+      });
+      if (current) lines.push(current);
+      return lines.length ? lines : [''];
+    }
+
+    function generateQuoteCanvasBlob(d) {
+      return new Promise((resolve) => {
+        const W = 1080;
+        const pad = 64;
+        const baseRowH = 54;
+
+        // Pre-measure wrapped item lines for dynamic height
+        const measureCanvas = document.createElement('canvas');
+        const mCtx = measureCanvas.getContext('2d');
+        mCtx.font = '600 22px Inter, sans-serif';
+        const descMaxW = W - pad * 2 - 440;
+        const preparedItems = (d.items.length ? d.items : [{ desc: 'No items', qty: 0, price: 0 }]).map(item => {
+          const lines = wrapText(mCtx, item.desc || 'Item', descMaxW);
+          const height = Math.max(baseRowH, 24 + lines.length * 28);
+          return { ...item, lines, height };
+        });
+
+        const itemsHeight = preparedItems.reduce((s, i) => s + i.height, 0);
+        const hasBank = d.bankName || d.accountName || d.accountNo;
+        const bankH = hasBank ? 116 : 0;
+        const notesLines = d.notes ? Math.min(4, Math.ceil(d.notes.length / 80)) : 0;
+        const H = Math.max(1180, 780 + itemsHeight + bankH + (notesLines * 32));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // Background
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, W, H);
+
+        // Top Navy Header
+        ctx.fillStyle = '#1F3A52';
+        ctx.fillRect(0, 0, W, 200);
+        ctx.fillStyle = '#E6A832';
+        ctx.fillRect(0, 200, W, 12);
+
+        // Sun & Solar Panel Icon
+        ctx.fillStyle = 'rgba(255,255,255,0.12)';
+        roundRectPath(ctx, pad, 48, 96, 96, 20);
+        ctx.fill();
+        ctx.fillStyle = '#E6A832';
+        ctx.beginPath();
+        ctx.arc(pad + 62, 78, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1F3A52';
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(pad + 16, 122);
+        ctx.lineTo(pad + 34, 92);
+        ctx.lineTo(pad + 80, 92);
+        ctx.lineTo(pad + 66, 122);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Brand Text
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '900 44px Inter, sans-serif';
+        ctx.fillText('MYNS', pad + 116, 98);
+        const mynsW = ctx.measureText('MYNS ').width;
+        ctx.fillStyle = '#E6A832';
+        ctx.fillText('SOLAR', pad + 116 + mynsW, 98);
+        ctx.fillStyle = '#CBD5E1';
+        ctx.font = '500 22px Inter, sans-serif';
+        ctx.fillText('Kano, Nigeria • Solar & Inverter Solutions', pad + 116, 132);
+
+        // Right Header Badge & Quote #
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#E6A832';
+        roundRectPath(ctx, W - pad - 180, 44, 180, 42, 21);
+        ctx.fill();
+        ctx.fillStyle = '#15283A';
+        ctx.font = '900 20px Inter, sans-serif';
+        ctx.fillText(d.docType.toUpperCase(), W - pad - 34, 72);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '900 32px Inter, sans-serif';
+        ctx.fillText(d.quoteNo, W - pad, 124);
+        ctx.fillStyle = '#CBD5E1';
+        ctx.font = '500 20px Inter, sans-serif';
+        ctx.fillText(`Issued: ${d.issueDate}`, W - pad, 156);
+        ctx.textAlign = 'left';
+
+        // Client Info Box
+        let y = 250;
+        ctx.fillStyle = '#F7EFE2';
+        ctx.strokeStyle = 'rgba(230,168,50,0.6)';
+        ctx.lineWidth = 2;
+        roundRectPath(ctx, pad, y, W - pad * 2, 138, 18);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(31,58,82,0.65)';
+        ctx.font = '700 18px Inter, sans-serif';
+        ctx.fillText('PREPARED FOR', pad + 28, y + 36);
+        ctx.fillStyle = '#1F3A52';
+        ctx.font = '800 30px Inter, sans-serif';
+        ctx.fillText(d.clientName, pad + 28, y + 74);
+        ctx.fillStyle = '#475569';
+        ctx.font = '500 22px Inter, sans-serif';
+        const metaLine = [d.clientPhone, d.clientAddress].filter(Boolean).join('  •  ') || 'Nigeria';
+        ctx.fillText(metaLine, pad + 28, y + 110);
+
+        if (d.dueDate) {
+          ctx.textAlign = 'right';
+          ctx.fillStyle = 'rgba(31,58,82,0.65)';
+          ctx.font = '700 18px Inter, sans-serif';
+          ctx.fillText('VALID UNTIL / DUE', W - pad - 28, y + 36);
+          ctx.fillStyle = '#1F3A52';
+          ctx.font = '800 26px Inter, sans-serif';
+          ctx.fillText(d.dueDate, W - pad - 28, y + 74);
+          ctx.textAlign = 'left';
+        }
+
+        // Table Header
+        y = 432;
+        ctx.fillStyle = '#1F3A52';
+        roundRectPath(ctx, pad, y, W - pad * 2, 52, 10);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 20px Inter, sans-serif';
+        ctx.fillText('DESCRIPTION', pad + 20, y + 33);
+        ctx.textAlign = 'center';
+        ctx.fillText('QTY', W - pad - 360, y + 33);
+        ctx.textAlign = 'right';
+        ctx.fillText('UNIT PRICE', W - pad - 190, y + 33);
+        ctx.fillText('TOTAL', W - pad - 20, y + 33);
+        ctx.textAlign = 'left';
+
+        // Table Rows (wrapped descriptions)
+        y += 52;
+        preparedItems.forEach((item, idx) => {
+          if (idx % 2 === 1) {
+            ctx.fillStyle = '#F8FAFC';
+            ctx.fillRect(pad, y, W - pad * 2, item.height);
+          }
+          ctx.fillStyle = '#1F3A52';
+          ctx.font = '600 22px Inter, sans-serif';
+          item.lines.forEach((line, li) => {
+            ctx.fillText(line, pad + 20, y + 34 + li * 26);
+          });
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#475569';
+          ctx.fillText(String(toNum(item.qty)), W - pad - 360, y + 34);
+          ctx.textAlign = 'right';
+          ctx.fillText(formatNaira(item.price), W - pad - 190, y + 34);
+          ctx.fillStyle = '#1F3A52';
+          ctx.font = '800 22px Inter, sans-serif';
+          ctx.fillText(formatNaira(toNum(item.qty) * toNum(item.price)), W - pad - 20, y + 34);
+          ctx.textAlign = 'left';
+
+          ctx.strokeStyle = '#E2E8F0';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(pad, y + item.height);
+          ctx.lineTo(W - pad, y + item.height);
+          ctx.stroke();
+          y += item.height;
+        });
+
+        // Totals Block
+        y += 38;
+        const tx = W - pad - 420;
+        const drawTotalRow = (label, val, color = '#475569', bold = false, size = 24) => {
+          ctx.fillStyle = color;
+          ctx.font = `${bold ? '900' : '600'} ${size}px Inter, sans-serif`;
+          ctx.fillText(label, tx, y);
+          ctx.textAlign = 'right';
+          ctx.fillText(val, W - pad - 16, y);
+          ctx.textAlign = 'left';
+          y += size + 18;
+        };
+
+        drawTotalRow('Subtotal:', formatNaira(d.subtotal));
+        if (d.discount > 0) drawTotalRow('Discount:', '-' + formatNaira(d.discount), '#047857');
+        if (d.vatPct > 0) drawTotalRow(`VAT (${d.vatPct}%):`, formatNaira(d.vatAmount));
+
+        ctx.strokeStyle = '#1F3A52';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(tx, y - 14);
+        ctx.lineTo(W - pad, y - 14);
+        ctx.stroke();
+        y += 12;
+        drawTotalRow('Grand Total:', formatNaira(d.grandTotal), '#1F3A52', true, 30);
+        if (d.paid > 0) drawTotalRow('Deposit Paid:', formatNaira(d.paid), '#047857', true, 24);
+
+        // Balance Pill
+        ctx.fillStyle = '#FFF1F2';
+        roundRectPath(ctx, tx - 16, y - 28, 444, 54, 12);
+        ctx.fill();
+        ctx.fillStyle = '#E11D48';
+        ctx.font = '900 26px Inter, sans-serif';
+        ctx.fillText('Balance Due:', tx, y + 8);
+        ctx.textAlign = 'right';
+        ctx.fillText(formatNaira(d.balance), W - pad - 16, y + 8);
+        ctx.textAlign = 'left';
+        y += 66;
+
+        // Bank Account Details Block
+        if (hasBank) {
+          ctx.fillStyle = '#F7EFE2';
+          ctx.strokeStyle = 'rgba(230,168,50,0.65)';
+          ctx.lineWidth = 2;
+          roundRectPath(ctx, pad, y, W - pad * 2, 92, 14);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(31,58,82,0.65)';
+          ctx.font = '800 16px Inter, sans-serif';
+          ctx.fillText('BANK PAYMENT DETAILS', pad + 24, y + 30);
+          ctx.fillStyle = '#1F3A52';
+          ctx.font = '700 22px Inter, sans-serif';
+          const bankLine = [d.bankName, d.accountName, d.accountNo].filter(Boolean).join('   •   ');
+          ctx.fillText(bankLine, pad + 24, y + 66);
+          y += 112;
+        }
+
+        // Terms / Notes
+        if (d.notes) {
+          ctx.fillStyle = '#F8FAFC';
+          ctx.strokeStyle = '#E2E8F0';
+          ctx.lineWidth = 2;
+          const wrapped = wrapText(ctx, d.notes, W - pad * 2 - 48).slice(0, 4);
+          const boxH = 52 + wrapped.length * 30;
+          roundRectPath(ctx, pad, y, W - pad * 2, boxH, 14);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#1F3A52';
+          ctx.font = '800 18px Inter, sans-serif';
+          ctx.fillText('TERMS & NOTES', pad + 24, y + 32);
+          ctx.fillStyle = '#475569';
+          ctx.font = '500 20px Inter, sans-serif';
+          wrapped.forEach((line, i) => ctx.fillText(line, pad + 24, y + 64 + i * 28));
+          y += boxH + 30;
+        }
+
+        // Footer
+        ctx.fillStyle = '#64748B';
+        ctx.font = '600 20px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Thank you for choosing MYNS SOLAR — Clean, Reliable Solar Energy', W / 2, H - 46);
+        ctx.fillStyle = '#E6A832';
+        ctx.fillRect(0, H - 14, W, 14);
+
+        canvas.toBlob(blob => resolve(blob), 'image/png', 1.0);
+      });
+    }
+
+    async function downloadQuotePNG() {
+      const d = getBuilderData();
+      if (!d.items.length) { showToast('Add at least one line item first.'); return; }
+      const blob = await generateQuoteCanvasBlob(d);
+      if (!blob) { showToast('Could not generate image.'); return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${d.quoteNo}_${d.docType}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${d.quoteNo}.png!`);
+    }
+
+    async function sendQuoteAsWhatsAppImage() {
+      const d = getBuilderData();
+      if (!d.items.length) { showToast('Add at least one line item first.'); return; }
+      const blob = await generateQuoteCanvasBlob(d);
+      if (!blob) { showToast('Failed to render PNG.'); return; }
+
+      const fileName = `${d.quoteNo}_${d.docType}.png`;
+      const caption = `MYNS SOLAR — ${d.docType} #${d.quoteNo}\nClient: ${d.clientName}\nTotal: ${formatNaira(d.grandTotal)}\nBalance Due: ${formatNaira(d.balance)}`;
+      const file = new File([blob], fileName, { type: 'image/png' });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: `MYNS SOLAR ${d.docType} ${d.quoteNo}`,
+            text: caption
+          });
+          showToast('Shared quote image!');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      const phone = normalizePhoneNG(d.clientPhone);
+      const waUrl = phone
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(caption + '\n(Please attach the downloaded quote image)')}`
+        : `https://wa.me/?text=${encodeURIComponent(caption + '\n(Please attach the downloaded quote image)')}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      showToast('PNG saved! Opening WhatsApp...');
+    }
+
+    function printBuilderInvoice() {
+      const previewHtml = document.getElementById('live-invoice-preview').innerHTML;
+      document.getElementById('print-area').innerHTML = `<div style="max-width:720px;margin:0 auto;border:1px solid #ddd;border-radius:12px;overflow:hidden;">${previewHtml}</div>`;
+      window.print();
+    }
+
+    function saveBuilderQuoteToJobs() {
+      const d = getBuilderData();
+      if (d.grandTotal <= 0) { showToast('Add at least one item with a price.'); return; }
+      const matCost = toNum(document.getElementById('qb-material-cost').value);
+      const summaryDesc = d.items.map(i => `${toNum(i.qty)}x ${i.desc}`).join(' + ') || 'Solar System';
+      const status = d.balance === 0 ? 'Completed' : (d.paid > 0 ? 'In Progress' : 'Quoted');
+
+      const newJob = {
+        id: 'job-' + Date.now(),
+        quoteNo: d.quoteNo,
+        client: d.clientName,
+        phone: d.clientPhone,
+        description: summaryDesc,
+        materialCost: matCost,
+        salePrice: d.grandTotal,
+        jobExpense: 0,
+        paid: d.paid,
+        status,
+        date: d.issueDate,
+        notes: d.notes,
+        payments: d.paid > 0 ? [{ date: d.issueDate, amount: d.paid, method: 'Transfer' }] : []
+      };
+
+      jobs.unshift(newJob);
+      bumpQuoteSequence(d.quoteNo);
+      saveJobs();
+      refreshAll();
+      document.getElementById('qb-quote-no').value = getNextQuoteNumber();
+      renderInvoicePreview();
+      showToast(`Saved ${d.quoteNo} to Jobs!`);
+      switchTab('dashboard');
+    }
+
+    // ====================================================
+    // QUICK ADD, EDIT, DELETE & GUARDED RECORD PAYMENT
+    // ====================================================
+    function openQuickAddModal() {
+      document.getElementById('qa-quoteNo').value = getNextQuoteNumber();
+      updateQALive();
+      const m = document.getElementById('quick-add-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeQuickAddModal() {
+      const m = document.getElementById('quick-add-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function updateQALive() {
+      const mat = toNum(document.getElementById('qa-materialCost').value);
+      const sale = toNum(document.getElementById('qa-salePrice').value);
+      const je = toNum(document.getElementById('qa-jobExpense').value);
+      const paid = toNum(document.getElementById('qa-paid').value);
+      document.getElementById('qa-live-gross').textContent = formatNaira(sale - mat);
+      document.getElementById('qa-live-net').textContent = formatNaira((sale - mat) - je);
+      document.getElementById('qa-live-balance').textContent = formatNaira(Math.max(0, sale - paid));
+    }
+    function handleQuickAddJob(e) {
+      e.preventDefault();
+      const sale = parseFloat(document.getElementById('qa-salePrice').value) || 0;
+      const paid = parseFloat(document.getElementById('qa-paid').value) || 0;
+      const date = new Date().toISOString().slice(0, 10);
+      const quoteNo = document.getElementById('qa-quoteNo').value.trim();
+      const status = paid >= sale && sale > 0 ? 'Completed' : (paid > 0 ? 'In Progress' : 'Quoted');
+      jobs.unshift({
+        id: 'job-' + Date.now(),
+        quoteNo,
+        client: document.getElementById('qa-client').value.trim(),
+        phone: document.getElementById('qa-phone').value.trim(),
+        description: document.getElementById('qa-description').value.trim(),
+        materialCost: parseFloat(document.getElementById('qa-materialCost').value) || 0,
+        salePrice: sale,
+        jobExpense: parseFloat(document.getElementById('qa-jobExpense').value) || 0,
+        paid,
+        status,
+        date,
+        notes: '',
+        payments: paid > 0 ? [{ date, amount: paid, method: 'Transfer' }] : []
+      });
+      bumpQuoteSequence(quoteNo);
+      saveJobs();
+      refreshAll();
+      e.target.reset();
+      closeQuickAddModal();
+      showToast(`Saved ${quoteNo}!`);
+      switchTab('dashboard');
+    }
+
+    function openEditModal(id) {
+      const j = jobs.find(x => x.id === id);
+      if (!j) return;
+      document.getElementById('edit-id').value = j.id;
+      document.getElementById('edit-modal-subtitle').textContent = j.quoteNo;
+      document.getElementById('edit-client').value = j.client;
+      document.getElementById('edit-phone').value = j.phone || '';
+      document.getElementById('edit-description').value = j.description;
+      document.getElementById('edit-materialCost').value = toNum(j.materialCost);
+      document.getElementById('edit-salePrice').value = toNum(j.salePrice);
+      document.getElementById('edit-jobExpense').value = toNum(j.jobExpense);
+      document.getElementById('edit-paid').value = toNum(j.paid);
+      document.getElementById('edit-status').value = j.status;
+      document.getElementById('edit-date').value = j.date || '';
+      document.getElementById('edit-notes').value = j.notes || '';
+      updateEditLiveCalc();
+      const m = document.getElementById('edit-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeEditModal() {
+      const m = document.getElementById('edit-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function updateEditLiveCalc() {
+      const mat = toNum(document.getElementById('edit-materialCost').value);
+      const sale = toNum(document.getElementById('edit-salePrice').value);
+      const je = toNum(document.getElementById('edit-jobExpense').value);
+      const paid = toNum(document.getElementById('edit-paid').value);
+      document.getElementById('edit-live-gross').textContent = formatNaira(sale - mat);
+      document.getElementById('edit-live-net').textContent = formatNaira((sale - mat) - je);
+      document.getElementById('edit-live-balance').textContent = formatNaira(Math.max(0, sale - paid));
+    }
+    function handleUpdateJob(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-id').value;
+      const idx = jobs.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      jobs[idx] = {
+        ...jobs[idx],
+        client: document.getElementById('edit-client').value.trim(),
+        phone: document.getElementById('edit-phone').value.trim(),
+        description: document.getElementById('edit-description').value.trim(),
+        materialCost: parseFloat(document.getElementById('edit-materialCost').value) || 0,
+        salePrice: parseFloat(document.getElementById('edit-salePrice').value) || 0,
+        jobExpense: parseFloat(document.getElementById('edit-jobExpense').value) || 0,
+        paid: parseFloat(document.getElementById('edit-paid').value) || 0,
+        status: document.getElementById('edit-status').value,
+        date: document.getElementById('edit-date').value,
+        notes: document.getElementById('edit-notes').value.trim()
+      };
+      saveJobs();
+      refreshAll();
+      closeEditModal();
+      showToast(`Updated ${jobs[idx].quoteNo}!`);
+    }
+    function deleteJob(id) {
+      const target = jobs.find(j => j.id === id);
+      if (!target) return;
+      openConfirmModal(
+        'Delete Job?',
+        `Are you sure you want to permanently delete ${target.quoteNo} (${target.client})?`,
+        () => {
+          jobs = jobs.filter(j => j.id !== id);
+          saveJobs();
+          refreshAll();
+          showToast(`Deleted ${target.quoteNo}`);
+        }
+      );
+    }
+
+    function openPaymentModal(id) {
+      const j = jobs.find(x => x.id === id);
+      if (!j) return;
+      const bal = Math.max(0, toNum(j.salePrice) - toNum(j.paid));
+      document.getElementById('pay-job-id').value = j.id;
+      document.getElementById('pay-modal-subtitle').textContent = `${j.quoteNo} • ${j.client}`;
+      document.getElementById('pay-modal-balance').textContent = formatNaira(bal);
+      document.getElementById('pay-amount').value = bal > 0 ? bal : '';
+      document.getElementById('pay-date').value = new Date().toISOString().slice(0, 10);
+      const history = Array.isArray(j.payments) ? j.payments : [];
+      document.getElementById('pay-history-list').innerHTML = history.length === 0
+        ? '<p class="text-[11px] text-slate-400">No payments recorded yet.</p>'
+        : history.map(p => `<div class="flex justify-between text-xs bg-slate-50 px-3 py-2 rounded-lg border border-slate-200"><span><strong>${escapeHtml(p.method)}</strong> • ${escapeHtml(p.date)}</span><span class="font-bold text-emerald-700">${formatNaira(p.amount)}</span></div>`).join('');
+      const m = document.getElementById('payment-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closePaymentModal() {
+      const m = document.getElementById('payment-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function handleRecordPayment(e) {
+      e.preventDefault();
+      const jobId = document.getElementById('pay-job-id').value;
+      const j = jobs.find(x => x.id === jobId);
+      if (!j) return;
+      const amount = toNum(document.getElementById('pay-amount').value);
+      if (amount <= 0) {
+        showToast('Enter a valid payment amount.');
+        return;
+      }
+      const method = document.getElementById('pay-method').value;
+      const date = document.getElementById('pay-date').value || new Date().toISOString().slice(0, 10);
+      if (!Array.isArray(j.payments)) j.payments = [];
+      j.payments.push({ date, amount, method });
+      j.paid = toNum(j.paid) + amount;
+      const remaining = toNum(j.salePrice) - j.paid;
+      j.status = remaining <= 0 ? 'Completed' : 'In Progress';
+      saveJobs();
+      refreshAll();
+      closePaymentModal();
+      showToast(
+        remaining < 0
+          ? `Recorded ${formatNaira(amount)} (Credit: ${formatNaira(Math.abs(remaining))})`
+          : `Recorded ${formatNaira(amount)}!`
+      );
+    }
+
+    function shareWhatsAppQuoteById(id) {
+      const j = jobs.find(x => x.id === id);
+      if (!j) return;
+      const phone = normalizePhoneNG(j.phone);
+      const total = parseFloat(j.salePrice) || 0;
+      const paid = parseFloat(j.paid) || 0;
+      const bal = Math.max(0, total - paid);
+      const msg = [
+        `*MYNS SOLAR — Quote / Summary*`,
+        `Quote #: ${j.quoteNo || 'N/A'}`,
+        `Client: ${j.client || 'Customer'}`,
+        j.description ? `System: ${j.description}` : null,
+        ``,
+        `Total: ${formatNaira(total)}`,
+        `Paid: ${formatNaira(paid)}`,
+        `Balance: ${formatNaira(bal)}`,
+        `Status: ${j.status || 'Quoted'}`,
+        ``,
+        `Thank you for choosing MYNS SOLAR!`
+      ].filter(x => x !== null).join('\n');
+      const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+      showToast('Opening WhatsApp...');
+    }
+
+    function printReceipt(id) {
+      const j = jobs.find(x => x.id === id);
+      if (!j) return;
+      const bal = Math.max(0, toNum(j.salePrice) - toNum(j.paid));
+      document.getElementById('print-area').innerHTML = `
+        <div style="max-width:680px;margin:0 auto;font-family:Inter,sans-serif;color:#1F3A52;">
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #E6A832;padding-bottom:14px;margin-bottom:20px;">
+            <div><h1 style="margin:0;font-size:26px;font-weight:900;">MYNS <span style="color:#E6A832;">SOLAR</span></h1><p style="margin:2px 0 0;font-size:12px;color:#555;">Kano, Nigeria • Solar &amp; Inverter Solutions</p></div>
+            <div style="text-align:right;"><p style="margin:0;font-weight:800;">RECEIPT</p><p style="margin:2px 0 0;font-size:12px;">${escapeHtml(j.quoteNo)}</p><p style="margin:2px 0 0;font-size:12px;color:#666;">${escapeHtml(j.date)}</p></div>
+          </div>
+          <p><strong>Client:</strong> ${escapeHtml(j.client)} ${j.phone ? `(${escapeHtml(j.phone)})` : ''}</p>
+          <p><strong>System:</strong> ${escapeHtml(j.description)}</p>
+          <div style="margin-top:20px;border-top:2px solid #1F3A52;padding-top:12px;">
+            <p><strong>Total:</strong> ${formatNaira(j.salePrice)}</p>
+            <p style="color:#047857;"><strong>Paid:</strong> ${formatNaira(j.paid)}</p>
+            <p style="color:#E11D48;font-size:18px;"><strong>Balance Due:</strong> ${formatNaira(bal)}</p>
+          </div>
+        </div>
+      `;
+      window.print();
+    }
+
+    // ====================================================
+    // EXPENSES
+    // ====================================================
+    function renderExpenses() {
+      const total = expenses.reduce((s, e) => s + toNum(e.amount), 0);
+      document.getElementById('exp-list-total').textContent = formatNaira(total);
+      const listEl = document.getElementById('expenses-list');
+      const noMsg = document.getElementById('no-expenses-msg');
+      if (expenses.length === 0) { listEl.innerHTML = ''; noMsg.classList.remove('hidden'); return; }
+      noMsg.classList.add('hidden');
+      listEl.innerHTML = expenses.map(e => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/60">
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-navy truncate">${escapeHtml(e.title)}</p>
+            <div class="flex items-center gap-2 mt-0.5 text-[11px] text-slate-500">
+              <span class="px-2 py-0.5 rounded-full bg-cream text-navy font-semibold border border-amberbrand/40">${escapeHtml(e.category)}</span>
+              <span>${escapeHtml(e.date || '')}</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="text-sm font-extrabold text-orange-600">${formatNaira(e.amount)}</span>
+            <div class="flex gap-1">
+              <button type="button" onclick="editExpense('${e.id}')" class="px-2.5 py-1 text-xs font-bold bg-white border border-slate-300 text-navy rounded-lg cursor-pointer">Edit</button>
+              <button type="button" onclick="deleteExpense('${e.id}')" class="px-2.5 py-1 text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-700 rounded-lg cursor-pointer">Del</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+    function handleSaveExpense(e) {
+      e.preventDefault();
+      const editId = document.getElementById('exp-edit-id').value;
+      const obj = {
+        id: editId || ('exp-' + Date.now()),
+        title: document.getElementById('exp-title').value.trim(),
+        category: document.getElementById('exp-category').value,
+        amount: parseFloat(document.getElementById('exp-amount').value) || 0,
+        date: document.getElementById('exp-date').value || new Date().toISOString().slice(0, 10)
+      };
+      if (editId) {
+        const i = expenses.findIndex(x => x.id === editId);
+        if (i !== -1) expenses[i] = obj;
+        showToast('Expense updated!');
+      } else {
+        expenses.unshift(obj);
+        showToast('Expense added!');
+      }
+      saveExpenses();
+      resetExpenseForm();
+      refreshAll();
+    }
+    function editExpense(id) {
+      const e = expenses.find(x => x.id === id);
+      if (!e) return;
+      document.getElementById('exp-edit-id').value = e.id;
+      document.getElementById('exp-title').value = e.title;
+      document.getElementById('exp-category').value = e.category;
+      document.getElementById('exp-amount').value = toNum(e.amount);
+      document.getElementById('exp-date').value = e.date || '';
+      document.getElementById('exp-form-title').textContent = 'Edit Business Expense';
+      document.getElementById('exp-submit-btn').textContent = 'Update Expense';
+      document.getElementById('exp-cancel-btn').classList.remove('hidden');
+    }
+    function resetExpenseForm() {
+      document.getElementById('expense-form').reset();
+      document.getElementById('exp-edit-id').value = '';
+      document.getElementById('exp-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('exp-form-title').textContent = 'Add Business Expense';
+      document.getElementById('exp-submit-btn').textContent = '+ Save Expense';
+      document.getElementById('exp-cancel-btn').classList.add('hidden');
+    }
+    function deleteExpense(id) {
+      expenses = expenses.filter(x => x.id !== id);
+      saveExpenses();
+      refreshAll();
+      showToast('Expense deleted.');
+    }
+
+    // ====================================================
+    // INVENTORY
+    // ====================================================
+    function renderInventory() {
+      const listEl = document.getElementById('inventory-list');
+      const noMsg = document.getElementById('no-inventory-msg');
+      const totalVal = inventory.reduce((s, i) => s + (toNum(i.qty) * toNum(i.unitCost)), 0);
+      const lowCount = inventory.filter(i => toNum(i.qty) <= toNum(i.threshold)).length;
+      document.getElementById('inv-total-value').textContent = `Stock: ${formatNaira(totalVal)}`;
+      document.querySelectorAll('.low-stock-badge').forEach(b => {
+        b.textContent = lowCount;
+        b.classList.toggle('hidden', lowCount === 0);
+      });
+      if (inventory.length === 0) { listEl.innerHTML = ''; noMsg.classList.remove('hidden'); return; }
+      noMsg.classList.add('hidden');
+      listEl.innerHTML = inventory.map(i => {
+        const isLow = toNum(i.qty) <= toNum(i.threshold);
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl border ${isLow ? 'border-rose-300 bg-rose-50/40' : 'border-slate-200 bg-slate-50/60'}">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <p class="text-sm font-bold text-navy">${escapeHtml(i.name)}</p>
+                ${isLow ? '<span class="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold">LOW STOCK</span>' : ''}
+              </div>
+              <p class="text-[11px] text-slate-500">${escapeHtml(i.category)} • Unit: ${formatNaira(i.unitCost)} • Alert ≤ ${toNum(i.threshold)}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="adjustStock('${i.id}', -1)" class="w-8 h-8 rounded-lg bg-white border border-slate-300 font-bold text-navy cursor-pointer">−</button>
+              <span class="w-8 text-center text-sm font-black ${isLow ? 'text-rose-600' : 'text-navy'}">${toNum(i.qty)}</span>
+              <button type="button" onclick="adjustStock('${i.id}', 1)" class="w-8 h-8 rounded-lg bg-navy text-white font-bold cursor-pointer">+</button>
+              <button type="button" onclick="deleteInventory('${i.id}')" class="px-2.5 py-1.5 text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 rounded-lg cursor-pointer">Del</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    function handleAddInventory(e) {
+      e.preventDefault();
+      inventory.unshift({
+        id: 'inv-' + Date.now(),
+        name: document.getElementById('inv-name').value.trim(),
+        category: document.getElementById('inv-category').value,
+        qty: Math.max(0, parseInt(document.getElementById('inv-qty').value, 10) || 0),
+        threshold: Math.max(0, parseInt(document.getElementById('inv-threshold').value, 10) || 0),
+        unitCost: parseFloat(document.getElementById('inv-cost').value) || 0
+      });
+      saveInventory();
+      renderInventory();
+      e.target.reset();
+      document.getElementById('inv-threshold').value = 3;
+      showToast('Added to inventory!');
+    }
+    function adjustStock(id, delta) {
+      const i = inventory.find(x => x.id === id);
+      if (!i) return;
+      i.qty = Math.max(0, toNum(i.qty) + delta);
+      saveInventory();
+      renderInventory();
+    }
+    function deleteInventory(id) {
+      inventory = inventory.filter(x => x.id !== id);
+      saveInventory();
+      renderInventory();
+    }
+
+    // ====================================================
+    // ANALYTICS (SVG CHARTS)
+    // ====================================================
+    function renderCharts() {
+      const barContainer = document.getElementById('chart-monthly-bars');
+      const donutContainer = document.getElementById('chart-expense-donut');
+      if (!barContainer || !donutContainer) return;
+
+      const months = {};
+      jobs.forEach(j => {
+        const m = String(j.date || '').slice(0, 7) || 'N/A';
+        if (!months[m]) months[m] = { profit: 0, expense: 0 };
+        months[m].profit += (toNum(j.salePrice) - toNum(j.materialCost) - toNum(j.jobExpense));
+        months[m].expense += toNum(j.jobExpense);
+      });
+      expenses.forEach(e => {
+        const m = String(e.date || '').slice(0, 7) || 'N/A';
+        if (!months[m]) months[m] = { profit: 0, expense: 0 };
+        months[m].expense += toNum(e.amount);
+        months[m].profit -= toNum(e.amount);
+      });
+
+      const keys = Object.keys(months).sort().slice(-6);
+      if (keys.length === 0) {
+        barContainer.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">No data yet.</p>';
+      } else {
+        const maxVal = Math.max(1, ...keys.map(k => Math.max(Math.abs(months[k].profit), months[k].expense)));
+        const chartW = Math.max(300, keys.length * 80);
+        const bars = keys.map((k, i) => {
+          const x = 20 + i * 76;
+          const pH = Math.max(4, (Math.max(0, months[k].profit) / maxVal) * 130);
+          const eH = Math.max(4, (months[k].expense / maxVal) * 130);
+          return `<rect x="${x}" y="${155 - pH}" width="22" height="${pH}" rx="4" fill="#1F3A52"/><rect x="${x + 26}" y="${155 - eH}" width="22" height="${eH}" rx="4" fill="#E6A832"/><text x="${x + 24}" y="172" text-anchor="middle" font-size="10" fill="#475569" font-weight="600">${k}</text>`;
+        }).join('');
+        barContainer.innerHTML = `<svg viewBox="0 0 ${chartW} 185" class="w-full h-auto max-h-56"><line x1="10" y1="155" x2="${chartW - 10}" y2="155" stroke="#cbd5e1"/>${bars}</svg>`;
+      }
+
+      const catTotals = {};
+      const jeTotal = jobs.reduce((s, j) => s + toNum(j.jobExpense), 0);
+      if (jeTotal > 0) catTotals['Job Expenses'] = jeTotal;
+      expenses.forEach(e => { catTotals[e.category || 'Other'] = (catTotals[e.category || 'Other'] || 0) + toNum(e.amount); });
+      const entries = Object.entries(catTotals);
+      const grand = entries.reduce((s, [, v]) => s + v, 0);
+      const palette = ['#1F3A52', '#E6A832', '#0284C7', '#EA580C', '#059669', '#E11D48', '#64748B'];
+
+      if (grand <= 0) {
+        donutContainer.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">No expenses recorded yet.</p>';
+      } else {
+        let cum = 0; const r = 56; const circ = 2 * Math.PI * r;
+        const slices = entries.map(([, v], idx) => {
+          const pct = v / grand; const dash = pct * circ; const off = -cum * circ; cum += pct;
+          return `<circle r="${r}" cx="75" cy="75" fill="transparent" stroke="${palette[idx % palette.length]}" stroke-width="24" stroke-dasharray="${dash} ${circ}" stroke-dashoffset="${off}" transform="rotate(-90 75 75)"/>`;
+        }).join('');
+        const legend = entries.map(([n, v], idx) => `<div class="flex justify-between gap-4 text-xs"><span class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm inline-block" style="background:${palette[idx % palette.length]}"></span>${escapeHtml(n)}</span><span class="font-bold text-navy">${formatNaira(v)} (${Math.round((v / grand) * 100)}%)</span></div>`).join('');
+        donutContainer.innerHTML = `<svg viewBox="0 0 150 150" class="w-36 h-36 shrink-0">${slices}<text x="75" y="79" text-anchor="middle" font-size="11" font-weight="800" fill="#1F3A52">${formatNaira(grand)}</text></svg><div class="space-y-1.5 w-full max-w-xs">${legend}</div>`;
+      }
+    }
+
+    // ====================================================
+    // SIZING CALCULATOR -> SEND TO QUOTE BUILDER
+    // ====================================================
+    function addAppliance() {
+      const name = document.getElementById('calc-app-name').value.trim() || 'Appliance';
+      const watts = toNum(document.getElementById('calc-app-watts').value);
+      const qty = Math.max(1, toNum(document.getElementById('calc-app-qty').value));
+      const hrs = Math.max(0.5, toNum(document.getElementById('calc-app-hrs').value));
+      if (watts <= 0) { showToast('Enter wattage > 0'); return; }
+      appliances.push({ name, watts, qty, hrs });
+      document.getElementById('calc-app-name').value = '';
+      document.getElementById('calc-app-watts').value = '';
+      renderSizingCalc();
+    }
+    function removeAppliance(idx) { appliances.splice(idx, 1); renderSizingCalc(); }
+    function renderSizingCalc() {
+      const v = parseInt(document.getElementById('calc-voltage')?.value || '24', 10);
+      const totalWh = appliances.reduce((s, a) => s + a.watts * a.qty * a.hrs, 0);
+      const peakW = appliances.reduce((s, a) => s + a.watts * a.qty, 0);
+      const recKva = peakW > 0 ? Math.max(1, Math.ceil(((peakW * 1.3) / 0.8) / 500) * 0.5) : 0;
+      const batWh = totalWh / 0.8;
+      const batKwh = batWh / 1000;
+      const batAh = Math.ceil(batWh / v);
+      const solarW = Math.ceil(totalWh / (4.5 * 0.75));
+      const panels = Math.ceil(solarW / 550);
+
+      document.getElementById('calc-appliances-list').innerHTML = appliances.map((a, i) => `
+        <div class="flex justify-between items-center text-xs bg-white border border-slate-200 rounded-lg px-3 py-2">
+          <span><strong>${escapeHtml(a.name)}</strong> — ${a.qty} × ${a.watts}W × ${a.hrs}h</span>
+          <div class="flex items-center gap-3"><span class="font-bold text-navy">${(a.watts * a.qty * a.hrs).toLocaleString()} Wh</span><button type="button" onclick="removeAppliance(${i})" class="text-rose-600 font-bold cursor-pointer">&times;</button></div>
+        </div>
+      `).join('');
+
+      document.getElementById('calc-res-wh').textContent = `${Math.round(totalWh).toLocaleString()} Wh`;
+      document.getElementById('calc-res-peak').textContent = `Peak: ${Math.round(peakW).toLocaleString()} W`;
+      document.getElementById('calc-res-inverter').textContent = `${recKva} kVA`;
+      document.getElementById('calc-res-battery').textContent = `${batKwh.toFixed(1)} kWh`;
+      document.getElementById('calc-res-ah').textContent = `${batAh} Ah @ ${v}V`;
+      document.getElementById('calc-res-solar').textContent = `${solarW} W`;
+      document.getElementById('calc-res-panels').textContent = `~${panels} × 550W panels`;
+    }
+    function createQuoteFromSizing() {
+      const inv = document.getElementById('calc-res-inverter').textContent;
+      const bat = document.getElementById('calc-res-ah').textContent;
+      const panelText = document.getElementById('calc-res-panels').textContent;
+      const panelCount = parseInt((panelText.match(/~(\d+)/) || [0, 4])[1], 10);
+
+      quoteItems = [
+        { desc: `${inv} Hybrid Inverter`, qty: 1, price: 650000 },
+        { desc: `550W Solar Panel (Mono)`, qty: Math.max(1, panelCount), price: 105000 },
+        { desc: `Battery Bank (${bat})`, qty: 1, price: 1200000 },
+        { desc: `Mounting, Breakers & Labor`, qty: 1, price: 150000 }
+      ];
+      renderQuoteItemRows();
+      document.getElementById('qb-quote-no').value = getNextQuoteNumber();
+      switchTab('quote');
+      showToast('Loaded sizing into Quote Builder!');
+    }
+
+    // ====================================================
+    // REPORTS, CSV & JSON BACKUP
+    // ====================================================
+    function renderReports() {
+      const mat = jobs.reduce((s, j) => s + toNum(j.materialCost), 0);
+      const sale = jobs.reduce((s, j) => s + toNum(j.salePrice), 0);
+      const exp = jobs.reduce((s, j) => s + toNum(j.jobExpense), 0) + expenses.reduce((s, e) => s + toNum(e.amount), 0);
+      const net = (sale - mat) - exp;
+      document.getElementById('report-summary').innerHTML = `
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200"><p class="text-[10px] font-bold uppercase text-slate-500">Jobs</p><p class="text-lg font-black text-navy">${jobs.length}</p></div>
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200"><p class="text-[10px] font-bold uppercase text-slate-500">Material Cost</p><p class="text-sm font-black text-slate-700">${formatNaira(mat)}</p></div>
+        <div class="bg-orange-50 rounded-xl p-3 border border-orange-200"><p class="text-[10px] font-bold uppercase text-orange-700">Expenses</p><p class="text-sm font-black text-orange-600">${formatNaira(exp)}</p></div>
+        <div class="bg-cream rounded-xl p-3 border border-amberbrand/60"><p class="text-[10px] font-bold uppercase text-navy/70">Net Profit</p><p class="text-sm font-black text-navy">${formatNaira(net)}</p></div>
+      `;
+    }
+    function exportToCSV() {
+      const c = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [['Quote No', 'Client', 'Phone', 'Description', 'Material Cost', 'Sale Price', 'Job Expense', 'Paid', 'Balance', 'Status', 'Date'].map(c).join(',')];
+      jobs.forEach(j => {
+        const bal = Math.max(0, toNum(j.salePrice) - toNum(j.paid));
+        lines.push([j.quoteNo, j.client, j.phone, j.description, toNum(j.materialCost), toNum(j.salePrice), toNum(j.jobExpense), toNum(j.paid), bal, j.status, j.date].map(c).join(','));
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `MYNS_SOLAR_Jobs_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showToast('CSV exported!');
+    }
+    function backupJSON() {
+      const blob = new Blob([JSON.stringify({ version: 6, jobs, expenses, inventory }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `MYNS_SOLAR_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showToast('JSON backup saved!');
+    }
+    function restoreJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.jobs)) jobs = data.jobs;
+          if (Array.isArray(data.expenses)) expenses = data.expenses;
+          if (Array.isArray(data.inventory)) inventory = data.inventory;
+          saveJobs(); saveExpenses(); saveInventory(); refreshAll();
+          showToast('Backup restored!');
+        } catch (err) { showToast('Invalid backup file.'); }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+    function resetSampleData() {
+      openConfirmModal(
+        'Reset Sample Data?',
+        'This will replace your current jobs, expenses, and inventory with the default demo records.',
+        () => {
+          jobs = JSON.parse(JSON.stringify(SAMPLE_JOBS));
+          expenses = JSON.parse(JSON.stringify(SAMPLE_EXPENSES));
+          inventory = JSON.parse(JSON.stringify(SAMPLE_INVENTORY));
+          saveJobs(); saveExpenses(); saveInventory(); refreshAll();
+          showToast('Sample data restored.');
+        }
+      );
+    }
+
+    // ====================================================
+    // INIT
+    // ====================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      const today = new Date().toISOString().slice(0, 10);
+      const nextWeek = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+      document.getElementById('qb-quote-no').value = getNextQuoteNumber();
+      document.getElementById('qb-issue-date').value = today;
+      document.getElementById('qb-due-date').value = nextWeek;
+      document.getElementById('exp-date').value = today;
+      renderQuoteItemRows();
+      renderInvoicePreview();
+      renderSizingCalc();
+      refreshAll();
+
+      if (isAuthenticated()) {
+        showWorkspace();
+      } else {
+        showLoginScreen();
+      }
+    });
+  </script>
+</body>
+</html>
