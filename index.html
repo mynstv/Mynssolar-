@@ -185,7 +185,7 @@
     <header class="glass-header text-white sticky top-0 z-30 border-b border-white/10 shadow-sm">
       <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
         <!-- Brand Logo -->
-        <button type="button" onclick="switchTab('dashboard')" class="flex items-center gap-2.5 text-left cursor-pointer group">
+        <button type="button" onclick="switchTab('dashboard')" class="flex items-center gap-2.5 text-left cursor-pointer group shrink-0">
           <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
             <svg class="w-6 h-6" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="26" cy="12" r="6" fill="#E6A832" />
@@ -211,40 +211,46 @@
         </button>
 
         <!-- Desktop Top Navigation -->
-        <nav class="hidden lg:flex items-center gap-1 bg-white/10 p-1 rounded-xl border border-white/10">
-          <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="desktop-nav-btn nav-active-desktop text-slate-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+        <nav class="hidden lg:flex items-center gap-1 bg-white/10 p-1 rounded-xl border border-white/10 overflow-x-auto no-scrollbar">
+          <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="desktop-nav-btn nav-active-desktop text-slate-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap">
             Dashboard
           </button>
-          <button type="button" data-tab="quote" onclick="switchTab('quote')" class="desktop-nav-btn text-slate-200 hover:bg-white/10 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+          <button type="button" data-tab="quote" onclick="switchTab('quote')" class="desktop-nav-btn text-slate-200 hover:bg-white/10 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap">
             Quote Builder
           </button>
-          <button type="button" data-tab="expenses" onclick="switchTab('expenses')" class="desktop-nav-btn text-slate-200 hover:bg-white/10 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+          <button type="button" data-tab="customers" onclick="switchTab('customers')" class="desktop-nav-btn text-slate-200 hover:bg-white/10 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+            Customers
+          </button>
+          <button type="button" data-tab="warranty" onclick="switchTab('warranty')" class="desktop-nav-btn text-slate-200 hover:bg-white/10 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+            Warranty
+          </button>
+          <button type="button" data-tab="expenses" onclick="switchTab('expenses')" class="desktop-nav-btn text-slate-200 hover:bg-white/10 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap">
             Expenses
           </button>
-          <button type="button" data-tab="inventory" onclick="switchTab('inventory')" class="desktop-nav-btn text-slate-200 hover:bg-white/10 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer relative">
+          <button type="button" data-tab="inventory" onclick="switchTab('inventory')" class="desktop-nav-btn text-slate-200 hover:bg-white/10 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer relative whitespace-nowrap">
             Inventory
             <span class="low-stock-badge hidden ml-1 bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
           </button>
-          <button type="button" data-tab="analytics" onclick="switchTab('analytics')" class="desktop-nav-btn text-slate-200 hover:bg-white/10 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+          <button type="button" data-tab="analytics" onclick="switchTab('analytics')" class="desktop-nav-btn text-slate-200 hover:bg-white/10 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap">
             Analytics
           </button>
-          <button type="button" data-tab="calculator" onclick="switchTab('calculator')" class="desktop-nav-btn text-slate-200 hover:bg-white/10 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+          <button type="button" data-tab="calculator" onclick="switchTab('calculator')" class="desktop-nav-btn text-slate-200 hover:bg-white/10 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap">
             Sizing Calc
           </button>
-          <button type="button" data-tab="reports" onclick="switchTab('reports')" class="desktop-nav-btn text-slate-200 hover:bg-white/10 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
-            Backup &amp; Settings
+          <button type="button" data-tab="reports" onclick="switchTab('reports')" class="desktop-nav-btn text-slate-200 hover:bg-white/10 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+            Backup
           </button>
         </nav>
 
         <!-- Quick Add & Sign Out -->
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="openQuickAddModal()" class="bg-amberbrand hover:bg-amberbrand-dark active:scale-95 text-navy-dark font-extrabold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-md transition cursor-pointer flex items-center gap-1.5">
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="openQuickAddModal()" class="bg-amberbrand hover:bg-amberbrand-dark active:scale-95 text-navy-dark font-extrabold text-xs sm:text-sm px-3 py-2 rounded-xl shadow-md transition cursor-pointer flex items-center gap-1.5">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
             <span class="hidden sm:inline">Quick Add</span>
           </button>
-          <button type="button" onclick="handleLogout()" title="Sign Out" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-bold px-2.5 sm:px-3 py-2 rounded-xl transition cursor-pointer flex items-center gap-1.5">
+          <button type="button" onclick="handleLogout()" title="Sign Out" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-bold px-2.5 py-2 rounded-xl transition cursor-pointer flex items-center gap-1">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-            <span class="hidden md:inline">Sign Out</span>
+            <span class="hidden xl:inline">Sign Out</span>
           </button>
         </div>
       </div>
@@ -258,7 +264,7 @@
       <!-- ========================================== -->
       <section id="tab-dashboard" class="tab-panel space-y-4">
 
-        <!-- Collapsible Financial Summary Menu (5 KPIs, NO Total Sales) -->
+        <!-- Collapsible Financial Summary Menu (Strictly 5 Cards, NO Total Sales) -->
         <div class="bg-white rounded-2xl shadow-sm border border-navy/10 overflow-hidden">
           <button type="button" onclick="toggleSummaryMenu()" class="w-full flex items-center justify-between px-4 py-3 bg-navy text-white text-left cursor-pointer hover:bg-navy-dark transition">
             <div class="flex items-center gap-2.5">
@@ -382,7 +388,7 @@
               </div>
             </div>
 
-            <!-- Client Info -->
+            <!-- Client Info with Contact Picker -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <div>
                 <label for="qb-client-name" class="block text-[11px] font-bold text-navy mb-1">Client Name *</label>
@@ -392,7 +398,7 @@
                 <label for="qb-client-phone" class="block text-[11px] font-bold text-navy mb-1">Client Phone (WhatsApp)</label>
                 <div class="flex gap-1.5">
                   <input id="qb-client-phone" type="tel" oninput="renderInvoicePreview()" placeholder="e.g. 08031234567" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amberbrand" />
-                  <button type="button" onclick="pickContactForBuilder()" title="Pick from Android Contacts" class="shrink-0 px-2.5 py-2 bg-cream hover:bg-amberbrand/30 text-navy border border-amberbrand/60 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer">
+                  <button type="button" onclick="pickContactForBuilder()" title="Pick from Android Contacts" aria-label="Pick contact from phone" class="shrink-0 px-2.5 py-2 bg-cream hover:bg-amberbrand/30 text-navy border border-amberbrand/60 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                   </button>
                 </div>
@@ -450,15 +456,15 @@
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <div>
                   <label for="qb-bank-name" class="block text-[10px] font-bold text-navy/80 mb-0.5">Bank Name</label>
-                  <input id="qb-bank-name" type="text" oninput="saveBankDetails(); renderInvoicePreview()" placeholder="e.g. GTBank / Access" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg" />
+                  <input id="qb-bank-name" type="text" oninput="syncBankFieldsFromBuilder()" placeholder="e.g. GTBank / Access" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg" />
                 </div>
                 <div>
                   <label for="qb-bank-account-name" class="block text-[10px] font-bold text-navy/80 mb-0.5">Account Name</label>
-                  <input id="qb-bank-account-name" type="text" oninput="saveBankDetails(); renderInvoicePreview()" placeholder="e.g. MYNS SOLAR" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg" />
+                  <input id="qb-bank-account-name" type="text" oninput="syncBankFieldsFromBuilder()" placeholder="e.g. MYNS SOLAR" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg" />
                 </div>
                 <div>
                   <label for="qb-bank-account-no" class="block text-[10px] font-bold text-navy/80 mb-0.5">Account Number</label>
-                  <input id="qb-bank-account-no" type="text" oninput="saveBankDetails(); renderInvoicePreview()" placeholder="e.g. 0123456789" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg" />
+                  <input id="qb-bank-account-no" type="text" oninput="syncBankFieldsFromBuilder()" placeholder="e.g. 0123456789" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg" />
                 </div>
               </div>
             </div>
@@ -502,7 +508,46 @@
       </section>
 
       <!-- ========================================== -->
-      <!-- TAB 3: EXPENSES                            -->
+      <!-- TAB 3: CUSTOMERS (CRM DIRECTORY)           -->
+      <!-- ========================================== -->
+      <section id="tab-customers" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-navy/10 p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-navy">Customers Directory (CRM)</h2>
+              <p class="text-xs text-slate-500">Auto-aggregated from all jobs &amp; quotes with balances and quick actions.</p>
+            </div>
+            <div class="relative w-full sm:w-64">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input id="customer-search" type="text" oninput="renderCustomers()" placeholder="Search client or phone..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amberbrand" />
+            </div>
+          </div>
+
+          <div id="customers-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+          <p id="no-customers-msg" class="hidden text-center text-sm text-slate-500 py-8">No customers found yet.</p>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- TAB 4: WARRANTY & MAINTENANCE TRACKER      -->
+      <!-- ========================================== -->
+      <section id="tab-warranty" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-navy/10 p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-navy">Warranty &amp; Maintenance Tracker</h2>
+              <p class="text-xs text-slate-500">Monitor completed installations, warranty expiry dates &amp; send WhatsApp service reminders.</p>
+            </div>
+            <span id="warranty-summary-pill" class="text-xs font-bold bg-cream text-navy border border-amberbrand/50 px-3 py-1 rounded-full self-start sm:self-auto">0 Installations</span>
+          </div>
+
+          <div id="warranty-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+          <p id="no-warranty-msg" class="hidden text-center text-sm text-slate-500 py-8">No completed installations yet. Mark a job as Completed to track its warranty.</p>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- TAB 5: EXPENSES                            -->
       <!-- ========================================== -->
       <section id="tab-expenses" class="tab-panel hidden space-y-4">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -560,7 +605,7 @@
       </section>
 
       <!-- ========================================== -->
-      <!-- TAB 4: INVENTORY                           -->
+      <!-- TAB 6: INVENTORY                           -->
       <!-- ========================================== -->
       <section id="tab-inventory" class="tab-panel hidden space-y-4">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -605,7 +650,7 @@
             <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
               <div>
                 <h3 class="text-base font-extrabold text-navy">Current Stock</h3>
-                <p class="text-xs text-slate-500">Quick + / − stock updates with low-stock alerts.</p>
+                <p class="text-xs text-slate-500">Quick + / − stock updates &amp; Deduct Stock tool with low-stock alerts.</p>
               </div>
               <span id="inv-total-value" class="text-xs sm:text-sm font-extrabold text-navy bg-cream border border-amberbrand/50 px-3 py-1 rounded-full">Stock: ₦0</span>
             </div>
@@ -616,7 +661,7 @@
       </section>
 
       <!-- ========================================== -->
-      <!-- TAB 5: ANALYTICS                           -->
+      <!-- TAB 7: ANALYTICS                           -->
       <!-- ========================================== -->
       <section id="tab-analytics" class="tab-panel hidden space-y-4">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -645,7 +690,7 @@
       </section>
 
       <!-- ========================================== -->
-      <!-- TAB 6: SIZING CALCULATOR                   -->
+      <!-- TAB 8: SIZING CALCULATOR                   -->
       <!-- ========================================== -->
       <section id="tab-calculator" class="tab-panel hidden space-y-4">
         <div class="bg-white rounded-2xl shadow-sm border border-navy/10 p-4 sm:p-6 space-y-5">
@@ -717,7 +762,7 @@
       </section>
 
       <!-- ========================================== -->
-      <!-- TAB 7: BACKUP & SETTINGS                   -->
+      <!-- TAB 9: BACKUP & SETTINGS                   -->
       <!-- ========================================== -->
       <section id="tab-reports" class="tab-panel hidden space-y-4">
         <div class="bg-white rounded-2xl shadow-sm border border-navy/10 p-5 sm:p-6 space-y-5">
@@ -752,7 +797,29 @@
           </div>
         </div>
 
-        <!-- Change Username / Password Card -->
+        <!-- Bank Account Preset Settings -->
+        <div class="bg-white rounded-2xl shadow-sm border border-navy/10 p-5 sm:p-6 space-y-3">
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-navy">Bank Account Preset</h2>
+            <p class="text-xs text-slate-500">Saved automatically and shown on every Quote/Invoice &amp; PNG export.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="settings-bank-name" class="block text-[11px] font-bold text-navy mb-1">Bank Name</label>
+              <input id="settings-bank-name" type="text" oninput="syncBankFieldsFromSettings()" placeholder="e.g. GTBank" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amberbrand" />
+            </div>
+            <div>
+              <label for="settings-bank-account-name" class="block text-[11px] font-bold text-navy mb-1">Account Name</label>
+              <input id="settings-bank-account-name" type="text" oninput="syncBankFieldsFromSettings()" placeholder="e.g. MYNS SOLAR" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amberbrand" />
+            </div>
+            <div>
+              <label for="settings-bank-account-no" class="block text-[11px] font-bold text-navy mb-1">Account Number</label>
+              <input id="settings-bank-account-no" type="text" oninput="syncBankFieldsFromSettings()" placeholder="e.g. 0123456789" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amberbrand" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Change Username & Password Card -->
         <div class="bg-white rounded-2xl shadow-sm border border-navy/10 p-5 sm:p-6 space-y-4">
           <div class="border-b border-slate-100 pb-3 flex items-center justify-between gap-2">
             <div>
@@ -787,11 +854,25 @@
       </section>
 
       <!-- ========================================== -->
-      <!-- TAB 8: MORE MENU (Mobile Hub)              -->
+      <!-- TAB 10: MORE MENU (Mobile Hub)             -->
       <!-- ========================================== -->
       <section id="tab-more" class="tab-panel hidden space-y-3">
         <div class="bg-white rounded-2xl shadow-sm border border-navy/10 p-4 space-y-2.5">
           <h2 class="text-base font-extrabold text-navy px-1">More Tools &amp; Settings</h2>
+          <button type="button" onclick="switchTab('warranty')" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-slate-50 hover:bg-cream border border-slate-200 text-left cursor-pointer">
+            <div>
+              <p class="text-sm font-bold text-navy">Warranty &amp; Maintenance</p>
+              <p class="text-xs text-slate-500">Track expiry dates &amp; send WhatsApp service reminders</p>
+            </div>
+            <span class="text-amberbrand font-bold">→</span>
+          </button>
+          <button type="button" onclick="switchTab('expenses')" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-slate-50 hover:bg-cream border border-slate-200 text-left cursor-pointer">
+            <div>
+              <p class="text-sm font-bold text-navy">Business Expenses</p>
+              <p class="text-xs text-slate-500">Fuel, rent, wages &amp; tools deducted from Net Profit</p>
+            </div>
+            <span class="text-amberbrand font-bold">→</span>
+          </button>
           <button type="button" onclick="switchTab('analytics')" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-slate-50 hover:bg-cream border border-slate-200 text-left cursor-pointer">
             <div>
               <p class="text-sm font-bold text-navy">Analytics &amp; Charts</p>
@@ -809,7 +890,7 @@
           <button type="button" onclick="switchTab('reports')" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-slate-50 hover:bg-cream border border-slate-200 text-left cursor-pointer">
             <div>
               <p class="text-sm font-bold text-navy">Backup &amp; Settings</p>
-              <p class="text-xs text-slate-500">Export CSV/JSON or change username/password</p>
+              <p class="text-xs text-slate-500">Export CSV/JSON, Bank preset, change password</p>
             </div>
             <span class="text-amberbrand font-bold">→</span>
           </button>
@@ -825,7 +906,7 @@
 
     </main>
 
-    <!-- Mobile Bottom Navigation Bar -->
+    <!-- Mobile Bottom Navigation Bar (Dashboard, Quote, Customers, Inventory, More) -->
     <nav class="lg:hidden bottom-nav-glass fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 shadow-lg">
       <div class="grid grid-cols-5 h-16 max-w-md mx-auto">
         <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="mobile-nav-btn nav-active-mobile flex flex-col items-center justify-center gap-0.5 text-[10px] text-slate-500 cursor-pointer">
@@ -840,11 +921,11 @@
           </span>
           Quote
         </button>
-        <button type="button" data-tab="expenses" onclick="switchTab('expenses')" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] text-slate-500 cursor-pointer">
+        <button type="button" data-tab="customers" onclick="switchTab('customers')" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] text-slate-500 cursor-pointer">
           <span class="nav-pill p-1.5 rounded-xl transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
           </span>
-          Expenses
+          Customers
         </button>
         <button type="button" data-tab="inventory" onclick="switchTab('inventory')" class="mobile-nav-btn relative flex flex-col items-center justify-center gap-0.5 text-[10px] text-slate-500 cursor-pointer">
           <span class="nav-pill p-1.5 rounded-xl transition relative">
@@ -863,7 +944,7 @@
     </nav>
   </div>
 
-  <!-- Quick Add Job Modal -->
+  <!-- Quick Add Job Modal (with Contact Picker) -->
   <div id="quick-add-modal" class="fixed inset-0 bg-navy-dark/70 z-50 hidden items-center justify-center p-3">
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto border border-slate-200">
       <div class="bg-navy text-white px-5 py-4 rounded-t-2xl flex items-center justify-between sticky top-0 z-10">
@@ -886,7 +967,12 @@
         </div>
         <div>
           <label class="block text-[11px] font-bold text-navy mb-1">Phone Number</label>
-          <input id="qa-phone" type="tel" placeholder="0803..." class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          <div class="flex gap-1.5">
+            <input id="qa-phone" type="tel" placeholder="0803..." class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+            <button type="button" onclick="pickContactForQuickAdd()" title="Pick from Android Contacts" aria-label="Pick contact from phone" class="shrink-0 px-2.5 py-2 bg-cream hover:bg-amberbrand/30 text-navy border border-amberbrand/60 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+            </button>
+          </div>
         </div>
         <div>
           <label class="block text-[11px] font-bold text-navy mb-1">System Description *</label>
@@ -972,10 +1058,10 @@
           <div><span class="block text-[10px] text-navy/70 font-bold">NET</span><strong id="edit-live-net" class="text-navy">₦0</strong></div>
           <div><span class="block text-[10px] text-navy/70 font-bold">BALANCE</span><strong id="edit-live-balance" class="text-rose-600">₦0</strong></div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-3 gap-2.5">
           <div>
             <label class="block text-[11px] font-bold text-navy mb-1">Status</label>
-            <select id="edit-status" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+            <select id="edit-status" class="w-full px-2.5 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-white">
               <option value="Quoted">Quoted</option>
               <option value="In Progress">In Progress</option>
               <option value="Completed">Completed</option>
@@ -983,7 +1069,11 @@
           </div>
           <div>
             <label class="block text-[11px] font-bold text-navy mb-1">Date</label>
-            <input id="edit-date" type="date" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+            <input id="edit-date" type="date" class="w-full px-2 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-navy mb-1">Warranty (mo)</label>
+            <input id="edit-warrantyMonths" type="number" min="0" value="12" class="w-full px-2.5 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl" />
           </div>
         </div>
         <div>
@@ -1033,7 +1123,7 @@
             <label class="block text-[11px] font-bold text-navy mb-1">Payment Date</label>
             <input id="pay-date" type="date" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
           </div>
-          <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow cursor-pointer">Save Payment</button>
+          <button type="submit" id="pay-submit-btn" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow cursor-pointer">Save Payment</button>
         </form>
         <div class="border-t border-slate-100 pt-3">
           <p class="text-xs font-bold text-navy mb-2">Installment History</p>
@@ -1065,13 +1155,13 @@
 
   <script>
     // ====================================================
-    // STORAGE KEYS & DEFAULTS
+    // STORAGE KEYS & SAMPLE DATA
     // ====================================================
-    const JOBS_KEY = 'myns_solar_jobs_v6';
-    const EXPENSES_KEY = 'myns_solar_expenses_v6';
-    const INVENTORY_KEY = 'myns_solar_inventory_v6';
-    const QUOTE_SEQ_KEY = 'myns_solar_quote_seq_v6';
-    const BANK_KEY = 'myns_solar_bank_v6';
+    const JOBS_KEY = 'myns_solar_jobs_v7';
+    const EXPENSES_KEY = 'myns_solar_expenses_v7';
+    const INVENTORY_KEY = 'myns_solar_inventory_v7';
+    const QUOTE_SEQ_KEY = 'myns_solar_quote_seq_v7';
+    const BANK_KEY = 'myns_solar_bank_v7';
     const AUTH_KEY = 'myns_solar_auth_v1';
     const SESSION_KEY = 'myns_solar_session_v1';
 
@@ -1088,6 +1178,7 @@
         paid: 1200000,
         status: 'In Progress',
         date: '2026-12-10',
+        warrantyMonths: 12,
         notes: 'Balance payable upon final testing in Dorayi.',
         payments: [{ date: '2026-12-10', amount: 1200000, method: 'Transfer' }]
       },
@@ -1103,6 +1194,7 @@
         paid: 1463000,
         status: 'Completed',
         date: '2026-12-15',
+        warrantyMonths: 12,
         notes: 'Paid in full. Installation completed.',
         payments: [
           { date: '2026-12-12', amount: 1000000, method: 'Transfer' },
@@ -1132,6 +1224,7 @@
     let currentFilter = 'All';
     let docType = 'Quotation';
     let confirmCallback = null;
+    let isSubmittingPayment = false;
 
     let quoteItems = [
       { desc: '5kVA Hybrid Inverter', qty: 1, price: 680000 },
@@ -1146,7 +1239,7 @@
     ];
 
     // ====================================================
-    // AUTHENTICATION / LOGIN GATE
+    // AUTHENTICATION / CLEAN LOGIN GATE
     // ====================================================
     function initAuthStore() {
       if (localStorage.getItem(AUTH_KEY)) return;
@@ -1335,7 +1428,7 @@
     }
 
     // ====================================================
-    // PERSISTENCE
+    // PERSISTENCE & BANK SYNC
     // ====================================================
     function loadData() {
       try { jobs = JSON.parse(localStorage.getItem(JOBS_KEY)) || JSON.parse(JSON.stringify(SAMPLE_JOBS)); }
@@ -1354,20 +1447,36 @@
     function loadBankDetails() {
       try {
         const b = JSON.parse(localStorage.getItem(BANK_KEY) || '{}');
-        if (b.bankName) document.getElementById('qb-bank-name').value = b.bankName;
-        if (b.accountName) document.getElementById('qb-bank-account-name').value = b.accountName;
-        if (b.accountNo) document.getElementById('qb-bank-account-no').value = b.accountNo;
+        ['qb-bank-name', 'settings-bank-name'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = b.bankName || ''; });
+        ['qb-bank-account-name', 'settings-bank-account-name'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = b.accountName || ''; });
+        ['qb-bank-account-no', 'settings-bank-account-no'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = b.accountNo || ''; });
       } catch (e) {}
     }
 
-    function saveBankDetails() {
-      try {
-        localStorage.setItem(BANK_KEY, JSON.stringify({
-          bankName: document.getElementById('qb-bank-name').value.trim(),
-          accountName: document.getElementById('qb-bank-account-name').value.trim(),
-          accountNo: document.getElementById('qb-bank-account-no').value.trim()
-        }));
-      } catch (e) {}
+    function saveBankObject(bankName, accountName, accountNo) {
+      try { localStorage.setItem(BANK_KEY, JSON.stringify({ bankName, accountName, accountNo })); } catch (e) {}
+    }
+
+    function syncBankFieldsFromBuilder() {
+      const bn = document.getElementById('qb-bank-name').value.trim();
+      const an = document.getElementById('qb-bank-account-name').value.trim();
+      const no = document.getElementById('qb-bank-account-no').value.trim();
+      if (document.getElementById('settings-bank-name')) document.getElementById('settings-bank-name').value = bn;
+      if (document.getElementById('settings-bank-account-name')) document.getElementById('settings-bank-account-name').value = an;
+      if (document.getElementById('settings-bank-account-no')) document.getElementById('settings-bank-account-no').value = no;
+      saveBankObject(bn, an, no);
+      renderInvoicePreview();
+    }
+
+    function syncBankFieldsFromSettings() {
+      const bn = document.getElementById('settings-bank-name').value.trim();
+      const an = document.getElementById('settings-bank-account-name').value.trim();
+      const no = document.getElementById('settings-bank-account-no').value.trim();
+      if (document.getElementById('qb-bank-name')) document.getElementById('qb-bank-name').value = bn;
+      if (document.getElementById('qb-bank-account-name')) document.getElementById('qb-bank-account-name').value = an;
+      if (document.getElementById('qb-bank-account-no')) document.getElementById('qb-bank-account-no').value = no;
+      saveBankObject(bn, an, no);
+      renderInvoicePreview();
     }
 
     function getNextQuoteNumber() {
@@ -1396,6 +1505,8 @@
     function refreshAll() {
       renderKPIs();
       renderDashboard();
+      renderCustomers();
+      renderWarrantyTracker();
       renderExpenses();
       renderInventory();
       renderCharts();
@@ -1415,13 +1526,15 @@
         else btn.classList.remove('nav-active-desktop');
       });
 
-      const mobileMap = { analytics: 'more', calculator: 'more', reports: 'more' };
+      const mobileMap = { warranty: 'more', expenses: 'more', analytics: 'more', calculator: 'more', reports: 'more' };
       const mobileActive = mobileMap[tabName] || tabName;
       document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
         if (btn.dataset.tab === mobileActive) btn.classList.add('nav-active-mobile');
         else btn.classList.remove('nav-active-mobile');
       });
 
+      if (tabName === 'customers') renderCustomers();
+      if (tabName === 'warranty') renderWarrantyTracker();
       if (tabName === 'analytics') renderCharts();
       if (tabName === 'reports') renderReports();
       if (tabName === 'calculator') renderSizingCalc();
@@ -1459,7 +1572,7 @@
     }
 
     // ====================================================
-    // DASHBOARD CARDS
+    // DASHBOARD CARDS + QUOTE-TO-INVOICE CONVERSION
     // ====================================================
     function getStatusBadge(status) {
       const map = {
@@ -1482,6 +1595,24 @@
         }
       });
       renderDashboard();
+    }
+
+    function loadJobIntoQuoteBuilder(id) {
+      const j = jobs.find(x => x.id === id);
+      if (!j) return;
+      setDocType('Invoice');
+      document.getElementById('qb-quote-no').value = j.quoteNo || getNextQuoteNumber();
+      document.getElementById('qb-client-name').value = j.client || '';
+      document.getElementById('qb-client-phone').value = j.phone || '';
+      document.getElementById('qb-issue-date').value = j.date || new Date().toISOString().slice(0, 10);
+      document.getElementById('qb-paid').value = toNum(j.paid);
+      document.getElementById('qb-material-cost').value = toNum(j.materialCost);
+      document.getElementById('qb-notes').value = j.notes || '1-year workmanship warranty. Please include Invoice # as transfer reference.';
+      quoteItems = [{ desc: j.description || 'Solar System Installation', qty: 1, price: toNum(j.salePrice) }];
+      renderQuoteItemRows();
+      renderInvoicePreview();
+      switchTab('quote');
+      showToast(`Loaded ${j.quoteNo} into Invoice Builder`);
     }
 
     function renderDashboard() {
@@ -1549,8 +1680,9 @@
                 <button type="button" onclick="openPaymentModal('${j.id}')" class="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold border border-emerald-200 rounded-lg cursor-pointer">+ Record Payment</button>
               </div>
               <div class="flex flex-wrap items-center justify-between gap-1.5">
-                <div class="flex gap-1.5">
+                <div class="flex flex-wrap gap-1.5">
                   <button type="button" onclick="shareWhatsAppQuoteById('${j.id}')" class="px-2.5 py-1.5 text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg cursor-pointer">WhatsApp</button>
+                  <button type="button" onclick="loadJobIntoQuoteBuilder('${j.id}')" class="px-2.5 py-1.5 text-[11px] font-bold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-lg cursor-pointer">To Invoice</button>
                   <button type="button" onclick="printReceipt('${j.id}')" class="px-2.5 py-1.5 text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-navy border border-slate-300 rounded-lg cursor-pointer">Receipt</button>
                 </div>
                 <div class="flex gap-1.5">
@@ -1562,6 +1694,148 @@
           </article>
         `;
       }).join('');
+    }
+
+    // ====================================================
+    // CUSTOMERS (CRM DIRECTORY)
+    // ====================================================
+    function renderCustomers() {
+      const q = (document.getElementById('customer-search')?.value || '').toLowerCase().trim();
+      const map = {};
+      jobs.forEach(j => {
+        const key = (j.phone || j.client || 'unknown').trim().toLowerCase();
+        if (!map[key]) {
+          map[key] = { name: j.client || 'Customer', phone: j.phone || '', jobsCount: 0, billed: 0, paid: 0 };
+        }
+        map[key].jobsCount += 1;
+        map[key].billed += toNum(j.salePrice);
+        map[key].paid += toNum(j.paid);
+        if (!map[key].phone && j.phone) map[key].phone = j.phone;
+      });
+
+      const list = Object.values(map).filter(c => {
+        return !q || `${c.name} ${c.phone}`.toLowerCase().includes(q);
+      });
+
+      const listEl = document.getElementById('customers-list');
+      const noMsg = document.getElementById('no-customers-msg');
+      if (list.length === 0) {
+        listEl.innerHTML = '';
+        noMsg.classList.remove('hidden');
+        return;
+      }
+      noMsg.classList.add('hidden');
+
+      listEl.innerHTML = list.map(c => {
+        const bal = Math.max(0, c.billed - c.paid);
+        const safeName = escapeHtml(c.name);
+        const safePhone = escapeHtml(c.phone);
+        return `
+          <div class="bg-slate-50/70 rounded-2xl p-4 border border-slate-200 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-sm font-extrabold text-navy">${safeName}</h3>
+                <span class="text-[10px] font-bold bg-cream text-navy border border-amberbrand/50 px-2 py-0.5 rounded-full">${c.jobsCount} ${c.jobsCount === 1 ? 'Job' : 'Jobs'}</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">${safePhone || 'No phone number'}</p>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-center text-[10px] bg-white rounded-xl p-2 border border-slate-200">
+              <div><span class="block text-slate-400 font-bold">BILLED</span><strong class="text-navy">${formatNaira(c.billed)}</strong></div>
+              <div><span class="block text-slate-400 font-bold">PAID</span><strong class="text-emerald-700">${formatNaira(c.paid)}</strong></div>
+              <div><span class="block text-slate-400 font-bold">DUE</span><strong class="${bal > 0 ? 'text-rose-600' : 'text-emerald-700'}">${formatNaira(bal)}</strong></div>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="openWhatsAppDirect('${safePhone}', '${safeName}')" class="flex-1 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl cursor-pointer">WhatsApp</button>
+              <button type="button" onclick="startQuoteForCustomer('${safeName.replace(/'/g, "\\'")}', '${safePhone.replace(/'/g, "\\'")}')" class="flex-1 py-2 text-xs font-bold bg-navy hover:bg-navy-dark text-white rounded-xl cursor-pointer">+ New Quote</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openWhatsAppDirect(phoneRaw, name) {
+      const phone = normalizePhoneNG(phoneRaw);
+      const msg = `Hello ${name || 'Customer'}, thank you for choosing MYNS SOLAR!`;
+      const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function startQuoteForCustomer(name, phone) {
+      document.getElementById('qb-client-name').value = name || '';
+      document.getElementById('qb-client-phone').value = phone || '';
+      document.getElementById('qb-quote-no').value = getNextQuoteNumber();
+      renderInvoicePreview();
+      switchTab('quote');
+      showToast(`Started quote for ${name}`);
+    }
+
+    // ====================================================
+    // WARRANTY & MAINTENANCE TRACKER
+    // ====================================================
+    function renderWarrantyTracker() {
+      const completed = jobs.filter(j => j.status === 'Completed');
+      const pill = document.getElementById('warranty-summary-pill');
+      if (pill) pill.textContent = `${completed.length} ${completed.length === 1 ? 'Installation' : 'Installations'}`;
+
+      const listEl = document.getElementById('warranty-list');
+      const noMsg = document.getElementById('no-warranty-msg');
+      if (completed.length === 0) {
+        listEl.innerHTML = '';
+        noMsg.classList.remove('hidden');
+        return;
+      }
+      noMsg.classList.add('hidden');
+
+      const now = new Date();
+      listEl.innerHTML = completed.map(j => {
+        const months = parseInt(j.warrantyMonths || 12, 10);
+        const installDate = j.date ? new Date(j.date + 'T00:00:00') : new Date();
+        const expiryDate = new Date(installDate);
+        expiryDate.setMonth(expiryDate.getMonth() + months);
+        const daysLeft = Math.ceil((expiryDate - now) / 86400000);
+        const expiryStr = expiryDate.toISOString().slice(0, 10);
+
+        let badgeClass = 'bg-emerald-50 text-emerald-800 border-emerald-200';
+        let badgeLabel = `Active (${daysLeft}d left)`;
+        if (daysLeft <= 0) {
+          badgeClass = 'bg-rose-50 text-rose-700 border-rose-200';
+          badgeLabel = 'Expired';
+        } else if (daysLeft <= 45) {
+          badgeClass = 'bg-amber-50 text-amber-800 border-amber-200';
+          badgeLabel = `Expiring Soon (${daysLeft}d)`;
+        }
+
+        return `
+          <div class="bg-slate-50/70 rounded-2xl p-4 border border-slate-200 flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="text-[11px] font-black text-amberbrand-dark">${escapeHtml(j.quoteNo)}</p>
+                <h3 class="text-sm font-extrabold text-navy">${escapeHtml(j.client)}</h3>
+                <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(j.description)}</p>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${badgeClass} whitespace-nowrap">${badgeLabel}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center text-[10px] bg-white rounded-xl p-2 border border-slate-200">
+              <div><span class="block text-slate-400 font-bold">INSTALLED</span><strong class="text-navy">${escapeHtml(j.date || 'N/A')}</strong></div>
+              <div><span class="block text-slate-400 font-bold">WARRANTY</span><strong class="text-navy">${months} mos</strong></div>
+              <div><span class="block text-slate-400 font-bold">EXPIRES</span><strong class="text-navy">${expiryStr}</strong></div>
+            </div>
+            <button type="button" onclick="sendWarrantyReminder('${j.id}')" class="w-full py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl cursor-pointer">
+              Send WhatsApp Maintenance Reminder
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function sendWarrantyReminder(id) {
+      const j = jobs.find(x => x.id === id);
+      if (!j) return;
+      const phone = normalizePhoneNG(j.phone);
+      const msg = `Hello ${j.client}, this is MYNS SOLAR checking in on your solar installation (${j.quoteNo}). It's a great time for a quick panel cleaning & battery health check. Reply anytime to schedule!`;
+      const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+      showToast('Opening WhatsApp reminder...');
     }
 
     // ====================================================
@@ -1728,6 +2002,7 @@
       `;
     }
 
+    // Contact Picker API (Android Chrome HTTPS)
     async function pickContactForBuilder() {
       if ('contacts' in navigator && 'ContactsManager' in window) {
         try {
@@ -1739,14 +2014,34 @@
             renderInvoicePreview();
             showToast('Contact imported!');
           }
-        } catch (err) { showToast('Contact picker cancelled.'); }
+        } catch (err) {
+          showToast('Contact picker cancelled.');
+        }
+      } else {
+        showToast('Contact picker requires Android Chrome over HTTPS.');
+      }
+    }
+
+    async function pickContactForQuickAdd() {
+      if ('contacts' in navigator && 'ContactsManager' in window) {
+        try {
+          const selected = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+          if (selected && selected.length > 0) {
+            const c = selected[0];
+            if (c.tel && c.tel[0]) document.getElementById('qa-phone').value = c.tel[0];
+            if (c.name && c.name[0]) document.getElementById('qa-client').value = c.name[0];
+            showToast('Contact imported!');
+          }
+        } catch (err) {
+          showToast('Contact picker cancelled.');
+        }
       } else {
         showToast('Contact picker requires Android Chrome over HTTPS.');
       }
     }
 
     // ====================================================
-    // PURE HTML5 CANVAS PNG RENDERER
+    // PURE HTML5 CANVAS PNG RENDERER (safe roundRectPath)
     // ====================================================
     function wrapText(ctx, text, maxWidth) {
       const words = String(text || '').split(' ');
@@ -2069,6 +2364,7 @@
     function saveBuilderQuoteToJobs() {
       const d = getBuilderData();
       if (d.grandTotal <= 0) { showToast('Add at least one item with a price.'); return; }
+      const isDuplicate = jobs.some(j => String(j.quoteNo).toLowerCase() === d.quoteNo.toLowerCase());
       const matCost = toNum(document.getElementById('qb-material-cost').value);
       const summaryDesc = d.items.map(i => `${toNum(i.qty)}x ${i.desc}`).join(' + ') || 'Solar System';
       const status = d.balance === 0 ? 'Completed' : (d.paid > 0 ? 'In Progress' : 'Quoted');
@@ -2085,6 +2381,7 @@
         paid: d.paid,
         status,
         date: d.issueDate,
+        warrantyMonths: 12,
         notes: d.notes,
         payments: d.paid > 0 ? [{ date: d.issueDate, amount: d.paid, method: 'Transfer' }] : []
       };
@@ -2095,7 +2392,7 @@
       refreshAll();
       document.getElementById('qb-quote-no').value = getNextQuoteNumber();
       renderInvoicePreview();
-      showToast(`Saved ${d.quoteNo} to Jobs!`);
+      showToast(isDuplicate ? `Saved (Note: duplicate # ${d.quoteNo})` : `Saved ${d.quoteNo} to Jobs!`);
       switchTab('dashboard');
     }
 
@@ -2142,6 +2439,7 @@
         paid,
         status,
         date,
+        warrantyMonths: 12,
         notes: '',
         payments: paid > 0 ? [{ date, amount: paid, method: 'Transfer' }] : []
       });
@@ -2168,6 +2466,7 @@
       document.getElementById('edit-paid').value = toNum(j.paid);
       document.getElementById('edit-status').value = j.status;
       document.getElementById('edit-date').value = j.date || '';
+      document.getElementById('edit-warrantyMonths').value = j.warrantyMonths || 12;
       document.getElementById('edit-notes').value = j.notes || '';
       updateEditLiveCalc();
       const m = document.getElementById('edit-modal');
@@ -2193,6 +2492,8 @@
       const id = document.getElementById('edit-id').value;
       const idx = jobs.findIndex(x => x.id === id);
       if (idx === -1) return;
+      const prevStatus = jobs[idx].status;
+      const newStatus = document.getElementById('edit-status').value;
       jobs[idx] = {
         ...jobs[idx],
         client: document.getElementById('edit-client').value.trim(),
@@ -2202,14 +2503,23 @@
         salePrice: parseFloat(document.getElementById('edit-salePrice').value) || 0,
         jobExpense: parseFloat(document.getElementById('edit-jobExpense').value) || 0,
         paid: parseFloat(document.getElementById('edit-paid').value) || 0,
-        status: document.getElementById('edit-status').value,
+        status: newStatus,
         date: document.getElementById('edit-date').value,
+        warrantyMonths: Math.max(0, parseInt(document.getElementById('edit-warrantyMonths').value, 10) || 12),
         notes: document.getElementById('edit-notes').value.trim()
       };
       saveJobs();
       refreshAll();
       closeEditModal();
       showToast(`Updated ${jobs[idx].quoteNo}!`);
+
+      if (prevStatus !== 'Completed' && newStatus === 'Completed') {
+        openConfirmModal(
+          'Deduct Used Stock?',
+          `Job ${jobs[idx].quoteNo} is now Completed. Would you like to jump to Inventory to deduct used panels/inverters/batteries?`,
+          () => switchTab('inventory')
+        );
+      }
     }
     function deleteJob(id) {
       const target = jobs.find(j => j.id === id);
@@ -2247,9 +2557,11 @@
       const m = document.getElementById('payment-modal');
       m.classList.add('hidden');
       m.classList.remove('flex');
+      isSubmittingPayment = false;
     }
     function handleRecordPayment(e) {
       e.preventDefault();
+      if (isSubmittingPayment) return;
       const jobId = document.getElementById('pay-job-id').value;
       const j = jobs.find(x => x.id === jobId);
       if (!j) return;
@@ -2258,6 +2570,7 @@
         showToast('Enter a valid payment amount.');
         return;
       }
+      isSubmittingPayment = true;
       const method = document.getElementById('pay-method').value;
       const date = document.getElementById('pay-date').value || new Date().toISOString().slice(0, 10);
       if (!Array.isArray(j.payments)) j.payments = [];
@@ -2401,7 +2714,7 @@
     }
 
     // ====================================================
-    // INVENTORY
+    // INVENTORY (WITH QUICK DEDUCT STOCK)
     // ====================================================
     function renderInventory() {
       const listEl = document.getElementById('inventory-list');
@@ -2426,10 +2739,11 @@
               </div>
               <p class="text-[11px] text-slate-500">${escapeHtml(i.category)} • Unit: ${formatNaira(i.unitCost)} • Alert ≤ ${toNum(i.threshold)}</p>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-2 shrink-0 flex-wrap">
               <button type="button" onclick="adjustStock('${i.id}', -1)" class="w-8 h-8 rounded-lg bg-white border border-slate-300 font-bold text-navy cursor-pointer">−</button>
               <span class="w-8 text-center text-sm font-black ${isLow ? 'text-rose-600' : 'text-navy'}">${toNum(i.qty)}</span>
               <button type="button" onclick="adjustStock('${i.id}', 1)" class="w-8 h-8 rounded-lg bg-navy text-white font-bold cursor-pointer">+</button>
+              <button type="button" onclick="deductStockPrompt('${i.id}')" class="px-2.5 py-1.5 text-[11px] font-bold bg-cream hover:bg-amberbrand/50 text-navy border border-amberbrand/60 rounded-lg cursor-pointer">Deduct</button>
               <button type="button" onclick="deleteInventory('${i.id}')" class="px-2.5 py-1.5 text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 rounded-lg cursor-pointer">Del</button>
             </div>
           </div>
@@ -2458,6 +2772,24 @@
       i.qty = Math.max(0, toNum(i.qty) + delta);
       saveInventory();
       renderInventory();
+    }
+    function deductStockPrompt(id) {
+      const i = inventory.find(x => x.id === id);
+      if (!i) return;
+      if (toNum(i.qty) <= 0) {
+        showToast(`${i.name} is already out of stock.`);
+        return;
+      }
+      openConfirmModal(
+        'Deduct 1 Unit?',
+        `Deduct 1x "${i.name}" for a completed job? Remaining will be ${Math.max(0, toNum(i.qty) - 1)}.`,
+        () => {
+          i.qty = Math.max(0, toNum(i.qty) - 1);
+          saveInventory();
+          renderInventory();
+          showToast(`Deducted 1x ${i.name}`);
+        }
+      );
     }
     function deleteInventory(id) {
       inventory = inventory.filter(x => x.id !== id);
@@ -2611,7 +2943,7 @@
       showToast('CSV exported!');
     }
     function backupJSON() {
-      const blob = new Blob([JSON.stringify({ version: 6, jobs, expenses, inventory }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ version: 7, jobs, expenses, inventory }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = `MYNS_SOLAR_Backup_${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
