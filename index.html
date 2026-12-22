@@ -107,18 +107,16 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- ========================================== -->
-  <!-- LOGIN GATE OVERLAY                         -->
+  <!-- CLEAN LOGIN GATE (NO SETUP / NO HINTS)     -->
   <!-- ========================================== -->
   <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-navy-dark via-navy to-navy-light">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/15">
-      <!-- Top Brand Accent -->
       <div class="h-1.5 w-full flex">
         <div class="w-3/5 bg-navy"></div>
         <div class="w-2/5 bg-amberbrand"></div>
       </div>
 
       <div class="p-6 sm:p-8 space-y-6">
-        <!-- Logo & Heading -->
         <div class="flex flex-col items-center text-center space-y-2">
           <div class="w-16 h-16 rounded-2xl bg-navy flex items-center justify-center shadow-lg border border-amberbrand/40">
             <svg class="w-10 h-10" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -133,25 +131,24 @@
           </div>
           <div>
             <h1 class="text-2xl font-black tracking-tight text-navy">MYNS <span class="text-amberbrand">SOLAR</span></h1>
-            <p class="text-xs text-slate-500 font-medium">Business Suite &amp; Quote Studio • Kano, Nigeria</p>
+            <p class="text-xs text-slate-500 font-medium">Business Suite &amp; Quote Studio</p>
           </div>
         </div>
 
-        <!-- Login Form -->
-        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+        <form id="login-form" onsubmit="handleLogin(event)" autocomplete="off" class="space-y-4">
           <div id="login-error" class="hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2.5 rounded-xl text-center">
             Invalid username or password.
           </div>
 
           <div>
             <label for="login-username" class="block text-xs font-bold text-navy mb-1.5">Username</label>
-            <input id="login-username" type="text" autocomplete="username" required placeholder="Enter username" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amberbrand" />
+            <input id="login-username" name="username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amberbrand" />
           </div>
 
           <div>
             <label for="login-password" class="block text-xs font-bold text-navy mb-1.5">Password</label>
             <div class="relative">
-              <input id="login-password" type="password" autocomplete="current-password" required placeholder="Enter password" class="w-full pl-3.5 pr-11 py-2.5 text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amberbrand" />
+              <input id="login-password" name="password" type="password" autocomplete="new-password" required class="w-full pl-3.5 pr-14 py-2.5 text-sm border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amberbrand" />
               <button type="button" onclick="togglePasswordVisibility('login-password', this)" aria-label="Toggle password visibility" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 hover:text-navy px-1.5 py-1 cursor-pointer">
                 Show
               </button>
@@ -161,29 +158,20 @@
           <div class="flex items-center justify-between text-xs">
             <label class="flex items-center gap-2 text-slate-600 cursor-pointer select-none">
               <input id="login-remember" type="checkbox" checked class="w-4 h-4 accent-navy rounded" />
-              <span>Remember me on this device</span>
+              <span>Remember me</span>
             </label>
           </div>
 
           <button type="submit" class="w-full py-3 bg-navy hover:bg-navy-dark active:scale-[0.99] text-white font-extrabold text-sm rounded-xl shadow-md transition cursor-pointer">
-            Sign In to Workspace
+            Sign In
           </button>
         </form>
-
-        <!-- Helpful First-Time Hint -->
-        <div class="bg-cream/80 border border-amberbrand/50 rounded-xl p-3 text-center">
-          <p class="text-[11px] font-bold text-navy">First-Time Setup Credentials</p>
-          <p class="text-[11px] text-slate-600 mt-0.5">
-            Username: <strong class="text-navy">admin</strong> &nbsp;•&nbsp; Password: <strong class="text-navy">myns2026</strong>
-          </p>
-          <p class="text-[10px] text-slate-500 mt-1">You can change these anytime in <strong>Backup &amp; Settings</strong>.</p>
-        </div>
       </div>
     </div>
   </div>
 
   <!-- ========================================== -->
-  <!-- MAIN APP WORKSPACE (Hidden until login)    -->
+  <!-- MAIN APP WORKSPACE                         -->
   <!-- ========================================== -->
   <div id="app-shell" class="hidden min-h-screen flex flex-col pb-20 lg:pb-8">
 
@@ -193,7 +181,7 @@
       <div class="w-2/5 bg-amberbrand"></div>
     </div>
 
-    <!-- Sticky Glass-Like Header -->
+    <!-- Sticky Glass Header -->
     <header class="glass-header text-white sticky top-0 z-30 border-b border-white/10 shadow-sm">
       <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
         <!-- Brand Logo -->
@@ -244,19 +232,19 @@
             Sizing Calc
           </button>
           <button type="button" data-tab="reports" onclick="switchTab('reports')" class="desktop-nav-btn text-slate-200 hover:bg-white/10 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
-            Backup
+            Backup &amp; Settings
           </button>
         </nav>
 
-        <!-- Quick Action & Lock/Logout Buttons -->
+        <!-- Quick Add & Sign Out -->
         <div class="flex items-center gap-2">
           <button type="button" onclick="openQuickAddModal()" class="bg-amberbrand hover:bg-amberbrand-dark active:scale-95 text-navy-dark font-extrabold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-md transition cursor-pointer flex items-center gap-1.5">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
             <span class="hidden sm:inline">Quick Add</span>
           </button>
-          <button type="button" onclick="handleLogout()" title="Lock / Logout" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-bold px-2.5 sm:px-3 py-2 rounded-xl transition cursor-pointer flex items-center gap-1.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-            <span class="hidden md:inline">Lock</span>
+          <button type="button" onclick="handleLogout()" title="Sign Out" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-bold px-2.5 sm:px-3 py-2 rounded-xl transition cursor-pointer flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            <span class="hidden md:inline">Sign Out</span>
           </button>
         </div>
       </div>
@@ -270,7 +258,7 @@
       <!-- ========================================== -->
       <section id="tab-dashboard" class="tab-panel space-y-4">
 
-        <!-- Collapsible Financial Summary Menu (NO Total Sales Card) -->
+        <!-- Collapsible Financial Summary Menu (5 KPIs, NO Total Sales) -->
         <div class="bg-white rounded-2xl shadow-sm border border-navy/10 overflow-hidden">
           <button type="button" onclick="toggleSummaryMenu()" class="w-full flex items-center justify-between px-4 py-3 bg-navy text-white text-left cursor-pointer hover:bg-navy-dark transition">
             <div class="flex items-center gap-2.5">
@@ -372,7 +360,6 @@
                 <h2 class="text-lg font-extrabold text-navy">Quote / Invoice Builder</h2>
                 <p class="text-xs text-slate-500">Write an itemized invoice &amp; send directly to WhatsApp as a PNG picture.</p>
               </div>
-              <!-- Doc Type Toggle -->
               <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0">
                 <button type="button" id="qb-type-quote" onclick="setDocType('Quotation')" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-navy text-white transition cursor-pointer">Quote</button>
                 <button type="button" id="qb-type-invoice" onclick="setDocType('Invoice')" class="px-3 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-navy transition cursor-pointer">Invoice</button>
@@ -452,12 +439,12 @@
                 <input id="qb-paid" type="number" min="0" step="any" value="0" oninput="renderInvoicePreview()" class="w-full px-2.5 py-2 text-sm border border-slate-200 rounded-xl" />
               </div>
               <div>
-                <label for="qb-material-cost" class="block text-[11px] font-bold text-slate-600 mb-1" title="Internal cost for KPI tracking (not shown on client image)">Est. Cost (₦)*</label>
+                <label for="qb-material-cost" class="block text-[11px] font-bold text-slate-600 mb-1" title="Internal cost for KPI tracking">Est. Cost (₦)*</label>
                 <input id="qb-material-cost" type="number" min="0" step="any" placeholder="Internal" class="w-full px-2.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl" />
               </div>
             </div>
 
-            <!-- Dedicated Bank Account Details Preset -->
+            <!-- Bank Account Details Preset -->
             <div class="bg-cream/60 rounded-xl p-3 border border-amberbrand/50 space-y-2">
               <p class="text-[11px] font-extrabold text-navy uppercase tracking-wider">Bank Account Details (Shown on Invoice &amp; PNG)</p>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -730,7 +717,7 @@
       </section>
 
       <!-- ========================================== -->
-      <!-- TAB 7: REPORTS, BACKUP & SECURITY          -->
+      <!-- TAB 7: BACKUP & SETTINGS                   -->
       <!-- ========================================== -->
       <section id="tab-reports" class="tab-panel hidden space-y-4">
         <div class="bg-white rounded-2xl shadow-sm border border-navy/10 p-5 sm:p-6 space-y-5">
@@ -765,34 +752,34 @@
           </div>
         </div>
 
-        <!-- Change Login Credentials Card -->
+        <!-- Change Username / Password Card -->
         <div class="bg-white rounded-2xl shadow-sm border border-navy/10 p-5 sm:p-6 space-y-4">
           <div class="border-b border-slate-100 pb-3 flex items-center justify-between gap-2">
             <div>
-              <h2 class="text-base font-extrabold text-navy">Security &amp; Login Credentials</h2>
-              <p class="text-xs text-slate-500">Update your username and password stored locally on this device.</p>
+              <h2 class="text-base font-extrabold text-navy">Change Username &amp; Password</h2>
+              <p class="text-xs text-slate-500">Update your login credentials stored on this device.</p>
             </div>
             <button type="button" onclick="handleLogout()" class="text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-1.5 rounded-xl cursor-pointer">
-              Lock App Now
+              Sign Out
             </button>
           </div>
 
-          <form id="credentials-form" onsubmit="handleUpdateCredentials(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+          <form id="credentials-form" onsubmit="handleUpdateCredentials(event)" autocomplete="off" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
             <div>
               <label for="cred-current-pass" class="block text-[11px] font-bold text-navy mb-1">Current Password *</label>
-              <input id="cred-current-pass" type="password" required placeholder="Current password" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amberbrand" />
+              <input id="cred-current-pass" type="password" autocomplete="new-password" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amberbrand" />
             </div>
             <div>
               <label for="cred-new-user" class="block text-[11px] font-bold text-navy mb-1">New Username *</label>
-              <input id="cred-new-user" type="text" required placeholder="e.g. admin" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amberbrand" />
+              <input id="cred-new-user" type="text" autocomplete="off" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amberbrand" />
             </div>
             <div>
               <label for="cred-new-pass" class="block text-[11px] font-bold text-navy mb-1">New Password * (min 4 chars)</label>
-              <input id="cred-new-pass" type="password" required minlength="4" placeholder="New password" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amberbrand" />
+              <input id="cred-new-pass" type="password" autocomplete="new-password" required minlength="4" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amberbrand" />
             </div>
             <div class="sm:col-span-3 flex justify-end">
               <button type="submit" class="px-5 py-2.5 bg-navy hover:bg-navy-dark text-white font-bold text-xs sm:text-sm rounded-xl shadow cursor-pointer">
-                Update Login Credentials
+                Save New Credentials
               </button>
             </div>
           </form>
@@ -821,15 +808,15 @@
           </button>
           <button type="button" onclick="switchTab('reports')" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-slate-50 hover:bg-cream border border-slate-200 text-left cursor-pointer">
             <div>
-              <p class="text-sm font-bold text-navy">Reports, Backup &amp; Security</p>
-              <p class="text-xs text-slate-500">Export CSV/JSON or change login password</p>
+              <p class="text-sm font-bold text-navy">Backup &amp; Settings</p>
+              <p class="text-xs text-slate-500">Export CSV/JSON or change username/password</p>
             </div>
             <span class="text-amberbrand font-bold">→</span>
           </button>
           <button type="button" onclick="handleLogout()" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-left cursor-pointer">
             <div>
-              <p class="text-sm font-bold text-rose-700">Lock / Logout</p>
-              <p class="text-xs text-rose-600/80">Return to login screen</p>
+              <p class="text-sm font-bold text-rose-700">Sign Out</p>
+              <p class="text-xs text-rose-600/80">Lock and return to login screen</p>
             </div>
             <span class="text-rose-600 font-bold">⎋</span>
           </button>
@@ -1056,7 +1043,7 @@
     </div>
   </div>
 
-  <!-- Custom Confirm Modal (No browser confirm()) -->
+  <!-- Custom Confirm Modal -->
   <div id="confirm-modal" class="fixed inset-0 bg-navy-dark/70 z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 space-y-4 border border-slate-200">
       <div class="space-y-1">
@@ -1085,10 +1072,8 @@
     const INVENTORY_KEY = 'myns_solar_inventory_v6';
     const QUOTE_SEQ_KEY = 'myns_solar_quote_seq_v6';
     const BANK_KEY = 'myns_solar_bank_v6';
-    const AUTH_CREDS_KEY = 'myns_solar_auth_creds_v6';
-    const AUTH_SESSION_KEY = 'myns_solar_auth_session_v6';
-
-    const DEFAULT_CREDS = { username: 'admin', password: 'myns2026' };
+    const AUTH_KEY = 'myns_solar_auth_v1';
+    const SESSION_KEY = 'myns_solar_session_v1';
 
     const SAMPLE_JOBS = [
       {
@@ -1163,20 +1148,34 @@
     // ====================================================
     // AUTHENTICATION / LOGIN GATE
     // ====================================================
-    function getStoredCreds() {
+    function initAuthStore() {
+      if (localStorage.getItem(AUTH_KEY)) return;
       try {
-        const raw = localStorage.getItem(AUTH_CREDS_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.username && parsed.password) return parsed;
-        }
+        localStorage.setItem(AUTH_KEY, JSON.stringify({
+          username: 'myns',
+          password: 'muha1301',
+          setupDone: true
+        }));
       } catch (e) {}
-      return { ...DEFAULT_CREDS };
+    }
+
+    function getStoredCreds() {
+      initAuthStore();
+      try {
+        const parsed = JSON.parse(localStorage.getItem(AUTH_KEY) || '{}');
+        if (parsed && parsed.username && parsed.password) return parsed;
+      } catch (e) {}
+      return { username: 'myns', password: 'muha1301', setupDone: true };
+    }
+
+    function verifyCredentials(inputUser, inputPass) {
+      const stored = getStoredCreds();
+      return inputUser.trim() === stored.username && inputPass === stored.password;
     }
 
     function isAuthenticated() {
       try {
-        return localStorage.getItem(AUTH_SESSION_KEY) === 'active' || sessionStorage.getItem(AUTH_SESSION_KEY) === 'active';
+        return localStorage.getItem(SESSION_KEY) === 'active' || sessionStorage.getItem(SESSION_KEY) === 'active';
       } catch (e) {
         return false;
       }
@@ -1199,24 +1198,23 @@
 
     function handleLogin(e) {
       e.preventDefault();
-      const username = document.getElementById('login-username').value.trim();
+      const username = document.getElementById('login-username').value;
       const password = document.getElementById('login-password').value;
       const remember = document.getElementById('login-remember').checked;
-      const creds = getStoredCreds();
 
-      if (username === creds.username && password === creds.password) {
+      if (verifyCredentials(username, password)) {
         try {
           if (remember) {
-            localStorage.setItem(AUTH_SESSION_KEY, 'active');
-            sessionStorage.removeItem(AUTH_SESSION_KEY);
+            localStorage.setItem(SESSION_KEY, 'active');
+            sessionStorage.removeItem(SESSION_KEY);
           } else {
-            sessionStorage.setItem(AUTH_SESSION_KEY, 'active');
-            localStorage.removeItem(AUTH_SESSION_KEY);
+            sessionStorage.setItem(SESSION_KEY, 'active');
+            localStorage.removeItem(SESSION_KEY);
           }
         } catch (err) {}
         document.getElementById('login-error').classList.add('hidden');
         showWorkspace();
-        showToast(`Welcome back, ${creds.username}!`);
+        showToast('Signed in successfully.');
       } else {
         const errEl = document.getElementById('login-error');
         errEl.classList.remove('hidden');
@@ -1228,11 +1226,11 @@
 
     function handleLogout() {
       try {
-        localStorage.removeItem(AUTH_SESSION_KEY);
-        sessionStorage.removeItem(AUTH_SESSION_KEY);
+        localStorage.removeItem(SESSION_KEY);
+        sessionStorage.removeItem(SESSION_KEY);
       } catch (err) {}
       showLoginScreen();
-      showToast('App locked.');
+      showToast('Signed out.');
     }
 
     function togglePasswordVisibility(inputId, btn) {
@@ -1259,11 +1257,15 @@
         return;
       }
       try {
-        localStorage.setItem(AUTH_CREDS_KEY, JSON.stringify({ username: newUser, password: newPass }));
+        localStorage.setItem(AUTH_KEY, JSON.stringify({
+          username: newUser,
+          password: newPass,
+          setupDone: true
+        }));
       } catch (err) {}
       document.getElementById('cred-current-pass').value = '';
       document.getElementById('cred-new-pass').value = '';
-      showToast('Login credentials updated!');
+      showToast('Credentials updated.');
     }
 
     // ====================================================
@@ -1321,7 +1323,6 @@
       closeConfirmModal();
     });
 
-    // Safe rounded-rect helper for HTML5 Canvas (works in all browsers/WebViews)
     function roundRectPath(ctx, x, y, w, h, r) {
       const radius = Math.min(r, w / 2, h / 2);
       ctx.beginPath();
@@ -1436,7 +1437,7 @@
     }
 
     // ====================================================
-    // KPIs (Strictly 5 Cards, NO Total Sales)
+    // KPIs (5 Cards, NO Total Sales)
     // ====================================================
     function renderKPIs() {
       const totalMaterialCost = jobs.reduce((s, j) => s + toNum(j.materialCost), 0);
@@ -1745,7 +1746,7 @@
     }
 
     // ====================================================
-    // PURE HTML5 CANVAS PNG RENDERER (roundRectPath + wrap)
+    // PURE HTML5 CANVAS PNG RENDERER
     // ====================================================
     function wrapText(ctx, text, maxWidth) {
       const words = String(text || '').split(' ');
@@ -1770,7 +1771,6 @@
         const pad = 64;
         const baseRowH = 54;
 
-        // Pre-measure wrapped item lines for dynamic height
         const measureCanvas = document.createElement('canvas');
         const mCtx = measureCanvas.getContext('2d');
         mCtx.font = '600 22px Inter, sans-serif';
@@ -1792,17 +1792,14 @@
         canvas.height = H;
         const ctx = canvas.getContext('2d');
 
-        // Background
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, W, H);
 
-        // Top Navy Header
         ctx.fillStyle = '#1F3A52';
         ctx.fillRect(0, 0, W, 200);
         ctx.fillStyle = '#E6A832';
         ctx.fillRect(0, 200, W, 12);
 
-        // Sun & Solar Panel Icon
         ctx.fillStyle = 'rgba(255,255,255,0.12)';
         roundRectPath(ctx, pad, 48, 96, 96, 20);
         ctx.fill();
@@ -1822,7 +1819,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // Brand Text
         ctx.fillStyle = '#FFFFFF';
         ctx.font = '900 44px Inter, sans-serif';
         ctx.fillText('MYNS', pad + 116, 98);
@@ -1833,7 +1829,6 @@
         ctx.font = '500 22px Inter, sans-serif';
         ctx.fillText('Kano, Nigeria • Solar & Inverter Solutions', pad + 116, 132);
 
-        // Right Header Badge & Quote #
         ctx.textAlign = 'right';
         ctx.fillStyle = '#E6A832';
         roundRectPath(ctx, W - pad - 180, 44, 180, 42, 21);
@@ -1850,7 +1845,6 @@
         ctx.fillText(`Issued: ${d.issueDate}`, W - pad, 156);
         ctx.textAlign = 'left';
 
-        // Client Info Box
         let y = 250;
         ctx.fillStyle = '#F7EFE2';
         ctx.strokeStyle = 'rgba(230,168,50,0.6)';
@@ -1881,7 +1875,6 @@
           ctx.textAlign = 'left';
         }
 
-        // Table Header
         y = 432;
         ctx.fillStyle = '#1F3A52';
         roundRectPath(ctx, pad, y, W - pad * 2, 52, 10);
@@ -1896,7 +1889,6 @@
         ctx.fillText('TOTAL', W - pad - 20, y + 33);
         ctx.textAlign = 'left';
 
-        // Table Rows (wrapped descriptions)
         y += 52;
         preparedItems.forEach((item, idx) => {
           if (idx % 2 === 1) {
@@ -1927,7 +1919,6 @@
           y += item.height;
         });
 
-        // Totals Block
         y += 38;
         const tx = W - pad - 420;
         const drawTotalRow = (label, val, color = '#475569', bold = false, size = 24) => {
@@ -1954,7 +1945,6 @@
         drawTotalRow('Grand Total:', formatNaira(d.grandTotal), '#1F3A52', true, 30);
         if (d.paid > 0) drawTotalRow('Deposit Paid:', formatNaira(d.paid), '#047857', true, 24);
 
-        // Balance Pill
         ctx.fillStyle = '#FFF1F2';
         roundRectPath(ctx, tx - 16, y - 28, 444, 54, 12);
         ctx.fill();
@@ -1966,7 +1956,6 @@
         ctx.textAlign = 'left';
         y += 66;
 
-        // Bank Account Details Block
         if (hasBank) {
           ctx.fillStyle = '#F7EFE2';
           ctx.strokeStyle = 'rgba(230,168,50,0.65)';
@@ -1985,7 +1974,6 @@
           y += 112;
         }
 
-        // Terms / Notes
         if (d.notes) {
           ctx.fillStyle = '#F8FAFC';
           ctx.strokeStyle = '#E2E8F0';
@@ -2004,7 +1992,6 @@
           y += boxH + 30;
         }
 
-        // Footer
         ctx.fillStyle = '#64748B';
         ctx.font = '600 20px Inter, sans-serif';
         ctx.textAlign = 'center';
@@ -2113,7 +2100,7 @@
     }
 
     // ====================================================
-    // QUICK ADD, EDIT, DELETE & GUARDED RECORD PAYMENT
+    // QUICK ADD, EDIT, DELETE & RECORD PAYMENT
     // ====================================================
     function openQuickAddModal() {
       document.getElementById('qa-quoteNo').value = getNextQuoteNumber();
@@ -2537,7 +2524,7 @@
     }
 
     // ====================================================
-    // SIZING CALCULATOR -> SEND TO QUOTE BUILDER
+    // SIZING CALCULATOR
     // ====================================================
     function addAppliance() {
       const name = document.getElementById('calc-app-name').value.trim() || 'Appliance';
@@ -2665,6 +2652,7 @@
     // INIT
     // ====================================================
     window.addEventListener('DOMContentLoaded', () => {
+      initAuthStore();
       loadData();
       const today = new Date().toISOString().slice(0, 10);
       const nextWeek = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
