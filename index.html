@@ -568,6 +568,19 @@
             </button>
 
             <div id="summary-menu-content" class="bg-cream/50 dark:bg-slate-900/70">
+              <!-- Summary Period Selector (All / Month / Year) -->
+              <div class="px-3 sm:px-4 pt-3 pb-1 flex flex-wrap items-center justify-between gap-2 border-b border-amberbrand/20 dark:border-slate-800">
+                <div class="flex items-center gap-1.5 bg-white dark:bg-slate-950/60 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
+                  <button type="button" id="sum-mode-all" onclick="setSummaryMode('all')" class="px-3 py-1.5 text-[11px] font-bold rounded-lg bg-navy text-white transition cursor-pointer">All Time</button>
+                  <button type="button" id="sum-mode-month" onclick="setSummaryMode('month')" class="px-3 py-1.5 text-[11px] font-bold rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">Month Summary</button>
+                  <button type="button" id="sum-mode-year" onclick="setSummaryMode('year')" class="px-3 py-1.5 text-[11px] font-bold rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">Year Summary</button>
+                </div>
+                <div class="flex items-center gap-2">
+                  <input id="summary-month-input" type="month" onchange="renderKPIs()" class="hidden px-2.5 py-1.5 text-xs font-bold border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-navy dark:text-white cursor-pointer" />
+                  <select id="summary-year-select" onchange="renderKPIs()" class="hidden px-2.5 py-1.5 text-xs font-bold border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-navy dark:text-white cursor-pointer"></select>
+                  <span id="summary-period-badge" class="text-[11px] font-bold text-amberbrand-dark dark:text-amberbrand bg-cream dark:bg-slate-800 px-2.5 py-1 rounded-lg border border-amberbrand/40">Showing: All Time</span>
+                </div>
+              </div>
               <!-- 5 Job KPI Cards -->
               <div class="p-3 sm:p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
                 <div class="bg-white dark:bg-slate-950/60 rounded-xl p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800 border-t-4 border-t-slate-500">
@@ -1457,15 +1470,8 @@
       { id: 'exp-1', title: 'Delivery Van Fuel', category: 'Fuel', amount: 25000, date: '2026-12-14' },
       { id: 'exp-2', title: 'Shop Rent & Electricity', category: 'Rent', amount: 45000, date: '2026-12-18' }
     ];
-    const SAMPLE_INVENTORY = [
-      { id: 'inv-1', name: '550W Monocrystalline Panel', category: 'Solar Panels', qty: 10, threshold: 4, buyPrice: 105000, sellPrice: 138000 },
-      { id: 'inv-2', name: '5kWh Lithium Battery', category: 'Batteries', qty: 2, threshold: 3, buyPrice: 1250000, sellPrice: 1520000 },
-      { id: 'inv-3', name: '5kVA Hybrid Inverter', category: 'Inverters', qty: 3, threshold: 2, buyPrice: 580000, sellPrice: 710000 },
-      { id: 'inv-4', name: 'DC Breakers & 10mm Cable Roll', category: 'Accessories', qty: 1, threshold: 2, buyPrice: 45000, sellPrice: 65000 }
-    ];
-    const SAMPLE_GOODS_SALES = [
-      { id: 'gs-1', date: '2026-12-19', itemName: '550W Monocrystalline Panel', customer: 'Walk-in Buyer', qty: 2, buyPrice: 105000, sellPrice: 138000 }
-    ];
+    const SAMPLE_INVENTORY = [];
+    const SAMPLE_GOODS_SALES = [];
 
     const TAB_TITLES = {
       dashboard: 'Dashboard',
@@ -1482,7 +1488,7 @@
     };
 
     let jobs = [], expenses = [], inventory = [], goodsSales = [];
-    let currentFilter = 'All', docType = 'Quotation', confirmCallback = null, isSubmittingPayment = false;
+    let currentFilter = 'All', summaryMode = 'all', docType = 'Quotation', confirmCallback = null, isSubmittingPayment = false;
     let deferredInstallPrompt = null;
     let pinBuffer = '';
     let failedPinAttempts = 0;
@@ -1981,16 +1987,80 @@
       document.getElementById('summary-menu-icon').textContent = hidden ? 'Show ▼' : 'Hide ▲';
     }
 
+    // Summary Period Controls (All Time / Month Summary / Year Summary)
+    function populateSummaryYears() {
+      const sel = document.getElementById('summary-year-select');
+      if (!sel) return;
+      const curVal = sel.value;
+      const yrs = new Set([String(new Date().getFullYear())]);
+      jobs.forEach(j => { const y = String(j.date || '').slice(0, 4); if (/^\d{4}$/.test(y)) yrs.add(y); });
+      expenses.forEach(e => { const y = String(e.date || '').slice(0, 4); if (/^\d{4}$/.test(y)) yrs.add(y); });
+      goodsSales.forEach(g => { const y = String(g.date || '').slice(0, 4); if (/^\d{4}$/.test(y)) yrs.add(y); });
+      const sorted = Array.from(yrs).sort((a, b) => b.localeCompare(a));
+      sel.innerHTML = sorted.map(y => `<option value="${y}">${y}</option>`).join('');
+      if (curVal && yrs.has(curVal)) sel.value = curVal;
+    }
+    function setSummaryMode(mode) {
+      summaryMode = mode;
+      ['all', 'month', 'year'].forEach(m => {
+        const btn = document.getElementById('sum-mode-' + m);
+        if (!btn) return;
+        btn.className = m === mode
+          ? 'px-3 py-1.5 text-[11px] font-bold rounded-lg bg-navy text-white transition cursor-pointer'
+          : 'px-3 py-1.5 text-[11px] font-bold rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer';
+      });
+      const mInput = document.getElementById('summary-month-input');
+      const ySel = document.getElementById('summary-year-select');
+      if (mInput) {
+        if (!mInput.value) mInput.value = new Date().toISOString().slice(0, 7);
+        mInput.classList.toggle('hidden', mode !== 'month');
+      }
+      if (ySel) {
+        populateSummaryYears();
+        ySel.classList.toggle('hidden', mode !== 'year');
+      }
+      renderKPIs();
+    }
+    function filterBySummaryPeriod(items) {
+      if (summaryMode === 'month') {
+        const target = document.getElementById('summary-month-input')?.value || '';
+        return target ? items.filter(x => String(x.date || '').startsWith(target)) : items;
+      }
+      if (summaryMode === 'year') {
+        const target = document.getElementById('summary-year-select')?.value || '';
+        return target ? items.filter(x => String(x.date || '').startsWith(target)) : items;
+      }
+      return items;
+    }
+
     // KPIs
     function renderKPIs() {
-      const mat = jobs.reduce((s, j) => s + toNum(j.materialCost), 0);
-      const sale = jobs.reduce((s, j) => s + toNum(j.salePrice), 0);
-      const je = jobs.reduce((s, j) => s + toNum(j.jobExpense), 0);
-      const be = expenses.reduce((s, e) => s + toNum(e.amount), 0);
+      populateSummaryYears();
+      const fJobs = filterBySummaryPeriod(jobs);
+      const fExpenses = filterBySummaryPeriod(expenses);
+      const fGoodsSales = filterBySummaryPeriod(goodsSales);
+
+      const badge = document.getElementById('summary-period-badge');
+      if (badge) {
+        if (summaryMode === 'month') {
+          const mv = document.getElementById('summary-month-input')?.value || '';
+          badge.textContent = mv ? `Month: ${mv}` : 'Month Summary';
+        } else if (summaryMode === 'year') {
+          const yv = document.getElementById('summary-year-select')?.value || '';
+          badge.textContent = yv ? `Year: ${yv}` : 'Year Summary';
+        } else {
+          badge.textContent = 'Showing: All Time';
+        }
+      }
+
+      const mat = fJobs.reduce((s, j) => s + toNum(j.materialCost), 0);
+      const sale = fJobs.reduce((s, j) => s + toNum(j.salePrice), 0);
+      const je = fJobs.reduce((s, j) => s + toNum(j.jobExpense), 0);
+      const be = fExpenses.reduce((s, e) => s + toNum(e.amount), 0);
       const gross = sale - mat;
       const net = gross - (je + be);
-      const bal = jobs.reduce((s, j) => s + Math.max(0, toNum(j.salePrice) - toNum(j.paid)), 0);
-      const paid = jobs.reduce((s, j) => s + toNum(j.paid), 0);
+      const bal = fJobs.reduce((s, j) => s + Math.max(0, toNum(j.salePrice) - toNum(j.paid)), 0);
+      const paid = fJobs.reduce((s, j) => s + toNum(j.paid), 0);
 
       document.getElementById('kpi-material-cost').textContent = formatNaira(mat);
       document.getElementById('kpi-expenses').textContent = formatNaira(je + be);
@@ -1998,7 +2068,7 @@
       document.getElementById('kpi-gross-profit').textContent = formatNaira(gross);
       document.getElementById('kpi-net-profit').textContent = formatNaira(net);
       document.getElementById('kpi-balance').textContent = formatNaira(bal);
-      document.getElementById('kpi-job-count').textContent = `${jobs.length} ${jobs.length === 1 ? 'job' : 'jobs'} recorded`;
+      document.getElementById('kpi-job-count').textContent = `${fJobs.length} ${fJobs.length === 1 ? 'job' : 'jobs'} recorded`;
 
       // Expenses breakdown inside Financial Summary Menu
       const sJobExp = document.getElementById('kpi-summary-job-exp');
@@ -2008,11 +2078,11 @@
       const sRecent = document.getElementById('summary-recent-expenses');
       if (sJobExp) sJobExp.textContent = formatNaira(je);
       if (sBizExp) sBizExp.textContent = formatNaira(be);
-      if (sBizCount) sBizCount.textContent = `${expenses.length} ${expenses.length === 1 ? 'entry' : 'entries'} recorded`;
+      if (sBizCount) sBizCount.textContent = `${fExpenses.length} ${fExpenses.length === 1 ? 'entry' : 'entries'} recorded`;
       if (sTotalExp) sTotalExp.textContent = formatNaira(je + be);
       if (sRecent) {
-        sRecent.innerHTML = expenses.length
-          ? expenses.slice(0, 6).map(e => `
+        sRecent.innerHTML = fExpenses.length
+          ? fExpenses.slice(0, 6).map(e => `
               <div class="flex items-center justify-between gap-2 bg-white dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 rounded-xl px-3 py-2 text-xs">
                 <div class="min-w-0">
                   <p class="font-bold text-navy dark:text-white truncate">${escapeHtml(e.title)}</p>
@@ -2020,13 +2090,13 @@
                 </div>
                 <strong class="text-orange-600 dark:text-orange-400 shrink-0">${formatNaira(e.amount)}</strong>
               </div>`).join('')
-          : '<p class="text-[11px] text-slate-400 col-span-full">No business expenses recorded yet.</p>';
+          : '<p class="text-[11px] text-slate-400 col-span-full">No business expenses recorded for this period.</p>';
       }
 
-      const gRev = goodsSales.reduce((s, g) => s + toNum(g.qty) * toNum(g.sellPrice), 0);
-      const gCogs = goodsSales.reduce((s, g) => s + toNum(g.qty) * toNum(g.buyPrice), 0);
+      const gRev = fGoodsSales.reduce((s, g) => s + toNum(g.qty) * toNum(g.sellPrice), 0);
+      const gCogs = fGoodsSales.reduce((s, g) => s + toNum(g.qty) * toNum(g.buyPrice), 0);
       const gProfit = gRev - gCogs;
-      const gUnits = goodsSales.reduce((s, g) => s + toNum(g.qty), 0);
+      const gUnits = fGoodsSales.reduce((s, g) => s + toNum(g.qty), 0);
       const unsold = inventory.reduce((s, i) => s + toNum(i.qty) * toNum(i.buyPrice), 0);
 
       document.getElementById('kpi-goods-revenue').textContent = formatNaira(gRev);
@@ -2038,7 +2108,7 @@
 
       document.getElementById('exec-collection-rate').textContent = `${sale > 0 ? Math.min(100, Math.round((paid / sale) * 100)) : 0}%`;
       document.getElementById('exec-avg-margin').textContent = `${sale > 0 ? ((gross / sale) * 100).toFixed(1) : '0.0'}%`;
-      document.getElementById('exec-active-jobs').textContent = String(jobs.filter(j => j.status !== 'Completed').length);
+      document.getElementById('exec-active-jobs').textContent = String(fJobs.filter(j => j.status !== 'Completed').length);
       document.getElementById('exec-low-stock').textContent = String(inventory.filter(i => toNum(i.qty) <= toNum(i.threshold)).length);
     }
 
