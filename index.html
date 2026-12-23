@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MYNS SOLAR — Premium Connected Business Suite</title>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-192.png">
   <!-- PWA & Mobile Web App Meta Tags -->
@@ -61,6 +63,24 @@
     const rpForm=()=>Object.fromEntries(RP_F.map(f=>[f,rpEl(f).value.trim()]));
     const rpNextNo=a=>'R-'+String(Math.max(0,...a.map(r=>Number(String(r.no||'').slice(2))||0))+1).padStart(4,'0');
     function rpWarranty(r){const m=rpNum(r.warranty);if(!m||!r.collected)return m?`${m} month warranty from collection`:'No warranty';const [y,mo,d]=r.collected.split('-').map(Number),last=new Date(y,mo-1+m+1,0).getDate(),x=new Date(y,mo-1+m,Math.min(d,last));const end=`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;return (end>=todayStr()?'Under warranty until ':'Warranty ended ')+end;}
+    let bcCam=null;
+    function bcAssign(){let n=Math.max(0,...inventory.map(i=>Number(/^MS(\d+)$/.exec(i.barcode||'')?.[1]||0))),changed=false;inventory.forEach(i=>{if(!i.barcode){i.barcode='MS'+String(++n).padStart(6,'0');changed=true;}});if(changed)saveInventory();}
+    function bcRender(){bcAssign();document.getElementById('bc-list').innerHTML=inventory.map(i=>`<div class="rp-card text-xs"><b>${opsEsc(i.name)}</b><div>${opsEsc(i.barcode)} · Stock ${Number(i.qty)||0}</div><button type="button" class="rp-btn mt-2" onclick="bcPrint('${opsEsc(i.id)}')">Print label</button></div>`).join('')||'<p class="text-xs">Add items to your inventory first. Each one gets a barcode here.</p>';}
+    function bcPrint(id){const i=inventory.find(x=>x.id===id);if(!i)return;if(!window.JsBarcode){showToast('Barcode tool not loaded. Connect to the internet and reload.');return;}
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');try{JsBarcode(svg,i.barcode,{format:'CODE128',height:60,fontSize:14});}catch{showToast('This code cannot be printed as a barcode.');return;}
+      const w=window.open('','_blank');if(!w){showToast('Allow pop-ups to print.');return;}const n=Math.min(100,Math.max(1,parseInt(prompt('How many labels?','1'),10)||1));
+      w.document.write(`<meta charset="utf-8"><title>Labels</title><body style="font:12px Arial;margin:8px">${`<div style="display:inline-block;text-align:center;margin:6px;break-inside:avoid"><div>${opsEsc(i.name)}</div>${svg.outerHTML}</div>`.repeat(n)}</body>`);w.document.close();setTimeout(()=>{w.focus();w.print();},300);}
+    async function bcStart(){if(!window.Html5Qrcode){showToast('Scanner not loaded. Connect to the internet and reload.');return;}if(bcCam)return;const cam=bcCam=new Html5Qrcode('bc-cam');
+      try{await cam.start({facingMode:'environment'},{fps:10,qrbox:{width:260,height:140}},code=>{if(bcCam!==cam)return;bcStop();navigator.vibrate?.(100);bcFound(code);});if(bcCam!==cam)await cam.stop();}catch{if(bcCam===cam)bcCam=null;showToast('Camera not available. Allow camera access.');}}
+    function bcStop(){const c=bcCam;bcCam=null;if(c)c.stop().then(()=>c.clear()).catch(()=>{});}
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)bcStop();});
+    function bcFound(code){code=String(code).trim();if(!code)return;const i=inventory.find(x=>x.barcode===code),box=document.getElementById('bc-result');
+      if(i){box.innerHTML=`<div class="rp-card text-xs"><b>${opsEsc(i.name)}</b><div>Stock: ${Number(i.qty)||0} · Selling price: ${opsNaira(i.sellPrice)}</div><div class="flex gap-2 mt-2"><button type="button" class="rp-btn" onclick="bcStock('${opsEsc(i.id)}',1)">+1 stock</button><button type="button" class="rp-btn" onclick="bcStock('${opsEsc(i.id)}',-1)">−1 stock</button></div></div>`;return;}
+      box.innerHTML=`<div class="rp-card rp text-xs"><b>New code: ${opsEsc(code)}</b><select id="bc-link"><option value="">Link it to a stock item…</option>${inventory.map(x=>`<option value="${opsEsc(x.id)}">${opsEsc(x.name)}</option>`).join('')}</select></div>`;
+      document.getElementById('bc-link').onchange=e=>{const x=inventory.find(y=>y.id===e.target.value);if(!x)return;x.barcode=code;saveInventory();bcRender();bcFound(code);};}
+    function bcStock(id,d){const i=inventory.find(x=>x.id===id);if(!i)return;i.qty=Math.max(0,toNum(i.qty)+d);saveInventory();refreshAll();bcRender();bcFound(i.barcode);}
+    function tkRender(){rpRender();const q=document.getElementById('tk-search').value.toLowerCase(),s=document.getElementById('tk-status').value;
+      document.getElementById('tk-list').innerHTML=opsRead(RP_KEY).filter(r=>(!s||r.status===s)&&[r.no,r.client,r.phone].join(' ').toLowerCase().includes(q)).map(r=>`<div class="rp-card text-xs"><b>${opsEsc(r.no)} · ${opsEsc(r.client)}</b><div>${opsEsc(r.type)} ${opsEsc(r.model)} · ${opsEsc(r.status)}</div><div>Balance ${opsNaira(Math.max(0,rpCharge(r)-rpNum(r.paid)))}</div><div class="flex gap-2 mt-2"><button class="rp-btn" onclick="rpPrint('${opsEsc(r.id)}')">Print</button><button class="rp-btn" onclick="rpSend('${opsEsc(r.id)}')">WhatsApp</button><button class="rp-btn" onclick="switchTab('repairs');rpEdit('${opsEsc(r.id)}')">Open</button></div></div>`).join('')||'<p class="text-xs">No tickets found. Each saved repair creates one.</p>';}
     function rpPrint(id){const r=opsRead(RP_KEY).find(x=>x.id===id);if(!r)return;const t=rpCharge(r),w=window.open('','_blank');if(!w){showToast('Allow pop-ups to print.');return;}
       const rows=[['Job number',r.no],['Date received',r.date],['Customer',r.client],['Phone',r.phone],['Item',r.type+' '+r.model],['Fault',r.fault],['Status',r.status],['Work done',r.work],['Total',opsNaira(t)],['Paid',opsNaira(r.paid)],['Balance',opsNaira(Math.max(0,t-rpNum(r.paid)))],['Warranty',rpWarranty(r)]];
       w.document.write(`<meta charset="utf-8"><title>${opsEsc(r.no)}</title><body style="font:14px Arial;margin:24px"><h2>MYNS SOLAR — ${r.status==='Collected'?'Repair Receipt':'Repair Ticket'}</h2><table cellpadding="6">${rows.map(([k,v])=>`<tr><td><b>${k}</b></td><td>${opsEsc(v||'-')}</td></tr>`).join('')}</table><p>Please bring this when collecting your item.</p><p>Customer signature: ______________</p></body>`);w.document.close();setTimeout(()=>{w.focus();w.print();},300);}
@@ -495,6 +515,8 @@
             <span class="sidebar-label truncate">Sizing Calc</span>
           </button>
           <button type="button" data-tab="repairs" onclick="switchTab('repairs')" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10">🔧 Repair Desk</button>
+          <button type="button" data-tab="tickets" onclick="switchTab('tickets')" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10">🎫 Tickets</button>
+          <button type="button" data-tab="barcode" onclick="switchTab('barcode')" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10">▥ Barcode Scanner</button>
           <button type="button" data-tab="operations" onclick="switchTab('operations')" title="Operations Hub" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10 transition cursor-pointer">
             <span class="text-amberbrand text-lg">✦</span><span class="sidebar-label truncate">Operations Hub</span>
           </button>
@@ -1151,6 +1173,19 @@
   </form>
   <input id="rp-search" placeholder="Search customer, model or fault" oninput="rpRender()">
   <div class="rp" id="rp-list"></div>
+</div></section>
+        <section id="tab-tickets" class="tab-panel hidden"><div class="rp">
+  <button type="button" class="rp-btn" onclick="switchTab('repairs');rpClear()">+ New ticket</button>
+  <input id="tk-search" placeholder="Search job number, customer or phone" oninput="tkRender()">
+  <select id="tk-status" onchange="tkRender()"><option value="">All statuses</option><option>Received</option><option>Diagnosing</option><option>Waiting for parts</option><option>Ready</option><option>Collected</option></select>
+  <div class="rp" id="tk-list"></div>
+</div></section>
+        <section id="tab-barcode" class="tab-panel hidden"><div class="rp">
+  <div class="flex gap-2"><button type="button" class="rp-btn" onclick="bcStart()">📷 Scan with camera</button><button type="button" class="rp-btn" onclick="bcStop()">Stop</button></div>
+  <div id="bc-cam"></div>
+  <form onsubmit="event.preventDefault();bcFound(document.getElementById('bc-code').value)"><input id="bc-code" placeholder="Or type the code, then press Enter"></form>
+  <div id="bc-result"></div>
+  <b>Stock labels</b><div class="rp" id="bc-list"></div>
 </div></section>
         <section id="tab-reports" class="tab-panel hidden space-y-4">
           <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-navy/10 dark:border-slate-800 p-5 sm:p-6 space-y-5">
@@ -2020,6 +2055,7 @@
     function switchTab(tab, fromBack) {
       if (!fromBack && tab !== currentTab) { try { history.pushState({ tab }, ''); } catch {} }
       currentTab = tab;
+      if (tab !== 'barcode') bcStop();
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('tab-' + tab)?.classList.remove('hidden');
       document.querySelectorAll('.sidebar-nav-btn').forEach(b => b.classList.toggle('sidebar-link-active', b.dataset.tab === tab));
@@ -2034,6 +2070,8 @@
       if (tab === 'analytics') renderCharts();
       if (tab === 'operations') opsRender();
       if (tab === 'reports') renderReports();
+      if (tab === 'barcode') { const t = document.getElementById('header-page-title'); if (t) t.textContent = 'Barcode Scanner'; bcRender(); }
+      if (tab === 'tickets') { const t = document.getElementById('header-page-title'); if (t) t.textContent = 'Tickets'; tkRender(); }
       if (tab === 'repairs') { const t = document.getElementById('header-page-title'); if (t) t.textContent = 'Repair Desk'; rpRender(); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
