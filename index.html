@@ -12,7 +12,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#1F3A52" />
+  <meta name="theme-color" content="#1C1C1E" />
   <!-- Inline SVG App Icon / Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231F3A52'/%3E%3Ccircle cx='38' cy='22' r='10' fill='%23E6A832'/%3E%3Cpolygon points='12,44 22,28 46,28 38,44' fill='%231F3A52' stroke='%23FFFFFF' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M24 28L20 44M34 28L30 44M16 36H42' stroke='%23E6A832' stroke-width='2'/%3E%3C/svg%3E" />
   <!-- Tailwind CSS -->
@@ -29,18 +29,18 @@
         extend: {
           colors: {
             navy: {
-              DEFAULT: '#1F3A52',
-              dark: '#15283A',
-              light: '#2D506E'
+              DEFAULT: '#1C1C1E',
+              dark: '#141414',
+              light: '#333336'
             },
             amberbrand: {
-              DEFAULT: '#E6A832',
-              dark: '#C98F21',
-              light: '#F5CE7A'
+              DEFAULT: '#F5C535',
+              dark: '#B8890B',
+              light: '#FFDF7A'
             },
             cream: {
-              DEFAULT: '#F7EFE2',
-              dark: '#EDE0CA'
+              DEFAULT: '#F4F4F2',
+              dark: '#E6E6E2'
             }
           },
           fontFamily: {
@@ -221,18 +221,18 @@
   <style>
     html, body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #F7EFE2;
-      color: #1F3A52;
+      background-color: #F4F4F2;
+      color: #1C1C1E;
       -webkit-tap-highlight-color: transparent;
       overflow-x: hidden;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
     html.dark, html.dark body {
-      background-color: #0b1320;
+      background-color: #141414;
       color: #e2e8f0;
     }
     .glass-header {
-      background: rgba(31, 58, 82, 0.96);
+      background: rgba(28,28,30, 0.96);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
     }
@@ -251,28 +251,28 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .sidebar-link-active {
-      background: #E6A832 !important;
-      color: #15283A !important;
+      background: #F5C535 !important;
+      color: #141414 !important;
       font-weight: 800;
       box-shadow: 0 2px 10px rgba(230, 168, 50, 0.35);
     }
     .sidebar-link-active svg {
-      color: #15283A !important;
+      color: #141414 !important;
     }
     .nav-active-mobile {
-      color: #1F3A52 !important;
+      color: #1C1C1E !important;
       font-weight: 700;
     }
     html.dark .nav-active-mobile {
-      color: #E6A832 !important;
+      color: #F5C535 !important;
     }
     .nav-active-mobile .nav-pill {
-      background: #F7EFE2;
-      color: #E6A832;
+      background: #F4F4F2;
+      color: #F5C535;
     }
     html.dark .nav-active-mobile .nav-pill {
       background: rgba(230, 168, 50, 0.16);
-      color: #E6A832;
+      color: #F5C535;
     }
     /* Desktop collapsed sidebar state */
     @media (min-width: 1024px) {
@@ -316,7 +316,7 @@
       #print-area {
         display: block !important;
         background: #ffffff !important;
-        color: #1F3A52 !important;
+        color: #1C1C1E !important;
         padding: 16px;
       }
     }
@@ -326,8 +326,8 @@
     .rp input,.rp select,.rp textarea{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font-size:16px;background:transparent}
     .dark .rp option{background:#0f172a}
     .rp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
-    .rp-btn{border-radius:10px;padding:9px 12px;font-weight:700;font-size:12px;background:#1F3A52;color:#fff}
-    .rp-total{background:#1F3A52;color:#F5CE7A;border-radius:12px;padding:12px;font-weight:800;font-size:18px}
+    .rp-btn{border-radius:10px;padding:9px 12px;font-weight:700;font-size:12px;background:#1C1C1E;color:#fff}
+    .rp-total{background:#1C1C1E;color:#FFDF7A;border-radius:12px;padding:12px;font-weight:800;font-size:18px}
     #inventory-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-items:stretch}
     #inventory-list>h4{grid-column:1/-1}
     #inventory-list>.rp-card{display:flex;flex-direction:column;gap:6px;padding:10px;min-width:0;overflow-wrap:anywhere}
@@ -353,6 +353,12 @@
     html.dark .rp option,html.dark select option{background:#252527}
     html.dark input:focus,html.dark select:focus,html.dark textarea:focus{outline:2px solid #f5c535}
     html.dark .rp-btn,html.dark #app-shell button.bg-navy,html.dark #login-screen button[type="submit"]{background:#f5c535!important;color:#141414!important}
+    .sidebar-nav-btn.is-active,.sidebar-nav-btn.is-active *{color:#141414!important}
+    .sidebar-nav-btn.is-active{background:#F5C535!important;box-shadow:0 6px 18px rgba(245,197,53,.25)}
+    #app-shell main [class*="rounded-2xl"],.rp-card{border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+    html.dark #app-shell main [class*="rounded-2xl"],html.dark .rp-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 10px 28px rgba(0,0,0,.35)}
+    #app-shell button{transition:transform .12s,filter .12s}
+    #app-shell button:active{transform:scale(.97);filter:brightness(1.1)}
   </style>
   <link rel="manifest" href="./manifest.json" />
 </head>
@@ -361,7 +367,7 @@
   <!-- ========================================== -->
   <!-- CLEAN & ADVANCED LOGIN GATE                -->
   <!-- ========================================== -->
-  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 pt-20 pb-8 bg-gradient-to-br from-[#0d1c2e] via-navy to-[#1b3650] relative overflow-hidden">
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 pt-20 pb-8 bg-gradient-to-br from-[#101010] via-navy to-[#202022] relative overflow-hidden">
     <!-- Subtle Ambient Glow Orbs -->
     <div class="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-amberbrand/15 blur-3xl"></div>
     <div class="pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-sky-400/15 blur-3xl"></div>
@@ -382,11 +388,11 @@
         <div class="flex flex-col items-center text-center space-y-3">
           <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-navy to-navy-dark flex items-center justify-center shadow-lg ring-4 ring-amberbrand/20 border border-amberbrand/40">
             <svg class="w-9 h-9" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="26" cy="12" r="6" fill="#E6A832" />
-              <polygon points="6,28 14,16 32,16 26,28" fill="#1F3A52" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
-              <line x1="15" y1="16" x2="11" y2="28" stroke="#E6A832" stroke-width="1.3"/>
-              <line x1="23" y1="16" x2="19" y2="28" stroke="#E6A832" stroke-width="1.3"/>
-              <line x1="10" y1="22" x2="29" y2="22" stroke="#E6A832" stroke-width="1.3"/>
+              <circle cx="26" cy="12" r="6" fill="#F5C535" />
+              <polygon points="6,28 14,16 32,16 26,28" fill="#1C1C1E" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+              <line x1="15" y1="16" x2="11" y2="28" stroke="#F5C535" stroke-width="1.3"/>
+              <line x1="23" y1="16" x2="19" y2="28" stroke="#F5C535" stroke-width="1.3"/>
+              <line x1="10" y1="22" x2="29" y2="22" stroke="#F5C535" stroke-width="1.3"/>
               <path d="M16 28V33M11 33H21" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
             </svg>
           </div>
@@ -469,7 +475,7 @@
   <!-- ========================================== -->
   <!-- MAIN APP WORKSPACE (SIDEBAR + CONTENT)     -->
   <!-- ========================================== -->
-  <div id="app-shell" class="hidden min-h-screen flex bg-cream dark:bg-[#0b1320]">
+  <div id="app-shell" class="hidden min-h-screen flex bg-cream dark:bg-[#141414]">
 
     <!-- Mobile Sidebar Backdrop -->
     <div id="sidebar-backdrop" onclick="closeMobileSidebar()" class="fixed inset-0 bg-navy-dark/60 z-40 hidden lg:hidden backdrop-blur-[2px]"></div>
@@ -481,11 +487,11 @@
         <button type="button" onclick="switchTab('dashboard')" class="flex items-center gap-2.5 text-left cursor-pointer overflow-hidden">
           <div class="w-9 h-9 rounded-xl bg-white/10 border border-amberbrand/40 flex items-center justify-center shrink-0">
             <svg class="w-5 h-5" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="26" cy="12" r="6" fill="#E6A832" />
-              <polygon points="6,28 14,16 32,16 26,28" fill="#1F3A52" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
-              <line x1="15" y1="16" x2="11" y2="28" stroke="#E6A832" stroke-width="1.3"/>
-              <line x1="23" y1="16" x2="19" y2="28" stroke="#E6A832" stroke-width="1.3"/>
-              <line x1="10" y1="22" x2="29" y2="22" stroke="#E6A832" stroke-width="1.3"/>
+              <circle cx="26" cy="12" r="6" fill="#F5C535" />
+              <polygon points="6,28 14,16 32,16 26,28" fill="#1C1C1E" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+              <line x1="15" y1="16" x2="11" y2="28" stroke="#F5C535" stroke-width="1.3"/>
+              <line x1="23" y1="16" x2="19" y2="28" stroke="#F5C535" stroke-width="1.3"/>
+              <line x1="10" y1="22" x2="29" y2="22" stroke="#F5C535" stroke-width="1.3"/>
             </svg>
           </div>
           <div class="sidebar-brand-text whitespace-nowrap">
@@ -1226,7 +1232,7 @@
         <section id="tab-owed" class="tab-panel hidden"><div class="rp" id="ow-list"></div></section>
         <section id="tab-daily" class="tab-panel hidden"><div class="rp"><input type="date" id="dy-date" onchange="dyRender()"><div class="rp" id="dy-out"></div></div></section>
         <section id="tab-operations" class="tab-panel hidden space-y-5 w-full">
-    <div class="rounded-2xl p-5 sm:p-7 text-white bg-gradient-to-br from-[#0b1b2d] via-[#17334b] to-[#243f56] border border-amberbrand/30 shadow-xl">
+    <div class="rounded-2xl p-5 sm:p-7 text-white bg-gradient-to-br from-[#101010] via-[#1c1c1e] to-[#2a2a2d] border border-amberbrand/30 shadow-xl">
       <div class="flex flex-wrap items-center justify-between gap-3"><div><p class="text-[10px] uppercase tracking-[.25em] text-amberbrand font-black">MYNS SOLAR • PREMIUM TOOLS</p><h2 class="text-2xl sm:text-3xl font-black mt-1">Operations Hub</h2><p class="text-xs text-slate-300 mt-2">Purchasing linked to inventory, supplier records, maintenance reminders and PV string checks.</p></div><span class="text-4xl text-amberbrand">✦</span></div>
     </div>
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -1658,8 +1664,9 @@
 
     // Theme
     function initTheme() {
-      let saved = 'light';
-      try { saved = localStorage.getItem(THEME_KEY) || 'light'; } catch (e) {}
+      let saved = 'dark';
+      try { if (!localStorage.getItem('myns_theme_v2')) { localStorage.setItem(THEME_KEY, 'dark'); localStorage.setItem('myns_theme_v2', '1'); } } catch (e) {}
+      try { saved = localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) {}
       applyTheme(saved === 'dark');
     }
     function applyTheme(isDark) {
@@ -2138,6 +2145,7 @@
       if (!fromBack && tab !== currentTab) { try { history.pushState({ tab }, ''); } catch {} }
       if (isStaff() && STAFF_BLOCKED.includes(tab)) tab = 'inventory';
       currentTab = tab;
+      document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('is-active', x.dataset.tab === tab));
       bcStop();
       if (tab === 'inventory') ctRender();
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
@@ -2656,24 +2664,24 @@
         const c = document.createElement('canvas'); c.width = W; c.height = H;
         const ctx = c.getContext('2d');
         ctx.fillStyle = '#FFF'; ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = '#1F3A52'; ctx.fillRect(0, 0, W, 190);
-        ctx.fillStyle = '#E6A832'; ctx.fillRect(0, 190, W, 12);
+        ctx.fillStyle = '#1C1C1E'; ctx.fillRect(0, 0, W, 190);
+        ctx.fillStyle = '#F5C535'; ctx.fillRect(0, 190, W, 12);
         ctx.fillStyle = '#FFF'; ctx.font = '900 44px Inter,sans-serif'; ctx.fillText('MYNS SOLAR', 60, 96);
         ctx.font = '600 20px Inter,sans-serif'; ctx.fillStyle = '#CBD5E1';
         ctx.fillText(`Kano, Nigeria${d.businessPhone ? `  •  Tel: ${d.businessPhone}` : ''}`, 60, 134);
         ctx.textAlign = 'right'; ctx.fillStyle = '#FFF'; ctx.font = '800 28px Inter,sans-serif'; ctx.fillText(`${d.docType.toUpperCase()} ${d.quoteNo}`, W - 60, 105);
         let y = 375;
-        ctx.font = '600 24px Inter,sans-serif'; ctx.fillStyle = '#1F3A52';
+        ctx.font = '600 24px Inter,sans-serif'; ctx.fillStyle = '#1C1C1E';
         d.items.forEach(i => { ctx.fillText(`${i.qty}x ${i.desc}`, 60, y); ctx.textAlign = 'right'; ctx.fillText(formatNaira(i.qty * i.price), W - 60, y); ctx.textAlign = 'left'; y += lineH; });
         y += 24;
         ctx.font = '600 24px Inter,sans-serif'; ctx.fillStyle = '#475569';
         ctx.fillText('Subtotal:', 60, y); ctx.textAlign = 'right'; ctx.fillText(formatNaira(d.subtotal), W - 60, y); ctx.textAlign = 'left'; y += 38;
         if (d.discount > 0) { ctx.fillStyle = '#059669'; ctx.fillText('Discount:', 60, y); ctx.textAlign = 'right'; ctx.fillText(`-${formatNaira(d.discount)}`, W - 60, y); ctx.textAlign = 'left'; y += 38; }
         if (d.vatPct > 0) { ctx.fillStyle = '#475569'; ctx.fillText(`VAT (${d.vatPct}%):`, 60, y); ctx.textAlign = 'right'; ctx.fillText(formatNaira(d.vatAmount), W - 60, y); ctx.textAlign = 'left'; y += 38; }
-        ctx.fillStyle = '#1F3A52'; ctx.font = '900 34px Inter,sans-serif'; ctx.fillText(`Grand Total: ${formatNaira(d.grandTotal)}`, 60, y + 18);
+        ctx.fillStyle = '#1C1C1E'; ctx.font = '900 34px Inter,sans-serif'; ctx.fillText(`Grand Total: ${formatNaira(d.grandTotal)}`, 60, y + 18);
         ctx.fillStyle = '#E11D48'; ctx.fillText(`Balance Due: ${formatNaira(d.balance)}`, 60, y + 72);
         if (d.bankName || d.accountNo) {
-          ctx.fillStyle = '#1F3A52'; ctx.font = '700 22px Inter,sans-serif';
+          ctx.fillStyle = '#1C1C1E'; ctx.font = '700 22px Inter,sans-serif';
           ctx.fillText(`Bank: ${d.bankName} • ${d.accountName} • ${d.accountNo}`, 60, y + 135);
         }
         c.toBlob(b => resolve(b), 'image/png', 1);
@@ -2822,7 +2830,7 @@
       const payments=(j.payments||[]).map(p=>`<tr><td>${escapeHtml(p.date||'')}</td><td>${escapeHtml(p.method||'')}</td><td>${formatNaira(p.amount)}</td></tr>`).join('')||'<tr><td colspan="3">No payments recorded.</td></tr>';
       const exp=new Date((j.date||todayStr())+'T00:00:00');exp.setMonth(exp.getMonth()+parseInt(j.warrantyMonths||12,10));
       const w=window.open('','_blank');if(!w){showToast('Allow pop-ups to print the installation report.');return;}
-      w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>MYNS SOLAR Installation Report</title><style>body{font:14px Arial,sans-serif;color:#172b40;margin:32px}h1{margin:0;color:#1f3a52}h2{font-size:16px;margin-top:26px;border-bottom:2px solid #d9a52e;padding-bottom:7px}.muted{color:#64748b}.top{display:flex;justify-content:space-between;border-bottom:4px solid #d9a52e;padding-bottom:16px}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{padding:9px;border:1px solid #dbe2ea;text-align:left}th{background:#f1f5f9}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.box{padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px}.sign{display:flex;justify-content:space-between;margin-top:65px}.no-print{margin-bottom:18px}@media print{.no-print{display:none}body{margin:15mm}}</style></head><body><div class="no-print"><button onclick="window.print()">Print / Save PDF</button></div><div class="top"><div><h1>MYNS SOLAR</h1><div class="muted">Solar Installation & Service Report · Kano, Nigeria</div></div><div><b>Report date:</b> ${new Date().toLocaleDateString('en-NG')}<br><b>Reference:</b> ${escapeHtml(j.quoteNo)}</div></div><h2>Customer & Installation Details</h2><div class="grid"><div class="box"><b>Customer:</b> ${escapeHtml(j.client)}<br><b>Phone:</b> ${escapeHtml(j.phone||'N/A')}<br><b>Location:</b> ${escapeHtml(j.address||'N/A')}</div><div class="box"><b>Installation / Job:</b> ${escapeHtml(j.description||'N/A')}<br><b>Job date:</b> ${escapeHtml(j.date||'N/A')}<br><b>Status:</b> ${escapeHtml(j.status||'N/A')}<br><b>Warranty expiry:</b> ${exp.toLocaleDateString('en-NG')}</div></div><h2>Materials Issued</h2><table><thead><tr><th>Item</th><th>Qty</th><th>Unit cost</th><th>Total</th></tr></thead><tbody>${materials}</tbody></table><h2>Financial Summary (NGN)</h2><div class="grid"><div class="box">Contract value: <b>${formatNaira(j.salePrice)}</b><br>Materials cost: <b>${formatNaira(j.materialCost)}</b></div><div class="box">Amount paid: <b>${formatNaira(j.paid)}</b><br>Balance: <b>${formatNaira(Math.max(0,toNum(j.salePrice)-toNum(j.paid)))}</b></div></div><h2>Payment History</h2><table><thead><tr><th>Date</th><th>Method</th><th>Amount</th></tr></thead><tbody>${payments}</tbody></table><div class="sign"><div>________________________<br>Customer signature</div><div>________________________<br>MYNS SOLAR representative</div></div><p class="muted" style="margin-top:35px">This report is generated from the records currently saved in MYNS SOLAR. Please verify installation specifications and warranty terms before signing.</p></body></html>`);
+      w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>MYNS SOLAR Installation Report</title><style>body{font:14px Arial,sans-serif;color:#172b40;margin:32px}h1{margin:0;color:#1C1C1E}h2{font-size:16px;margin-top:26px;border-bottom:2px solid #d9a52e;padding-bottom:7px}.muted{color:#64748b}.top{display:flex;justify-content:space-between;border-bottom:4px solid #d9a52e;padding-bottom:16px}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{padding:9px;border:1px solid #dbe2ea;text-align:left}th{background:#f1f5f9}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.box{padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px}.sign{display:flex;justify-content:space-between;margin-top:65px}.no-print{margin-bottom:18px}@media print{.no-print{display:none}body{margin:15mm}}</style></head><body><div class="no-print"><button onclick="window.print()">Print / Save PDF</button></div><div class="top"><div><h1>MYNS SOLAR</h1><div class="muted">Solar Installation & Service Report · Kano, Nigeria</div></div><div><b>Report date:</b> ${new Date().toLocaleDateString('en-NG')}<br><b>Reference:</b> ${escapeHtml(j.quoteNo)}</div></div><h2>Customer & Installation Details</h2><div class="grid"><div class="box"><b>Customer:</b> ${escapeHtml(j.client)}<br><b>Phone:</b> ${escapeHtml(j.phone||'N/A')}<br><b>Location:</b> ${escapeHtml(j.address||'N/A')}</div><div class="box"><b>Installation / Job:</b> ${escapeHtml(j.description||'N/A')}<br><b>Job date:</b> ${escapeHtml(j.date||'N/A')}<br><b>Status:</b> ${escapeHtml(j.status||'N/A')}<br><b>Warranty expiry:</b> ${exp.toLocaleDateString('en-NG')}</div></div><h2>Materials Issued</h2><table><thead><tr><th>Item</th><th>Qty</th><th>Unit cost</th><th>Total</th></tr></thead><tbody>${materials}</tbody></table><h2>Financial Summary (NGN)</h2><div class="grid"><div class="box">Contract value: <b>${formatNaira(j.salePrice)}</b><br>Materials cost: <b>${formatNaira(j.materialCost)}</b></div><div class="box">Amount paid: <b>${formatNaira(j.paid)}</b><br>Balance: <b>${formatNaira(Math.max(0,toNum(j.salePrice)-toNum(j.paid)))}</b></div></div><h2>Payment History</h2><table><thead><tr><th>Date</th><th>Method</th><th>Amount</th></tr></thead><tbody>${payments}</tbody></table><div class="sign"><div>________________________<br>Customer signature</div><div>________________________<br>MYNS SOLAR representative</div></div><p class="muted" style="margin-top:35px">This report is generated from the records currently saved in MYNS SOLAR. Please verify installation specifications and warranty terms before signing.</p></body></html>`);
       w.document.close();setTimeout(()=>{w.focus();w.print();},350);
     }
     function sendWarrantyReminder(id){const j=jobs.find(x=>x.id===id);if(!j)return;const exp=new Date((j.date||todayStr())+'T00:00:00');exp.setMonth(exp.getMonth()+parseInt(j.warrantyMonths||12,10));opsWhatsApp(j.phone,`MYNS SOLAR — SERVICE / WARRANTY REMINDER\nDear ${j.client},\nThis is a reminder regarding your solar installation (${j.quoteNo}). Our recorded warranty expiry is ${exp.toLocaleDateString('en-NG')}. Please contact MYNS SOLAR if you need assistance. Thank you.`);}
@@ -2838,13 +2846,13 @@
       const keys = Object.keys(months).sort().slice(-6);
       const maxV = Math.max(1, ...keys.map(k => Math.max(Math.abs(months[k].p), months[k].e)));
       const w = Math.max(300, keys.length * 80);
-      barEl.innerHTML = `<svg viewBox="0 0 ${w} 185" class="w-full h-auto max-h-56">${keys.map((k, i) => { const x = 20 + i * 76, pH = Math.max(4, (Math.max(0, months[k].p) / maxV) * 130), eH = Math.max(4, (months[k].e / maxV) * 130); return `<rect x="${x}" y="${155 - pH}" width="22" height="${pH}" rx="4" fill="#1F3A52"/><rect x="${x + 26}" y="${155 - eH}" width="22" height="${eH}" rx="4" fill="#E6A832"/><text x="${x + 24}" y="172" text-anchor="middle" font-size="10" fill="${txtColor}">${k}</text>`; }).join('')}</svg>`;
+      barEl.innerHTML = `<svg viewBox="0 0 ${w} 185" class="w-full h-auto max-h-56">${keys.map((k, i) => { const x = 20 + i * 76, pH = Math.max(4, (Math.max(0, months[k].p) / maxV) * 130), eH = Math.max(4, (months[k].e / maxV) * 130); return `<rect x="${x}" y="${155 - pH}" width="22" height="${pH}" rx="4" fill="#1C1C1E"/><rect x="${x + 26}" y="${155 - eH}" width="22" height="${eH}" rx="4" fill="#F5C535"/><text x="${x + 24}" y="172" text-anchor="middle" font-size="10" fill="${txtColor}">${k}</text>`; }).join('')}</svg>`;
 
       const cats = {};
       expenses.forEach(e => cats[e.category] = (cats[e.category] || 0) + toNum(e.amount));
       const entries = Object.entries(cats), grand = entries.reduce((s, [, v]) => s + v, 0);
       if (!grand) { donutEl.innerHTML = '<p class="text-xs text-slate-400">No expenses yet.</p>'; return; }
-      const pal = ['#1F3A52', '#E6A832', '#0284C7', '#EA580C', '#059669'];
+      const pal = ['#1C1C1E', '#F5C535', '#0284C7', '#EA580C', '#059669'];
       let cum = 0; const r = 56, circ = 2 * Math.PI * r;
       const slices = entries.map(([, v], i) => { const p = v / grand, d = p * circ, o = -cum * circ; cum += p; return `<circle r="${r}" cx="75" cy="75" fill="transparent" stroke="${pal[i % pal.length]}" stroke-width="24" stroke-dasharray="${d} ${circ}" stroke-dashoffset="${o}" transform="rotate(-90 75 75)"/>`; }).join('');
       donutEl.innerHTML = `<svg viewBox="0 0 150 150" class="w-36 h-36">${slices}</svg><div class="space-y-1 text-xs">${entries.map(([n, v], i) => `<div class="flex justify-between gap-4"><span style="color:${pal[i % pal.length]}">■ ${escapeHtml(n)}</span><strong>${formatNaira(v)}</strong></div>`).join('')}</div>`;
