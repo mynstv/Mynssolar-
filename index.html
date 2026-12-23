@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MYNS SOLAR — Premium Connected Business Suite</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <!-- PWA & Mobile Web App Meta Tags -->
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -12,12 +14,13 @@
   <!-- Inline SVG App Icon / Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231F3A52'/%3E%3Ccircle cx='38' cy='22' r='10' fill='%23E6A832'/%3E%3Cpolygon points='12,44 22,28 46,28 38,44' fill='%231F3A52' stroke='%23FFFFFF' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M24 28L20 44M34 28L30 44M16 36H42' stroke='%23E6A832' stroke-width='2'/%3E%3C/svg%3E" />
   <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script>
+    window.tailwind = window.tailwind || {};
     tailwind.config = {
       darkMode: 'class',
       theme: {
@@ -45,6 +48,36 @@
       }
     };
 
+    const todayStr=(add=0)=>{const d=new Date();d.setDate(d.getDate()+add);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+    function togglePasswordVisibility(id,btn){const i=document.getElementById(id);if(!i)return;const show=i.type==='password';i.type=show?'text':'password';if(btn.children.length===0)btn.textContent=show?'Hide':'Show';}
+    const csvCell=v=>{let s=String(v??'');if(typeof v==='string'&&/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+    const csvSplit=l=>{const out=[''];let q=false;for(let i=0;i<l.length;i++){const c=l[i];if(c==='"'){if(q&&l[i+1]==='"'){out[out.length-1]+='"';i++;}else q=!q;}else if(c===','&&!q)out.push('');else out[out.length-1]+=c;}return out.map(x=>x.trim());};
+
+    const RP_KEY='myns_repairs_v1';
+    const RP_F=['client','phone','type','model','fault','status','work','parts','markup','labour','diag','paid','warranty'];
+    const rpEl=i=>document.getElementById('rp-'+i);
+    const rpNum=v=>Math.max(0,Number(v)||0);
+    const rpCharge=r=>Math.round(rpNum(r.parts)*(1+rpNum(r.markup)/100)+rpNum(r.labour)+rpNum(r.diag));
+    const rpForm=()=>Object.fromEntries(RP_F.map(f=>[f,rpEl(f).value.trim()]));
+    const rpNextNo=a=>'R-'+String(Math.max(0,...a.map(r=>Number(String(r.no||'').slice(2))||0))+1).padStart(4,'0');
+    function rpWarranty(r){const m=rpNum(r.warranty);if(!m||!r.collected)return m?`${m} month warranty from collection`:'No warranty';const [y,mo,d]=r.collected.split('-').map(Number),last=new Date(y,mo-1+m+1,0).getDate(),x=new Date(y,mo-1+m,Math.min(d,last));const end=`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;return (end>=todayStr()?'Under warranty until ':'Warranty ended ')+end;}
+    function rpPrint(id){const r=opsRead(RP_KEY).find(x=>x.id===id);if(!r)return;const t=rpCharge(r),w=window.open('','_blank');if(!w){showToast('Allow pop-ups to print.');return;}
+      const rows=[['Job number',r.no],['Date received',r.date],['Customer',r.client],['Phone',r.phone],['Item',r.type+' '+r.model],['Fault',r.fault],['Status',r.status],['Work done',r.work],['Total',opsNaira(t)],['Paid',opsNaira(r.paid)],['Balance',opsNaira(Math.max(0,t-rpNum(r.paid)))],['Warranty',rpWarranty(r)]];
+      w.document.write(`<meta charset="utf-8"><title>${opsEsc(r.no)}</title><body style="font:14px Arial;margin:24px"><h2>MYNS SOLAR — ${r.status==='Collected'?'Repair Receipt':'Repair Ticket'}</h2><table cellpadding="6">${rows.map(([k,v])=>`<tr><td><b>${k}</b></td><td>${opsEsc(v||'-')}</td></tr>`).join('')}</table><p>Please bring this when collecting your item.</p><p>Customer signature: ______________</p></body>`);w.document.close();setTimeout(()=>{w.focus();w.print();},300);}
+    const rpTotals=()=>opsRead(RP_KEY).reduce((s,r)=>{const t=rpCharge(r);s.sales+=t;s.parts+=rpNum(r.parts);s.paid+=rpNum(r.paid);s.owed+=Math.max(0,t-rpNum(r.paid));return s;},{sales:0,parts:0,paid:0,owed:0});
+    function rpCalc(){const r=rpForm(),t=rpCharge(r);rpEl('total').textContent=`Charge: ${opsNaira(t)} · Balance: ${opsNaira(Math.max(0,t-rpNum(r.paid)))} · Your gain: ${opsNaira(t-rpNum(r.parts))}`;}
+    function rpSuggest(){const k=rpEl('fault').value.trim().toLowerCase(),type=rpEl('type').value;const p=opsRead(RP_KEY).find(r=>r.type===type&&r.fault.toLowerCase()===k);rpEl('hint').textContent=p?`Last time for this fault you charged ${opsNaira(rpCharge(p))} (workmanship ${opsNaira(p.labour)}).`:'';if(p&&!rpEl('labour').value){rpEl('labour').value=p.labour;rpCalc();}}
+    function rpClear(){RP_F.forEach(f=>rpEl(f).value='');rpEl('type').value='Inverter';rpEl('status').value='Received';rpEl('id').value='';rpEl('hint').textContent='';rpCalc();}
+    function rpSave(e){e.preventDefault();const a=opsRead(RP_KEY),id=rpEl('id').value,i=a.findIndex(r=>r.id===id),r={...(a[i]||{id:Date.now().toString(),date:todayStr()}),...rpForm()};if(!r.no)r.no=rpNextNo(a);if(r.status!=='Collected')delete r.collected;else if(!r.collected)r.collected=todayStr();if(i<0)a.unshift(r);else a[i]=r;opsWrite(RP_KEY,a);rpClear();rpRender();showToast('Repair saved');}
+    function rpEdit(id){const r=opsRead(RP_KEY).find(x=>x.id===id);if(!r)return;RP_F.forEach(f=>rpEl(f).value=r[f]??'');rpEl('id').value=id;rpCalc();rpEl('client').scrollIntoView({behavior:'smooth',block:'center'});}
+    function rpDelete(id){openConfirmModal('Delete repair?','This cannot be undone.',()=>{opsWrite(RP_KEY,opsRead(RP_KEY).filter(r=>r.id!==id));rpRender();});}
+    function rpSend(id){const r=opsRead(RP_KEY).find(x=>x.id===id);if(!r)return;const t=rpCharge(r);opsWhatsApp(r.phone,`MYNS SOLAR — REPAIR\nJob: ${r.no||''}\nCustomer: ${r.client}\nItem: ${r.type} ${r.model}\nFault: ${r.fault}\nStatus: ${r.status}\nWork done: ${r.work||'-'}\nTotal: ${opsNaira(t)}\nPaid: ${opsNaira(r.paid)}\nBalance: ${opsNaira(Math.max(0,t-rpNum(r.paid)))}`);}
+    function rpRender(){const a=opsRead(RP_KEY);if(a.some(r=>!r.no)){[...a].reverse().forEach(r=>{if(!r.no)r.no=rpNextNo(a);if(r.status==='Collected'&&!r.collected)r.collected=todayStr();});opsWrite(RP_KEY,a);}
+      const q=rpEl('search').value.toLowerCase();
+      rpEl('stats').innerHTML=[['In workshop',a.filter(r=>r.status!=='Collected').length],['Ready',a.filter(r=>r.status==='Ready').length],['Money received',opsNaira(a.reduce((s,r)=>s+rpNum(r.paid),0))],['Owed to you',opsNaira(a.reduce((s,r)=>s+Math.max(0,rpCharge(r)-rpNum(r.paid)),0))]].map(([k,v])=>`<div class="rp-card text-xs">${k}<b class="block text-lg">${v}</b></div>`).join('');
+      rpEl('list').innerHTML=a.filter(r=>[r.no,r.client,r.phone,r.model,r.fault].join(' ').toLowerCase().includes(q)).map(r=>`<div class="rp-card text-xs"><b>${opsEsc(r.no)} · ${opsEsc(r.client)} — ${opsEsc(r.type)} ${opsEsc(r.model)}</b><div>${opsEsc(r.date)} · ${opsEsc(r.fault)} · ${opsEsc(r.status)}</div><div>Charge ${opsNaira(rpCharge(r))} · Balance ${opsNaira(Math.max(0,rpCharge(r)-rpNum(r.paid)))}</div><div>${opsEsc(rpWarranty(r))}</div><div class="flex flex-wrap gap-2 mt-2"><button class="rp-btn" onclick="rpPrint('${opsEsc(r.id)}')">Ticket / Receipt</button><button class="rp-btn" onclick="rpEdit('${opsEsc(r.id)}')">Open</button><button class="rp-btn" onclick="rpSend('${opsEsc(r.id)}')">WhatsApp</button><button class="rp-btn" onclick="rpDelete('${opsEsc(r.id)}')">Delete</button></div></div>`).join('')||'<p class="text-xs">No repairs yet. Fill the form above when an item comes in.</p>';
+      rpCalc();}
+
     // Premium Operations Hub: isolated storage keys preserve legacy business data.
     const OPS_SUPPLIERS_KEY='myns_ops_suppliers_v1', OPS_PURCHASES_KEY='myns_ops_purchases_v1', OPS_REMINDERS_KEY='myns_ops_reminders_v1';
     const opsRead=(k)=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch{return []}};
@@ -55,7 +88,7 @@
       const suppliers=opsRead(OPS_SUPPLIERS_KEY), purchases=opsRead(OPS_PURCHASES_KEY), reminders=opsRead(OPS_REMINDERS_KEY);
       const el=(id)=>document.getElementById(id);
       if(!el('tab-operations'))return;
-      el('ops-supplier-count').textContent=suppliers.length;el('ops-purchase-count').textContent=purchases.length;el('ops-purchase-total').textContent=opsNaira(purchases.reduce((a,x)=>a+Number(x.cost||0),0));el('ops-reminder-count').textContent=reminders.filter(x=>x.date>=new Date().toISOString().slice(0,10)).length;
+      el('ops-supplier-count').textContent=suppliers.length;el('ops-purchase-count').textContent=purchases.length;el('ops-purchase-total').textContent=opsNaira(purchases.reduce((a,x)=>a+Number(x.cost||0),0));el('ops-reminder-count').textContent=reminders.filter(x=>x.date>=todayStr()).length;
       el('ops-supplier-list').innerHTML=suppliers.length?suppliers.map(x=>`<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs flex justify-between gap-2"><div><b>${opsEsc(x.name)}</b><div class="text-slate-500">${opsEsc(x.phone)} ${opsEsc(x.location)}</div></div><button onclick="opsDelete('supplier','${x.id}')" class="text-rose-500 font-bold">Remove</button></div>`).join(''):'<p class="text-xs text-slate-400">No suppliers saved yet.</p>';
       el('ops-purchase-list').innerHTML=purchases.slice().reverse().slice(0,12).map(x=>`<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs flex justify-between gap-2"><div><b>${opsEsc(x.item)}</b><div class="text-slate-500">${opsEsc(x.date)} · Qty ${opsEsc(x.qty)} · ${opsEsc(x.supplier||'No supplier')} · ${x.stockPosted?'Added to stock':'Not posted'}</div></div><b>${opsNaira(x.cost)}</b></div>`).join('')||'<p class="text-xs text-slate-400">No purchases recorded yet.</p>';
       const sel=el('ops-purchase-supplier'), selected=sel.value;sel.innerHTML='<option value="">Select supplier (optional)</option>'+suppliers.map(x=>`<option value="${opsEsc(x.name)}">${opsEsc(x.name)}</option>`).join('');sel.value=selected;
@@ -71,12 +104,12 @@
       itemSel.innerHTML='<option value="">Select stock item</option>'+inventory.map(i=>`<option value="${opsEsc(i.id)}">${opsEsc(i.name)} (stock: ${Number(i.qty)||0})</option>`).join(''); if(inventory.some(i=>i.id===iv))itemSel.value=iv;
       const issues=opsRead(OPS_MATERIAL_ISSUES_KEY);
       const hist=document.getElementById('ops-material-history'); hist.innerHTML=issues.slice().reverse().slice(0,10).map(x=>`<div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 text-xs"><b>${opsEsc(x.itemName)}</b> · ${opsEsc(x.qty)} issued to ${opsEsc(x.quoteNo)} · ${opsFmt(x.cost)}</div>`).join('')||'<p class="text-xs text-slate-400">No materials issued yet.</p>';
-      const totalSales=jobs.reduce((a,j)=>a+toNum(j.salePrice),0),collected=jobs.reduce((a,j)=>a+toNum(j.paid),0),receivable=jobs.reduce((a,j)=>a+Math.max(0,toNum(j.salePrice)-toNum(j.paid)),0),materials=jobs.reduce((a,j)=>a+toNum(j.materialCost),0),jobExp=jobs.reduce((a,j)=>a+toNum(j.jobExpense),0),bizExp=expenses.reduce((a,e)=>a+toNum(e.amount),0),net=totalSales-materials-jobExp-bizExp;
-      document.getElementById('ops-finance-summary').innerHTML=[['Sales value',totalSales],['Payments received',collected],['Outstanding',receivable],['Material cost',materials],['Expenses',jobExp+bizExp],['Estimated net profit',net]].map(([k,v])=>`<div class="rounded-xl bg-slate-50 dark:bg-slate-800 p-3"><div class="text-slate-500">${k}</div><b class="block mt-1 ${k==='Estimated net profit'?(v<0?'text-rose-600':'text-emerald-600'):''}">${opsFmt(v)}</b></div>`).join('');
+      const totalSales=jobs.reduce((a,j)=>a+toNum(j.salePrice),0),collected=jobs.reduce((a,j)=>a+toNum(j.paid),0),receivable=jobs.reduce((a,j)=>a+Math.max(0,toNum(j.salePrice)-toNum(j.paid)),0),materials=jobs.reduce((a,j)=>a+toNum(j.materialCost),0),jobExp=jobs.reduce((a,j)=>a+toNum(j.jobExpense),0),bizExp=expenses.reduce((a,e)=>a+toNum(e.amount),0),R=rpTotals(),net=totalSales-materials-jobExp-bizExp+R.sales-R.parts;
+      document.getElementById('ops-finance-summary').innerHTML=[['Sales value',totalSales+R.sales],['Payments received',collected+R.paid],['Outstanding',receivable+R.owed],['Material cost',materials+R.parts],['Expenses',jobExp+bizExp],['Estimated net profit',net]].map(([k,v])=>`<div class="rounded-xl bg-slate-50 dark:bg-slate-800 p-3"><div class="text-slate-500">${k}</div><b class="block mt-1 ${k==='Estimated net profit'?(v<0?'text-rose-600':'text-emerald-600'):''}">${opsFmt(v)}</b></div>`).join('');
       const mismatches=jobs.map(j=>{const sum=(j.payments||[]).reduce((a,p)=>a+toNum(p.amount),0);return {j,sum,diff:sum-toNum(j.paid)}}).filter(x=>Math.abs(x.diff)>0.01);
       document.getElementById('ops-reconcile-list').innerHTML=mismatches.map(x=>`<div class="p-2.5 rounded-lg bg-amber-50 dark:bg-slate-800 text-xs"><b>${opsEsc(x.j.quoteNo)} — ${opsEsc(x.j.client)}</b><div>Payment entries: ${opsFmt(x.sum)} · Job paid total: ${opsFmt(x.j.paid)} · Difference: ${opsFmt(x.diff)}</div><button type="button" onclick="opsReconcileJob('${opsEsc(x.j.id)}')" class="mt-1 text-amber-700 dark:text-amberbrand font-bold">Set paid total to payment entries</button></div>`).join('')||'<p class="text-xs text-emerald-600">All job payment entries match their recorded paid totals.</p>';
     }
-    function opsIssueJobMaterial(e){e.preventDefault();const j=jobs.find(x=>x.id===document.getElementById('ops-material-job').value),i=inventory.find(x=>x.id===document.getElementById('ops-material-item').value),qty=Number(document.getElementById('ops-material-qty').value);if(!j||!i||!(qty>0)){showToast('Select a job, stock item and valid quantity.');return;}if(qty>toNum(i.qty)){showToast('Insufficient stock. Available: '+i.qty);return;}if(!confirm(`Issue ${qty} × ${i.name} to ${j.quoteNo}? Stock will decrease and job material cost will increase by ${opsFmt(qty*toNum(i.buyPrice))}.`))return;i.qty=toNum(i.qty)-qty;const cost=qty*toNum(i.buyPrice);j.materialCost=toNum(j.materialCost)+cost;j.materialsUsed=j.materialsUsed||[];j.materialsUsed.push({inventoryItemId:i.id,name:i.name,qty,unitCost:toNum(i.buyPrice),cost,date:new Date().toISOString().slice(0,10)});saveInventory();saveJobs();const a=opsRead(OPS_MATERIAL_ISSUES_KEY);a.push({id:Date.now().toString(),jobId:j.id,quoteNo:j.quoteNo,itemId:i.id,itemName:i.name,qty,cost,date:new Date().toISOString().slice(0,10)});opsWrite(OPS_MATERIAL_ISSUES_KEY,a);document.getElementById('ops-material-qty').value='';refreshAll();opsRender();showToast('Materials issued; stock and job cost updated.');}
+    function opsIssueJobMaterial(e){e.preventDefault();const j=jobs.find(x=>x.id===document.getElementById('ops-material-job').value),i=inventory.find(x=>x.id===document.getElementById('ops-material-item').value),qty=Number(document.getElementById('ops-material-qty').value);if(!j||!i||!(qty>0)){showToast('Select a job, stock item and valid quantity.');return;}if(qty>toNum(i.qty)){showToast('Insufficient stock. Available: '+i.qty);return;}if(!confirm(`Issue ${qty} × ${i.name} to ${j.quoteNo}? Stock will decrease and job material cost will increase by ${opsFmt(qty*toNum(i.buyPrice))}.`))return;i.qty=toNum(i.qty)-qty;const cost=qty*toNum(i.buyPrice);j.materialCost=toNum(j.materialCost)+cost;j.materialsUsed=j.materialsUsed||[];j.materialsUsed.push({inventoryItemId:i.id,name:i.name,qty,unitCost:toNum(i.buyPrice),cost,date:todayStr()});saveInventory();saveJobs();const a=opsRead(OPS_MATERIAL_ISSUES_KEY);a.push({id:Date.now().toString(),jobId:j.id,quoteNo:j.quoteNo,itemId:i.id,itemName:i.name,qty,cost,date:todayStr()});opsWrite(OPS_MATERIAL_ISSUES_KEY,a);document.getElementById('ops-material-qty').value='';refreshAll();opsRender();showToast('Materials issued; stock and job cost updated.');}
     function opsReconcileJob(id){const j=jobs.find(x=>x.id===id);if(!j)return;const sum=(j.payments||[]).reduce((a,p)=>a+toNum(p.amount),0);if(!confirm(`Set ${j.quoteNo} paid total to ${opsFmt(sum)} based on its payment entries?`))return;j.paid=sum;if(sum>=toNum(j.salePrice)&&toNum(j.salePrice)>0)j.status='Completed';saveJobs();refreshAll();opsRender();showToast('Payment totals reconciled.');}
     function opsExportFinanceCSV(){const rows=[['Quote','Client','Sale (NGN)','Paid (NGN)','Balance (NGN)','Material cost (NGN)','Job expenses (NGN)','Payment entries (NGN)'],...jobs.map(j=>[j.quoteNo,j.client,toNum(j.salePrice),toNum(j.paid),Math.max(0,toNum(j.salePrice)-toNum(j.paid)),toNum(j.materialCost),toNum(j.jobExpense),(j.payments||[]).reduce((a,p)=>a+toNum(p.amount),0)])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='MYNS_SOLAR_Finance_NGN.csv';a.click();}
     function opsAddSupplier(e){e.preventDefault();const a=opsRead(OPS_SUPPLIERS_KEY);a.push({id:Date.now().toString(),name:document.getElementById('ops-supplier-name').value.trim(),phone:document.getElementById('ops-supplier-phone').value.trim(),location:document.getElementById('ops-supplier-location').value.trim()});opsWrite(OPS_SUPPLIERS_KEY,a);e.target.reset();opsRender();showToast('Supplier saved');}
@@ -106,7 +139,7 @@
       purchases.push({id:Date.now().toString(),item:itemName,inventoryItemId:stockItem.id,supplier,qty,cost,unitCost,date,stockPosted:true});
       opsWrite(OPS_PURCHASES_KEY,purchases);
       e.target.reset();
-      const today=new Date().toISOString().slice(0,10);document.getElementById('ops-purchase-date').value=today;
+      const today=todayStr();document.getElementById('ops-purchase-date').value=today;
       opsRender();refreshAll();
       showToast(`Purchase saved; ${qty} ${itemName} added to inventory.`);
     }
@@ -114,7 +147,7 @@
     function opsDelete(type,id){const key=type==='supplier'?OPS_SUPPLIERS_KEY:OPS_REMINDERS_KEY;if(!confirm('Remove this '+type+' record?'))return;opsWrite(key,opsRead(key).filter(x=>x.id!==id));opsRender();}
     function opsCheckPV(){const voc=Number(document.getElementById('ops-voc').value),n=Number(document.getElementById('ops-series').value),coef=Number(document.getElementById('ops-tempcoef').value),t=Number(document.getElementById('ops-temp').value),max=Number(document.getElementById('ops-maxpv').value);if(!(voc>0&&n>0&&max>0)){alert('Enter valid positive panel and inverter values.');return;}const corrected=voc*(1+(coef/100)*(t-25)),string=corrected*n,ok=string<max;document.getElementById('ops-pv-result').innerHTML=`<b>Estimated cold-corrected Voc per panel:</b> ${corrected.toFixed(2)} V<br><b>String Voc (${n} in series):</b> ${string.toFixed(1)} V<br><b>Inverter PV maximum:</b> ${max} V<br><span class="font-black ${ok?'text-emerald-600':'text-rose-600'}">${ok?'Below stated maximum — verify all datasheet limits.':'EXCEEDS inverter maximum — do not connect this string.'}</span><p class="mt-2 text-[11px]">This is a screening estimate only. Use the panel manufacturer's exact temperature coefficient, site minimum temperature, tolerances and inverter limits. Also check MPPT operating range and maximum input current.</p>`;}
     function opsExport(){const data={exportedAt:new Date().toISOString(),suppliers:opsRead(OPS_SUPPLIERS_KEY),purchases:opsRead(OPS_PURCHASES_KEY),serviceReminders:opsRead(OPS_REMINDERS_KEY)};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='myns-operations-backup.json';a.click();URL.revokeObjectURL(url);}
-    window.addEventListener('DOMContentLoaded',()=>{const d=new Date().toISOString().slice(0,10);['ops-purchase-date','ops-reminder-date'].forEach(id=>{const e=document.getElementById(id);if(e&&!e.value)e.value=d;});});
+    window.addEventListener('DOMContentLoaded',()=>{const d=todayStr();['ops-purchase-date','ops-reminder-date'].forEach(id=>{const e=document.getElementById(id);if(e&&!e.value)e.value=d;});});
 
   </script>
   <style>
@@ -219,6 +252,14 @@
         padding: 16px;
       }
     }
+  
+    .rp{display:grid;gap:12px}.rp-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px}
+    .dark .rp-card{background:#0f172a;border-color:#334155}
+    .rp input,.rp select,.rp textarea{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font-size:16px;background:transparent}
+    .dark .rp option{background:#0f172a}
+    .rp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+    .rp-btn{border-radius:10px;padding:9px 12px;font-weight:700;font-size:12px;background:#1F3A52;color:#fff}
+    .rp-total{background:#1F3A52;color:#F5CE7A;border-radius:12px;padding:12px;font-weight:800;font-size:18px}
   </style>
   <link rel="manifest" href="./manifest.json" />
 </head>
@@ -227,13 +268,13 @@
   <!-- ========================================== -->
   <!-- CLEAN & ADVANCED LOGIN GATE                -->
   <!-- ========================================== -->
-  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#0d1c2e] via-navy to-[#1b3650] relative overflow-hidden">
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 pt-20 pb-8 bg-gradient-to-br from-[#0d1c2e] via-navy to-[#1b3650] relative overflow-hidden">
     <!-- Subtle Ambient Glow Orbs -->
     <div class="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-amberbrand/15 blur-3xl"></div>
     <div class="pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-sky-400/15 blur-3xl"></div>
 
     <!-- Login Theme Toggle -->
-    <button type="button" onclick="toggleTheme()" title="Toggle Light / Dark Mode" aria-label="Toggle Light / Dark Mode" class="absolute top-4 right-4 z-10 w-10 h-10 bg-white/10 hover:bg-white/20 backdrop-blur-md text-amberbrand border border-white/20 rounded-xl flex items-center justify-center shadow-lg transition cursor-pointer">
+    <button type="button" onclick="toggleTheme()" title="Toggle Light / Dark Mode" aria-label="Toggle Light / Dark Mode" class="absolute top-4 right-4 z-30 w-10 h-10 bg-white/10 hover:bg-white/20 backdrop-blur-md text-amberbrand border border-white/20 rounded-xl flex items-center justify-center shadow-lg transition cursor-pointer">
       <svg id="login-theme-icon-moon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
       <svg id="login-theme-icon-sun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
     </button>
@@ -265,6 +306,7 @@
           </span>
         </div>
 
+        <p class="text-xs text-slate-500 mb-3">First time on this device? Type the username and password you want to use (4+ characters).</p>
         <form id="login-form" onsubmit="handleLogin(event)" autocomplete="off" class="space-y-4">
           <div id="login-error" class="hidden text-xs font-bold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 px-3 py-2.5 rounded-xl text-center">
             Invalid username or password.
@@ -286,7 +328,7 @@
               <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
               </span>
-              <input id="login-password" name="password" type="password" placeholder="Enter your password" autocomplete="new-password" required class="w-full pl-10 pr-16 py-3 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50/80 dark:bg-slate-800/80 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-amberbrand focus:border-amberbrand transition" />
+              <input id="login-password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required class="w-full pl-10 pr-16 py-3 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50/80 dark:bg-slate-800/80 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-amberbrand focus:border-amberbrand transition" />
               <button type="button" onclick="togglePasswordVisibility('login-password', this)" aria-label="Toggle password visibility" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-500 hover:text-navy dark:hover:text-white bg-slate-200/70 dark:bg-slate-700/70 px-2 py-1 rounded-lg transition cursor-pointer">
                 Show
               </button>
@@ -452,6 +494,7 @@
             <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
             <span class="sidebar-label truncate">Sizing Calc</span>
           </button>
+          <button type="button" data-tab="repairs" onclick="switchTab('repairs')" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10">🔧 Repair Desk</button>
           <button type="button" data-tab="operations" onclick="switchTab('operations')" title="Operations Hub" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10 transition cursor-pointer">
             <span class="text-amberbrand text-lg">✦</span><span class="sidebar-label truncate">Operations Hub</span>
           </button>
@@ -1091,6 +1134,24 @@
         <!-- ========================================== -->
         <!-- TAB 9: BACKUP & SETTINGS                   -->
         <!-- ========================================== -->
+        <section id="tab-repairs" class="tab-panel hidden"><div class="rp">
+  <div class="rp-grid" id="rp-stats"></div>
+  <form class="rp-card rp" onsubmit="rpSave(event)">
+    <b>Inverter &amp; battery repair</b><input type="hidden" id="rp-id">
+    <div class="rp-grid"><label class="text-xs font-bold">Customer<input id="rp-client" type="text" required></label><label class="text-xs font-bold">Phone<input id="rp-phone" type="tel" ></label>
+    <label class="text-xs font-bold">Item<select id="rp-type"><option>Inverter</option><option>Battery</option></select></label>
+    <label class="text-xs font-bold">Brand / size<input id="rp-model" type="text" placeholder="e.g. 3.5kVA 24V" required></label><label class="text-xs font-bold">Fault reported<input id="rp-fault" type="text" list="rp-faults" required onchange="rpSuggest()"></label>
+    <label class="text-xs font-bold">Status<select id="rp-status"><option>Received</option><option>Diagnosing</option><option>Waiting for parts</option><option>Ready</option><option>Collected</option></select></label></div>
+    <datalist id="rp-faults"><option>Not powering on</option><option>Not charging battery</option><option>No AC output</option><option>Overload alarm</option><option>Blown MOSFETs</option><option>Battery not holding charge</option><option>BMS fault</option><option>Swollen / damaged cell</option></datalist>
+    <label class="text-xs font-bold">How I repaired it<textarea id="rp-work" rows="3"></textarea></label>
+    <div class="rp-grid"><label class="text-xs font-bold">Parts cost me (₦)<input id="rp-parts" type="number" min="0" step="any" inputmode="decimal" oninput="rpCalc()"></label><label class="text-xs font-bold">Profit on parts (%)<input id="rp-markup" type="number" min="0" step="any" inputmode="decimal" oninput="rpCalc()"></label><label class="text-xs font-bold">Workmanship (₦)<input id="rp-labour" type="number" min="0" step="any" inputmode="decimal" oninput="rpCalc()"></label><label class="text-xs font-bold">Testing fee (₦)<input id="rp-diag" type="number" min="0" step="any" inputmode="decimal" oninput="rpCalc()"></label><label class="text-xs font-bold">Customer paid (₦)<input id="rp-paid" type="number" min="0" step="any" inputmode="decimal" oninput="rpCalc()"></label></div>
+    <label class="text-xs font-bold">Warranty (months, 0 = none)<input id="rp-warranty" type="number" min="0" inputmode="numeric"></label>
+    <div class="rp-total" id="rp-total"></div><p class="text-xs" id="rp-hint"></p>
+    <div class="flex gap-2"><button class="rp-btn">Save repair</button><button type="button" class="rp-btn" onclick="rpClear()">Clear</button></div>
+  </form>
+  <input id="rp-search" placeholder="Search customer, model or fault" oninput="rpRender()">
+  <div class="rp" id="rp-list"></div>
+</div></section>
         <section id="tab-reports" class="tab-panel hidden space-y-4">
           <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-navy/10 dark:border-slate-800 p-5 sm:p-6 space-y-5">
             <div class="border-b border-slate-100 dark:border-slate-800 pb-4 flex flex-wrap items-center justify-between gap-2">
@@ -1548,13 +1609,10 @@
     }
 
     // Auth
-    function initAuthStore() {
-      if (localStorage.getItem(AUTH_KEY)) return;
-      try { localStorage.setItem(AUTH_KEY, JSON.stringify({ username: 'myns', password: 'muha1301', setupDone: true })); } catch (e) {}
-    }
+    function initAuthStore() {}
     function getStoredCreds() {
       initAuthStore();
-      try { return JSON.parse(localStorage.getItem(AUTH_KEY) || '{}'); } catch (e) { return { username: 'myns', password: 'muha1301' }; }
+      try { return JSON.parse(localStorage.getItem(AUTH_KEY) || '{}'); } catch (e) { return {}; }
     }
     function isAuthenticated() {
       try { return localStorage.getItem(SESSION_KEY) === 'active' || sessionStorage.getItem(SESSION_KEY) === 'active'; } catch (e) { return false; }
@@ -1581,6 +1639,7 @@
       document.getElementById('app-shell')?.classList.remove('hidden');
       syncUserMeta();
       updateSecurityBadges();
+      setTimeout(() => { if (jobs.length && Date.now() - Number(localStorage.getItem('myns_last_backup') || 0) > 7 * 86400000) showToast('No backup in over 7 days. Download one from Reports & Backup.'); }, 3500);
     }
     function showLoginScreen() {
       document.getElementById('lock-screen')?.classList.add('hidden');
@@ -1596,7 +1655,12 @@
       const u = (document.getElementById('login-username')?.value || '').trim();
       const p = document.getElementById('login-password')?.value || '';
       const c = getStoredCreds();
-      if (u === c.username && p === c.password) {
+      if (!c.password) {
+        if (!u || p.length < 4) return showToast('Choose a password of 4+ characters.');
+        try { localStorage.setItem(AUTH_KEY, JSON.stringify({ username: u, password: p, setupDone: true })); } catch { return showToast('This browser is blocking storage.'); }
+        c.username = u; c.password = p;
+      }
+      if (u.toLowerCase() === String(c.username).toLowerCase() && p === c.password) {
         try {
           if (document.getElementById('login-remember')?.checked) localStorage.setItem(SESSION_KEY, 'active');
           else sessionStorage.setItem(SESSION_KEY, 'active');
@@ -1951,7 +2015,11 @@
     }
 
     // Navigation
-    function switchTab(tab) {
+    let currentTab = 'dashboard';
+    window.addEventListener('popstate', e => switchTab(e.state?.tab || 'dashboard', true));
+    function switchTab(tab, fromBack) {
+      if (!fromBack && tab !== currentTab) { try { history.pushState({ tab }, ''); } catch {} }
+      currentTab = tab;
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('tab-' + tab)?.classList.remove('hidden');
       document.querySelectorAll('.sidebar-nav-btn').forEach(b => b.classList.toggle('sidebar-link-active', b.dataset.tab === tab));
@@ -1965,6 +2033,8 @@
       if (tab === 'calculator') renderSizingCalc();
       if (tab === 'analytics') renderCharts();
       if (tab === 'operations') opsRender();
+      if (tab === 'reports') renderReports();
+      if (tab === 'repairs') { const t = document.getElementById('header-page-title'); if (t) t.textContent = 'Repair Desk'; rpRender(); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function toggleSummaryMenu() {
@@ -1997,7 +2067,7 @@
       const mInput = document.getElementById('summary-month-input');
       const ySel = document.getElementById('summary-year-select');
       if (mInput) {
-        if (!mInput.value) mInput.value = new Date().toISOString().slice(0, 7);
+        if (!mInput.value) mInput.value = todayStr().slice(0, 7);
         mInput.classList.toggle('hidden', mode !== 'month');
       }
       if (ySel) {
@@ -2220,7 +2290,7 @@
       const el = document.getElementById('warranty-list');
       document.getElementById('no-warranty-msg').classList.toggle('hidden', done.length > 0);
       el.innerHTML = done.map(j => {
-        const exp = new Date((j.date || new Date().toISOString().slice(0, 10)) + 'T00:00:00');
+        const exp = new Date((j.date || todayStr()) + 'T00:00:00');
         exp.setMonth(exp.getMonth() + (parseInt(j.warrantyMonths || 12, 10)));
         return `<div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 space-y-2">
           <div class="flex justify-between"><strong class="text-sm text-navy dark:text-white">${escapeHtml(j.client)}</strong><span class="text-xs font-bold text-emerald-600">Exp: ${exp.toISOString().slice(0, 10)}</span></div>
@@ -2255,7 +2325,7 @@
       document.getElementById('exp-title').value = e.title;
       document.getElementById('exp-category').value = e.category;
       document.getElementById('exp-amount').value = e.amount;
-      document.getElementById('exp-date').value = e.date || new Date().toISOString().slice(0, 10);
+      document.getElementById('exp-date').value = e.date || todayStr();
       document.getElementById('exp-form-title').textContent = 'Edit Business Expense';
       document.getElementById('exp-submit-btn').textContent = 'Update Expense';
       document.getElementById('exp-cancel-btn').classList.remove('hidden');
@@ -2267,7 +2337,7 @@
         title: document.getElementById('exp-title').value.trim(),
         category: document.getElementById('exp-category').value,
         amount: toNum(document.getElementById('exp-amount').value),
-        date: document.getElementById('exp-date').value || new Date().toISOString().slice(0, 10)
+        date: document.getElementById('exp-date').value || todayStr()
       };
       if (editId) {
         const idx = expenses.findIndex(x => x.id === editId);
@@ -2282,7 +2352,7 @@
     function resetExpenseForm() {
       document.getElementById('expense-form').reset();
       document.getElementById('exp-edit-id').value = '';
-      document.getElementById('exp-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('exp-date').value = todayStr();
       document.getElementById('exp-form-title').textContent = 'Add Business Expense';
       document.getElementById('exp-submit-btn').textContent = '+ Save Expense';
       document.getElementById('exp-cancel-btn').classList.add('hidden');
@@ -2349,7 +2419,7 @@
       if (!i || qty > toNum(i.qty)) return showToast('Insufficient stock.');
       const price = toNum(document.getElementById('sell-price').value);
       i.qty = toNum(i.qty) - qty;
-      goodsSales.unshift({ id: 'gs-' + Date.now(), date: new Date().toISOString().slice(0, 10), itemName: i.name, customer: document.getElementById('sell-customer').value.trim() || 'Walk-in Buyer', qty, buyPrice: toNum(i.buyPrice), sellPrice: price });
+      goodsSales.unshift({ id: 'gs-' + Date.now(), date: todayStr(), itemName: i.name, customer: document.getElementById('sell-customer').value.trim() || 'Walk-in Buyer', qty, buyPrice: toNum(i.buyPrice), sellPrice: price });
       saveInventory(); saveGoodsSales(); closeSellGoodsModal(); refreshAll(); showToast(`Sold ${qty} × ${i.name}`);
     }
     function renderGoodsSales() {
@@ -2373,7 +2443,7 @@
       r.onload = e => {
         const lines = String(e.target.result).split(/\r?\n/).filter(Boolean).slice(1);
         lines.forEach(l => {
-          const cols = l.match(/(".*?"|[^,]+)/g)?.map(x => x.replace(/^"|"$/g, '').trim()) || [];
+          const cols = csvSplit(l);
           if (!cols[0]) return;
           inventory.unshift({ id: 'inv-' + Date.now() + Math.random(), name: cols[0], category: cols[1] || 'Accessories', qty: parseInt(cols[2], 10) || 0, threshold: parseInt(cols[3], 10) || 3, buyPrice: toNum(cols[4]), sellPrice: toNum(cols[5]) });
         });
@@ -2381,7 +2451,7 @@
       };
       r.readAsText(f); ev.target.value = '';
     }
-    function deleteInventory(id) { inventory = inventory.filter(x => x.id !== id); saveInventory(); refreshAll(); }
+    function deleteInventory(id) { openConfirmModal('Delete stock item?', 'This removes it from inventory.', () => { inventory = inventory.filter(x => x.id !== id); saveInventory(); refreshAll(); }); }
 
     // Quote Builder & PNG
     function setDocType(t) {
@@ -2407,7 +2477,7 @@
     function addPresetItem(desc, qty, price) { quoteItems.push({ desc, qty, price }); renderQuoteItemRows(); renderInvoicePreview(); }
     function getBuilderData() {
       const quoteNo = document.getElementById('qb-quote-no').value.trim() || getNextQuoteNumber();
-      const issueDate = document.getElementById('qb-issue-date').value || new Date().toISOString().slice(0, 10);
+      const issueDate = document.getElementById('qb-issue-date').value || todayStr();
       const dueDate = document.getElementById('qb-due-date').value || '';
       const clientName = document.getElementById('qb-client-name').value.trim() || 'Valued Customer';
       const clientPhone = document.getElementById('qb-client-phone').value.trim();
@@ -2503,6 +2573,7 @@
     function printBuilderInvoice() { document.getElementById('print-area').innerHTML = document.getElementById('live-invoice-preview').innerHTML; window.print(); }
     function saveBuilderQuoteToJobs() {
       const d = getBuilderData(); if (d.grandTotal <= 0) return showToast('Add items first.');
+      if (jobs.some(x => x.quoteNo === d.quoteNo)) return showToast(`${d.quoteNo} is already saved. Edit that job or change the number.`);
       jobs.unshift({
         id: 'job-' + Date.now(),
         clientId: buildClientId(d.clientName, d.clientPhone),
@@ -2551,10 +2622,11 @@
     function handleQuickAddJob(e) {
       e.preventDefault();
       const sale = toNum(document.getElementById('qa-salePrice').value), paid = toNum(document.getElementById('qa-paid').value), qNo = document.getElementById('qa-quoteNo').value.trim();
+      if (jobs.some(x => x.quoteNo === qNo)) return showToast(`${qNo} already exists.`);
       const client = document.getElementById('qa-client').value.trim();
       const phone = document.getElementById('qa-phone').value.trim();
       const clientId = document.getElementById('qa-clientId').value.trim() || buildClientId(client, phone);
-      const today = new Date().toISOString().slice(0, 10);
+      const today = todayStr();
       jobs.unshift({ id: 'job-' + Date.now(), clientId, quoteNo: qNo, client, phone, description: document.getElementById('qa-description').value.trim(), materialCost: toNum(document.getElementById('qa-materialCost').value), salePrice: sale, jobExpense: toNum(document.getElementById('qa-jobExpense').value), paid, status: paid >= sale && sale > 0 ? 'Completed' : (paid > 0 ? 'In Progress' : 'Quoted'), date: today, warrantyMonths: 12, notes: '', payments: paid > 0 ? [{ date: today, amount: paid, method: 'Transfer' }] : [] });
       bumpQuoteSequence(qNo); saveJobs(); refreshAll(); e.target.reset(); closeQuickAddModal(); showToast(`Saved ${qNo}!`);
     }
@@ -2593,7 +2665,7 @@
       const bal = Math.max(0, toNum(j.salePrice) - toNum(j.paid));
       document.getElementById('pay-job-id').value = j.id; document.getElementById('pay-modal-subtitle').textContent = `${j.quoteNo} • ${j.client}`;
       document.getElementById('pay-modal-balance').textContent = formatNaira(bal); document.getElementById('pay-amount').value = bal > 0 ? bal : '';
-      document.getElementById('pay-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('pay-date').value = todayStr();
       document.getElementById('pay-history-list').innerHTML = (j.payments || []).map(p => `<div class="flex justify-between text-xs bg-slate-50 dark:bg-slate-800 px-3 py-2 rounded-lg"><span>${escapeHtml(p.method)} • ${escapeHtml(p.date)}</span><strong class="text-emerald-600">${formatNaira(p.amount)}</strong></div>`).join('');
       const m = document.getElementById('payment-modal'); m.classList.remove('hidden'); m.classList.add('flex');
     }
@@ -2624,12 +2696,12 @@
       const j=jobs.find(x=>x.id===id);if(!j)return;
       const materials=(j.materialsUsed||[]).map(m=>`<tr><td>${escapeHtml(m.name)}</td><td>${escapeHtml(m.qty)}</td><td>${formatNaira(m.unitCost)}</td><td>${formatNaira(m.cost)}</td></tr>`).join('')||'<tr><td colspan="4">No materials issued in the tracker.</td></tr>';
       const payments=(j.payments||[]).map(p=>`<tr><td>${escapeHtml(p.date||'')}</td><td>${escapeHtml(p.method||'')}</td><td>${formatNaira(p.amount)}</td></tr>`).join('')||'<tr><td colspan="3">No payments recorded.</td></tr>';
-      const exp=new Date((j.date||new Date().toISOString().slice(0,10))+'T00:00:00');exp.setMonth(exp.getMonth()+parseInt(j.warrantyMonths||12,10));
+      const exp=new Date((j.date||todayStr())+'T00:00:00');exp.setMonth(exp.getMonth()+parseInt(j.warrantyMonths||12,10));
       const w=window.open('','_blank');if(!w){showToast('Allow pop-ups to print the installation report.');return;}
       w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>MYNS SOLAR Installation Report</title><style>body{font:14px Arial,sans-serif;color:#172b40;margin:32px}h1{margin:0;color:#1f3a52}h2{font-size:16px;margin-top:26px;border-bottom:2px solid #d9a52e;padding-bottom:7px}.muted{color:#64748b}.top{display:flex;justify-content:space-between;border-bottom:4px solid #d9a52e;padding-bottom:16px}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{padding:9px;border:1px solid #dbe2ea;text-align:left}th{background:#f1f5f9}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.box{padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px}.sign{display:flex;justify-content:space-between;margin-top:65px}.no-print{margin-bottom:18px}@media print{.no-print{display:none}body{margin:15mm}}</style></head><body><div class="no-print"><button onclick="window.print()">Print / Save PDF</button></div><div class="top"><div><h1>MYNS SOLAR</h1><div class="muted">Solar Installation & Service Report · Kano, Nigeria</div></div><div><b>Report date:</b> ${new Date().toLocaleDateString('en-NG')}<br><b>Reference:</b> ${escapeHtml(j.quoteNo)}</div></div><h2>Customer & Installation Details</h2><div class="grid"><div class="box"><b>Customer:</b> ${escapeHtml(j.client)}<br><b>Phone:</b> ${escapeHtml(j.phone||'N/A')}<br><b>Location:</b> ${escapeHtml(j.address||'N/A')}</div><div class="box"><b>Installation / Job:</b> ${escapeHtml(j.description||'N/A')}<br><b>Job date:</b> ${escapeHtml(j.date||'N/A')}<br><b>Status:</b> ${escapeHtml(j.status||'N/A')}<br><b>Warranty expiry:</b> ${exp.toLocaleDateString('en-NG')}</div></div><h2>Materials Issued</h2><table><thead><tr><th>Item</th><th>Qty</th><th>Unit cost</th><th>Total</th></tr></thead><tbody>${materials}</tbody></table><h2>Financial Summary (NGN)</h2><div class="grid"><div class="box">Contract value: <b>${formatNaira(j.salePrice)}</b><br>Materials cost: <b>${formatNaira(j.materialCost)}</b></div><div class="box">Amount paid: <b>${formatNaira(j.paid)}</b><br>Balance: <b>${formatNaira(Math.max(0,toNum(j.salePrice)-toNum(j.paid)))}</b></div></div><h2>Payment History</h2><table><thead><tr><th>Date</th><th>Method</th><th>Amount</th></tr></thead><tbody>${payments}</tbody></table><div class="sign"><div>________________________<br>Customer signature</div><div>________________________<br>MYNS SOLAR representative</div></div><p class="muted" style="margin-top:35px">This report is generated from the records currently saved in MYNS SOLAR. Please verify installation specifications and warranty terms before signing.</p></body></html>`);
       w.document.close();setTimeout(()=>{w.focus();w.print();},350);
     }
-    function sendWarrantyReminder(id){const j=jobs.find(x=>x.id===id);if(!j)return;const exp=new Date((j.date||new Date().toISOString().slice(0,10))+'T00:00:00');exp.setMonth(exp.getMonth()+parseInt(j.warrantyMonths||12,10));opsWhatsApp(j.phone,`MYNS SOLAR — SERVICE / WARRANTY REMINDER\nDear ${j.client},\nThis is a reminder regarding your solar installation (${j.quoteNo}). Our recorded warranty expiry is ${exp.toLocaleDateString('en-NG')}. Please contact MYNS SOLAR if you need assistance. Thank you.`);}
+    function sendWarrantyReminder(id){const j=jobs.find(x=>x.id===id);if(!j)return;const exp=new Date((j.date||todayStr())+'T00:00:00');exp.setMonth(exp.getMonth()+parseInt(j.warrantyMonths||12,10));opsWhatsApp(j.phone,`MYNS SOLAR — SERVICE / WARRANTY REMINDER\nDear ${j.client},\nThis is a reminder regarding your solar installation (${j.quoteNo}). Our recorded warranty expiry is ${exp.toLocaleDateString('en-NG')}. Please contact MYNS SOLAR if you need assistance. Thank you.`);}
 
     // Analytics
     function renderCharts() {
@@ -2700,18 +2772,18 @@
     function renderReports() {
       const mat = jobs.reduce((s, j) => s + toNum(j.materialCost), 0), sale = jobs.reduce((s, j) => s + toNum(j.salePrice), 0);
       const exp = jobs.reduce((s, j) => s + toNum(j.jobExpense), 0) + expenses.reduce((s, e) => s + toNum(e.amount), 0);
-      document.getElementById('report-summary').innerHTML = `<div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-3">Jobs: <strong>${jobs.length}</strong></div><div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-3">Material: <strong>${formatNaira(mat)}</strong></div><div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-3">Expenses: <strong>${formatNaira(exp)}</strong></div><div class="bg-cream dark:bg-slate-800 rounded-xl p-3">Net: <strong>${formatNaira(sale - mat - exp)}</strong></div>`;
+      document.getElementById('report-summary').innerHTML = `<div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-3">Jobs: <strong>${jobs.length}</strong></div><div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-3">Material: <strong>${formatNaira(mat)}</strong></div><div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-3">Expenses: <strong>${formatNaira(exp)}</strong></div><div class="bg-cream dark:bg-slate-800 rounded-xl p-3">Net: <strong>${formatNaira(sale - mat - exp + rpTotals().sales - rpTotals().parts)}</strong></div><div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-3">Repair profit: <strong>${formatNaira(rpTotals().sales - rpTotals().parts)}</strong></div>`;
     }
     function exportToCSV() {
-      const rows = ['QuoteNo,Client,Phone,SalePrice,MaterialCost,JobExpense,Paid,Status,Date', ...jobs.map(j => `"${j.quoteNo}","${j.client}","${j.phone}",${j.salePrice},${j.materialCost},${j.jobExpense},${j.paid},"${j.status}","${j.date}"`)];
+      const rows = ['QuoteNo,Client,Phone,SalePrice,MaterialCost,JobExpense,Paid,Status,Date', ...jobs.map(j => [j.quoteNo,j.client,j.phone,toNum(j.salePrice),toNum(j.materialCost),toNum(j.jobExpense),toNum(j.paid),j.status,j.date].map(csvCell).join(','))];
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' })); a.download = 'MYNS_SOLAR_Jobs.csv'; a.click();
     }
     function backupJSON() {
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ jobs, expenses, inventory, goodsSales, operations:{suppliers:opsRead(OPS_SUPPLIERS_KEY),purchases:opsRead(OPS_PURCHASES_KEY),reminders:opsRead(OPS_REMINDERS_KEY),jobMaterialIssues:opsRead(OPS_MATERIAL_ISSUES_KEY)} }, null, 2)], { type: 'application/json' })); a.download = 'MYNS_SOLAR_Backup.json'; a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ repairs: opsRead(RP_KEY), bank: localStorage.getItem(BANK_KEY), jobs, expenses, inventory, goodsSales, operations:{suppliers:opsRead(OPS_SUPPLIERS_KEY),purchases:opsRead(OPS_PURCHASES_KEY),reminders:opsRead(OPS_REMINDERS_KEY),jobMaterialIssues:opsRead(OPS_MATERIAL_ISSUES_KEY)} }, null, 2)], { type: 'application/json' })); a.download = `MYNS_SOLAR_Backup_${todayStr()}.json`; a.click(); try { localStorage.setItem('myns_last_backup', Date.now()); } catch {}
     }
     function restoreJSON(ev) {
       const f = ev.target.files?.[0]; if (!f) return;
-      const r = new FileReader(); r.onload = e => { try { const d = JSON.parse(e.target.result); if (d.jobs) jobs = d.jobs; if (d.expenses) expenses = d.expenses; if (d.inventory) inventory = d.inventory; if (d.goodsSales) goodsSales = d.goodsSales; if(d.operations){opsWrite(OPS_SUPPLIERS_KEY,d.operations.suppliers||[]);opsWrite(OPS_PURCHASES_KEY,d.operations.purchases||[]);opsWrite(OPS_REMINDERS_KEY,d.operations.reminders||[]);opsWrite(OPS_MATERIAL_ISSUES_KEY,d.operations.jobMaterialIssues||[]);} saveJobs(); saveExpenses(); saveInventory(); saveGoodsSales(); refreshAll(); showToast('Restored!'); } catch { showToast('Invalid JSON.'); } };
+      const r = new FileReader(); r.onload = e => { try { const d = JSON.parse(e.target.result); if (!Array.isArray(d.jobs)) throw 0; openConfirmModal('Restore backup?', 'This replaces the data on this device.', () => { if (d.repairs) opsWrite(RP_KEY, d.repairs); if (d.bank) { localStorage.setItem(BANK_KEY, d.bank); loadBankDetails(); } if (d.jobs) jobs = d.jobs; if (d.expenses) expenses = d.expenses; if (d.inventory) inventory = d.inventory; if (d.goodsSales) goodsSales = d.goodsSales; if(d.operations){opsWrite(OPS_SUPPLIERS_KEY,d.operations.suppliers||[]);opsWrite(OPS_PURCHASES_KEY,d.operations.purchases||[]);opsWrite(OPS_REMINDERS_KEY,d.operations.reminders||[]);opsWrite(OPS_MATERIAL_ISSUES_KEY,d.operations.jobMaterialIssues||[]);} saveJobs(); saveExpenses(); saveInventory(); saveGoodsSales(); refreshAll(); showToast('Restored!'); }); } catch { showToast('Invalid JSON.'); } };
       r.readAsText(f); ev.target.value = '';
     }
     function resetSampleData() {
@@ -2720,6 +2792,7 @@
         quoteItems = []; appliances = [];
         saveJobs(); saveExpenses(); saveInventory(); saveGoodsSales();
         try {
+          localStorage.removeItem(RP_KEY);
           localStorage.removeItem(OPS_SUPPLIERS_KEY);
           localStorage.removeItem(OPS_PURCHASES_KEY);
           localStorage.removeItem(OPS_REMINDERS_KEY);
@@ -2736,13 +2809,13 @@
       try { initSidebarState(); } catch {}
       try { initAuthStore(); } catch {}
       try { loadData(); } catch {}
-      const today = new Date().toISOString().slice(0, 10);
+      const today = todayStr();
       const qNo = document.getElementById('qb-quote-no');
       if (qNo) qNo.value = getNextQuoteNumber();
       const issueEl = document.getElementById('qb-issue-date');
       if (issueEl) issueEl.value = today;
       const dueEl = document.getElementById('qb-due-date');
-      if (dueEl) dueEl.value = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+      if (dueEl) dueEl.value = todayStr(7);
       const expDateEl = document.getElementById('exp-date');
       if (expDateEl) expDateEl.value = today;
       try { renderQuoteItemRows(); renderInvoicePreview(); renderSizingCalc(); refreshAll(); updateSecurityBadges(); } catch {}
@@ -2764,5 +2837,6 @@
       }
     });
   </script>
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>
