@@ -56,7 +56,7 @@
     const csvSplit=l=>{const out=[''];let q=false;for(let i=0;i<l.length;i++){const c=l[i];if(c==='"'){if(q&&l[i+1]==='"'){out[out.length-1]+='"';i++;}else q=!q;}else if(c===','&&!q)out.push('');else out[out.length-1]+=c;}return out.map(x=>x.trim());};
 
     const RP_KEY='myns_repairs_v1';
-    const RP_F=['client','phone','type','model','fault','status','work','parts','markup','labour','diag','paid','warranty'];
+    const RP_F=['client','phone','type','model','fault','status','work','parts','markup','labour','diag','paid','warranty','method','v1','c1','v2','c2'];
     const rpEl=i=>document.getElementById('rp-'+i);
     const rpNum=v=>Math.max(0,Number(v)||0);
     const rpCharge=r=>Math.round(rpNum(r.parts)*(1+rpNum(r.markup)/100)+rpNum(r.labour)+rpNum(r.diag));
@@ -70,8 +70,8 @@
       const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');try{JsBarcode(svg,i.barcode,{format:'CODE128',height:60,fontSize:14});}catch{showToast('This code cannot be printed as a barcode.');return;}
       const w=window.open('','_blank');if(!w){showToast('Allow pop-ups to print.');return;}const n=Math.min(100,Math.max(1,parseInt(prompt('How many labels?','1'),10)||1));
       w.document.write(`<meta charset="utf-8"><title>Labels</title><body style="font:12px Arial;margin:8px">${`<div style="display:inline-block;text-align:center;margin:6px;break-inside:avoid"><div>${opsEsc(i.name)}</div>${svg.outerHTML}</div>`.repeat(n)}</body>`);w.document.close();setTimeout(()=>{w.focus();w.print();},300);}
-    async function bcStart(){if(!window.Html5Qrcode){showToast('Scanner not loaded. Connect to the internet and reload.');return;}if(bcCam)return;const cam=bcCam=new Html5Qrcode('bc-cam');
-      try{await cam.start({facingMode:'environment'},{fps:10,qrbox:{width:260,height:140}},code=>{if(bcCam!==cam)return;bcStop();navigator.vibrate?.(100);bcFound(code);});if(bcCam!==cam)await cam.stop();}catch{if(bcCam===cam)bcCam=null;showToast('Camera not available. Allow camera access.');}}
+    async function bcStart(box='bc-cam',done=bcFound,keep=false){if(!window.Html5Qrcode){showToast('Scanner not loaded. Connect to the internet and reload.');return;}if(bcCam)return;const cam=bcCam=new Html5Qrcode(box);let last='',at=0;
+      try{await cam.start({facingMode:'environment'},{fps:10,qrbox:{width:260,height:140}},code=>{if(bcCam!==cam)return;const same=code===last&&Date.now()-at<1500;last=code;at=Date.now();if(same)return;if(!keep)bcStop();navigator.vibrate?.(100);done(code);});if(bcCam!==cam)await cam.stop();}catch{if(bcCam===cam)bcCam=null;showToast('Camera not available. Allow camera access.');}}
     function bcStop(){const c=bcCam;bcCam=null;if(c)c.stop().then(()=>c.clear()).catch(()=>{});}
     document.addEventListener('visibilitychange',()=>{if(document.hidden)bcStop();});
     function bcFound(code){code=String(code).trim();if(!code)return;const i=inventory.find(x=>x.barcode===code),box=document.getElementById('bc-result');
@@ -79,16 +79,50 @@
       box.innerHTML=`<div class="rp-card rp text-xs"><b>New code: ${opsEsc(code)}</b><select id="bc-link"><option value="">Link it to a stock item…</option>${inventory.map(x=>`<option value="${opsEsc(x.id)}">${opsEsc(x.name)}</option>`).join('')}</select></div>`;
       document.getElementById('bc-link').onchange=e=>{const x=inventory.find(y=>y.id===e.target.value);if(!x)return;x.barcode=code;saveInventory();bcRender();bcFound(code);};}
     function bcStock(id,d){const i=inventory.find(x=>x.id===id);if(!i)return;i.qty=Math.max(0,toNum(i.qty)+d);saveInventory();refreshAll();bcRender();bcFound(i.barcode);}
+    const CT_KEY='myns_cart_v1';
+    const ctSum=l=>l.reduce((s,x)=>s+x.qty*x.price,0);
+    function ctOptions(){document.getElementById('ct-pick').innerHTML='<option value="">Or choose an item…</option>'+inventory.map(i=>`<option value="${opsEsc(i.id)}">${opsEsc(i.name)} (${Number(i.qty)||0})</option>`).join('');}
+    function ctAdd(id){const i=inventory.find(x=>x.id===id);if(!i)return;const c=opsRead(CT_KEY),l=c.find(x=>x.id===id),q=l?l.qty+1:1;if(q>toNum(i.qty)){showToast('Not enough stock for '+i.name);return;}if(l)l.qty=q;else c.push({id,name:i.name,qty:1,price:toNum(i.sellPrice)});opsWrite(CT_KEY,c);ctRender();showToast(i.name+' added');}
+    function ctScan(code){const i=inventory.find(x=>x.barcode===String(code).trim());if(i)ctAdd(i.id);else showToast('Unknown barcode. Link it on the Barcode Scanner page.');}
+    function ctSet(n,k,v){const c=opsRead(CT_KEY),l=c[n];if(!l)return;if(k==='qty'){const i=inventory.find(x=>x.id===l.id);v=Math.min(Math.floor(Number(v)||0),toNum(i?.qty));}l[k]=Math.max(0,Number(v)||0);if(!l.qty)c.splice(n,1);opsWrite(CT_KEY,c);ctRender();}
+    function ctRender(){const c=opsRead(CT_KEY);document.getElementById('ct-lines').innerHTML=c.length?c.map((l,n)=>`<div class="text-xs"><b>${opsEsc(l.name)}</b><div class="flex gap-2 items-center"><input type="number" aria-label="Quantity" min="0" value="${l.qty}" onchange="ctSet(${n},'qty',this.value)"><input type="number" aria-label="Price" min="0" value="${l.price}" onchange="ctSet(${n},'price',this.value)"><button type="button" class="rp-btn" onclick="ctSet(${n},'qty',0)">✕</button></div></div>`).join('')+`<div class="rp-total">Total: ${opsNaira(ctSum(c))}</div>`:'<p class="text-xs">Cart is empty.</p>';
+      const seen=new Set();document.getElementById('ct-recent').innerHTML=goodsSales.filter(g=>g.saleNo&&!seen.has(g.saleNo)&&seen.add(g.saleNo)).slice(0,5).map(g=>{const due=ctDue(g.saleNo);return `<div class="flex flex-wrap gap-2 items-center text-xs"><span>${opsEsc(g.saleNo)} · ${opsEsc(g.customer)} · ${due?'Owes '+opsNaira(due):'Paid'}</span><button type="button" class="rp-btn" onclick="ctPrint('${opsEsc(g.saleNo)}')">Print</button>${due?`<button type="button" class="rp-btn" onclick="ctPaid('${opsEsc(g.saleNo)}')">Mark paid</button>`:''}</div>`;}).join('');}
+    const ctLines=no=>goodsSales.filter(g=>g.saleNo===no);
+    const ctTotal=l=>l.reduce((s,g)=>s+toNum(g.qty)*toNum(g.sellPrice),0);
+    const ctDue=no=>{const l=ctLines(no);return Math.max(0,ctTotal(l)-l.reduce((s,g)=>s+toNum(g.paid),0));};
+    function ctPaid(no){openConfirmModal('Mark as paid?',`${no}: ${opsNaira(ctDue(no))}`,()=>{const l=ctLines(no);const due=ctDue(no);l[0].pays=[...(l[0].pays||[]),{date:todayStr(),amount:due,method:''}];l[0].paid=toNum(l[0].paid)+due;saveGoodsSales();ctRender();});}
+    function ctCheckout(){const c=opsRead(CT_KEY);if(!c.length){showToast('Cart is empty.');return;}
+      if(c.some(l=>l.qty>toNum(inventory.find(x=>x.id===l.id)?.qty))){showToast('Stock changed. Check the quantities.');return;}
+      const total=ctSum(c),raw=document.getElementById('ct-paid').value,paid=raw===''?total:Math.min(total,Math.max(0,Number(raw)||0)),name=document.getElementById('ct-name').value.trim();
+      if(paid<total&&!name){showToast('Enter the customer name for an unpaid invoice.');return;}
+      const no='S-'+Date.now().toString(36).toUpperCase();
+      c.slice().reverse().forEach((l,n)=>{const i=inventory.find(x=>x.id===l.id);i.qty=toNum(i.qty)-l.qty;goodsSales.unshift({id:'gs-'+Date.now()+'-'+n,saleNo:no,date:todayStr(),itemName:i.name,customer:name||'Walk-in Buyer',phone:document.getElementById('ct-phone').value.trim(),qty:l.qty,buyPrice:toNum(i.buyPrice),sellPrice:l.price,paid:0});});
+      const first=ctLines(no)[0];first.paid=paid;first.pays=[{date:todayStr(),amount:paid,method:document.getElementById('ct-method').value}];saveInventory();saveGoodsSales();opsWrite(CT_KEY,[]);['ct-name','ct-phone','ct-paid'].forEach(x=>document.getElementById(x).value='');bcStop();refreshAll();ctRender();ctPrint(no);}
+    function ctPrint(no){const l=ctLines(no);if(!l.length)return;const t=ctTotal(l),due=ctDue(no),w=window.open('','_blank');if(!w){showToast('Sale saved. Allow pop-ups, then tap Print.');return;}
+      w.document.write(`<meta charset="utf-8"><title>${opsEsc(no)}</title><body style="font:13px Arial;margin:16px"><h2>MYNS SOLAR — ${due?'INVOICE':'RECEIPT'}</h2><p>${opsEsc(no)} · ${opsEsc(l[0].date)}<br>${opsEsc(l[0].customer)} ${opsEsc(l[0].phone)}</p><table width="100%" cellpadding="4" border="1" style="border-collapse:collapse"><tr><th>Item</th><th>Qty</th><th>Price</th><th>Amount</th></tr>${l.map(g=>`<tr><td>${opsEsc(g.itemName)}</td><td>${opsEsc(g.qty)}</td><td>${opsNaira(g.sellPrice)}</td><td>${opsNaira(g.qty*g.sellPrice)}</td></tr>`).join('')}</table><h3>Total: ${opsNaira(t)}<br>Paid: ${opsNaira(t-due)}<br>Balance: ${opsNaira(due)}</h3><p>Thank you.</p></body>`);w.document.close();setTimeout(()=>{w.focus();w.print();},300);}
+    function owAll(){const o=jobs.map(j=>({ref:j.quoteNo,name:j.client,phone:j.phone,due:toNum(j.salePrice)-toNum(j.paid),kind:j.status==='Quoted'?'Quote not yet accepted':'Job'}));
+      opsRead(RP_KEY).forEach(r=>o.push({ref:r.no||'Repair',name:r.client,phone:r.phone,due:rpCharge(r)-rpNum(r.paid),kind:'Repair'}));
+      [...new Set(goodsSales.map(g=>g.saleNo).filter(Boolean))].forEach(no=>{const g=ctLines(no)[0];o.push({ref:no,name:g.customer,phone:g.phone,due:ctDue(no),kind:'Sale'});});
+      return o.filter(x=>x.due>0.009).sort((a,b)=>b.due-a.due);}
+    function owRender(){const o=owAll(),real=o.filter(x=>x.kind!=='Quote not yet accepted');document.getElementById('ow-list').innerHTML=`<div class="rp-total">Owed to you: ${opsNaira(real.reduce((s,x)=>s+x.due,0))}</div>`+(o.map((x,n)=>`<div class="rp-card text-xs"><b>${opsEsc(x.name)} — ${opsNaira(x.due)}</b><div>${x.kind} · ${opsEsc(x.ref)}</div>${x.kind==='Quote not yet accepted'?'':`<button type="button" class="rp-btn mt-2" onclick="owRemind(${n})">WhatsApp reminder</button>`}</div>`).join('')||'<p class="text-xs">Nobody owes you.</p>');}
+    function owRemind(n){const x=owAll()[n];if(x)opsWhatsApp(x.phone,`Hello ${x.name}, this is a friendly reminder from MYNS SOLAR. Your balance for ${x.ref} is ${opsNaira(x.due)}. Thank you.`);}
+    function dyRender(){const el=document.getElementById('dy-date');if(!el.value)el.value=todayStr();const d=el.value,reps=opsRead(RP_KEY),money={};
+      const add=p=>{if(p.date===d){const m=p.method||'Not recorded';money[m]=(money[m]||0)+toNum(p.amount);}};
+      jobs.forEach(j=>(j.payments||[]).forEach(add));reps.forEach(r=>(r.pays||[]).forEach(add));
+      goodsSales.forEach(g=>{if(g.pays)g.pays.forEach(add);else if(!g.saleNo)add({date:g.date,amount:g.qty*g.sellPrice});});
+      const sales=goodsSales.filter(g=>g.date===d).reduce((s,g)=>s+toNum(g.qty)*(toNum(g.sellPrice)-toNum(g.buyPrice)),0),rep=reps.filter(r=>r.collected===d).reduce((s,r)=>s+rpCharge(r)-rpNum(r.parts),0),job=jobs.filter(j=>j.date===d&&j.status!=='Quoted').reduce((s,j)=>s+toNum(j.salePrice)-toNum(j.materialCost)-toNum(j.jobExpense),0),exp=expenses.filter(x=>x.date===d).reduce((s,x)=>s+toNum(x.amount),0);
+      const row=(k,v)=>`<div class="rp-card text-xs">${opsEsc(k)}<b class="block text-lg">${opsNaira(v)}</b></div>`;
+      document.getElementById('dy-out').innerHTML=`<div class="rp-total">Money received: ${opsNaira(Object.values(money).reduce((a,b)=>a+b,0))}</div>`+Object.entries(money).map(([k,v])=>row(k,v)).join('')+row('Profit from stock sales',sales)+row('Profit from repairs collected',rep)+row('Profit from jobs',job)+row('Expenses',exp)+row('Estimated profit',sales+rep+job-exp);}
     function tkRender(){rpRender();const q=document.getElementById('tk-search').value.toLowerCase(),s=document.getElementById('tk-status').value;
       document.getElementById('tk-list').innerHTML=opsRead(RP_KEY).filter(r=>(!s||r.status===s)&&[r.no,r.client,r.phone].join(' ').toLowerCase().includes(q)).map(r=>`<div class="rp-card text-xs"><b>${opsEsc(r.no)} · ${opsEsc(r.client)}</b><div>${opsEsc(r.type)} ${opsEsc(r.model)} · ${opsEsc(r.status)}</div><div>Balance ${opsNaira(Math.max(0,rpCharge(r)-rpNum(r.paid)))}</div><div class="flex gap-2 mt-2"><button class="rp-btn" onclick="rpPrint('${opsEsc(r.id)}')">Print</button><button class="rp-btn" onclick="rpSend('${opsEsc(r.id)}')">WhatsApp</button><button class="rp-btn" onclick="switchTab('repairs');rpEdit('${opsEsc(r.id)}')">Open</button></div></div>`).join('')||'<p class="text-xs">No tickets found. Each saved repair creates one.</p>';}
     function rpPrint(id){const r=opsRead(RP_KEY).find(x=>x.id===id);if(!r)return;const t=rpCharge(r),w=window.open('','_blank');if(!w){showToast('Allow pop-ups to print.');return;}
-      const rows=[['Job number',r.no],['Date received',r.date],['Customer',r.client],['Phone',r.phone],['Item',r.type+' '+r.model],['Fault',r.fault],['Status',r.status],['Work done',r.work],['Total',opsNaira(t)],['Paid',opsNaira(r.paid)],['Balance',opsNaira(Math.max(0,t-rpNum(r.paid)))],['Warranty',rpWarranty(r)]];
+      const rows=[['Job number',r.no],['Date received',r.date],['Customer',r.client],['Phone',r.phone],['Item',r.type+' '+r.model],['Fault',r.fault],['Status',r.status],['Work done',r.work],['Total',opsNaira(t)],['Paid',opsNaira(r.paid)],['Balance',opsNaira(Math.max(0,t-rpNum(r.paid)))],['Warranty',rpWarranty(r)],...[['Voltage before',r.v1],['Capacity before',r.c1],['Voltage after',r.v2],['Capacity after',r.c2]].filter(x=>x[1])];
       w.document.write(`<meta charset="utf-8"><title>${opsEsc(r.no)}</title><body style="font:14px Arial;margin:24px"><h2>MYNS SOLAR — ${r.status==='Collected'?'Repair Receipt':'Repair Ticket'}</h2><table cellpadding="6">${rows.map(([k,v])=>`<tr><td><b>${k}</b></td><td>${opsEsc(v||'-')}</td></tr>`).join('')}</table><p>Please bring this when collecting your item.</p><p>Customer signature: ______________</p></body>`);w.document.close();setTimeout(()=>{w.focus();w.print();},300);}
     const rpTotals=()=>opsRead(RP_KEY).reduce((s,r)=>{const t=rpCharge(r);s.sales+=t;s.parts+=rpNum(r.parts);s.paid+=rpNum(r.paid);s.owed+=Math.max(0,t-rpNum(r.paid));return s;},{sales:0,parts:0,paid:0,owed:0});
     function rpCalc(){const r=rpForm(),t=rpCharge(r);rpEl('total').textContent=`Charge: ${opsNaira(t)} · Balance: ${opsNaira(Math.max(0,t-rpNum(r.paid)))} · Your gain: ${opsNaira(t-rpNum(r.parts))}`;}
     function rpSuggest(){const k=rpEl('fault').value.trim().toLowerCase(),type=rpEl('type').value;const p=opsRead(RP_KEY).find(r=>r.type===type&&r.fault.toLowerCase()===k);rpEl('hint').textContent=p?`Last time for this fault you charged ${opsNaira(rpCharge(p))} (workmanship ${opsNaira(p.labour)}).`:'';if(p&&!rpEl('labour').value){rpEl('labour').value=p.labour;rpCalc();}}
     function rpClear(){RP_F.forEach(f=>rpEl(f).value='');rpEl('type').value='Inverter';rpEl('status').value='Received';rpEl('id').value='';rpEl('hint').textContent='';rpCalc();}
-    function rpSave(e){e.preventDefault();const a=opsRead(RP_KEY),id=rpEl('id').value,i=a.findIndex(r=>r.id===id),r={...(a[i]||{id:Date.now().toString(),date:todayStr()}),...rpForm()};if(!r.no)r.no=rpNextNo(a);if(r.status!=='Collected')delete r.collected;else if(!r.collected)r.collected=todayStr();if(i<0)a.unshift(r);else a[i]=r;opsWrite(RP_KEY,a);rpClear();rpRender();showToast('Repair saved');}
+    function rpSave(e){e.preventDefault();const a=opsRead(RP_KEY),id=rpEl('id').value,i=a.findIndex(r=>r.id===id),r={...(a[i]||{id:Date.now().toString(),date:todayStr()}),...rpForm()};if(!r.no)r.no=rpNextNo(a);const extra=rpNum(r.paid)-rpNum(a[i]?.paid);if(extra)r.pays=[...(r.pays||[]),{date:todayStr(),amount:extra,method:r.method}];if(r.status!=='Collected')delete r.collected;else if(!r.collected)r.collected=todayStr();if(i<0)a.unshift(r);else a[i]=r;opsWrite(RP_KEY,a);rpClear();rpRender();showToast('Repair saved');}
     function rpEdit(id){const r=opsRead(RP_KEY).find(x=>x.id===id);if(!r)return;RP_F.forEach(f=>rpEl(f).value=r[f]??'');rpEl('id').value=id;rpCalc();rpEl('client').scrollIntoView({behavior:'smooth',block:'center'});}
     function rpDelete(id){openConfirmModal('Delete repair?','This cannot be undone.',()=>{opsWrite(RP_KEY,opsRead(RP_KEY).filter(r=>r.id!==id));rpRender();});}
     function rpSend(id){const r=opsRead(RP_KEY).find(x=>x.id===id);if(!r)return;const t=rpCharge(r);opsWhatsApp(r.phone,`MYNS SOLAR — REPAIR\nJob: ${r.no||''}\nCustomer: ${r.client}\nItem: ${r.type} ${r.model}\nFault: ${r.fault}\nStatus: ${r.status}\nWork done: ${r.work||'-'}\nTotal: ${opsNaira(t)}\nPaid: ${opsNaira(r.paid)}\nBalance: ${opsNaira(Math.max(0,t-rpNum(r.paid)))}`);}
@@ -517,6 +551,8 @@
           <button type="button" data-tab="repairs" onclick="switchTab('repairs')" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10">🔧 Repair Desk</button>
           <button type="button" data-tab="tickets" onclick="switchTab('tickets')" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10">🎫 Tickets</button>
           <button type="button" data-tab="barcode" onclick="switchTab('barcode')" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10">▥ Barcode Scanner</button>
+          <button type="button" data-tab="owed" onclick="switchTab('owed')" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10">💰 Who Owes Me</button>
+          <button type="button" data-tab="daily" onclick="switchTab('daily')" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10">📅 Daily Summary</button>
           <button type="button" data-tab="operations" onclick="switchTab('operations')" title="Operations Hub" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10 transition cursor-pointer">
             <span class="text-amberbrand text-lg">✦</span><span class="sidebar-label truncate">Operations Hub</span>
           </button>
@@ -1002,6 +1038,17 @@
         <!-- TAB 6: INVENTORY & GOODS SALES             -->
         <!-- ========================================== -->
         <section id="tab-inventory" class="tab-panel hidden space-y-4">
+          <div class="rp rp-card">
+            <b>🛒 Scan &amp; sell</b>
+            <div class="flex flex-wrap gap-2"><button type="button" class="rp-btn" onclick="bcStart('ct-cam',ctScan,true)">📷 Scan items</button><button type="button" class="rp-btn" onclick="bcStop()">Stop</button><button type="button" class="rp-btn" onclick="switchTab('barcode')">▥ Barcode labels</button></div>
+            <div id="ct-cam"></div>
+            <form onsubmit="event.preventDefault();ctScan(this.firstElementChild.value);this.reset()"><input placeholder="Or type the barcode, then press Enter"></form>
+            <select id="ct-pick" onfocus="ctOptions()" onchange="ctAdd(this.value);this.value=''"><option value="">Or choose an item…</option></select>
+            <div class="rp" id="ct-lines"></div>
+            <div class="rp-grid"><input id="ct-name" placeholder="Customer name"><input id="ct-phone" type="tel" placeholder="Phone"><select id="ct-method"><option value="">Not recorded</option><option>Cash</option><option>Transfer</option><option>POS</option></select><input id="ct-paid" type="number" min="0" inputmode="decimal" placeholder="Amount paid (blank = full)"></div>
+            <button type="button" class="rp-btn" onclick="ctCheckout()">Check out</button>
+            <div class="rp" id="ct-recent"></div>
+          </div>
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
             <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-navy/10 dark:border-slate-800 p-4 sm:p-5 h-fit">
               <h2 class="text-base font-extrabold text-navy dark:text-white border-b border-slate-100 dark:border-slate-800 pb-3 mb-4">Add Inventory Item</h2>
@@ -1168,6 +1215,8 @@
     <label class="text-xs font-bold">How I repaired it<textarea id="rp-work" rows="3"></textarea></label>
     <div class="rp-grid"><label class="text-xs font-bold">Parts cost me (₦)<input id="rp-parts" type="number" min="0" step="any" inputmode="decimal" oninput="rpCalc()"></label><label class="text-xs font-bold">Profit on parts (%)<input id="rp-markup" type="number" min="0" step="any" inputmode="decimal" oninput="rpCalc()"></label><label class="text-xs font-bold">Workmanship (₦)<input id="rp-labour" type="number" min="0" step="any" inputmode="decimal" oninput="rpCalc()"></label><label class="text-xs font-bold">Testing fee (₦)<input id="rp-diag" type="number" min="0" step="any" inputmode="decimal" oninput="rpCalc()"></label><label class="text-xs font-bold">Customer paid (₦)<input id="rp-paid" type="number" min="0" step="any" inputmode="decimal" oninput="rpCalc()"></label></div>
     <label class="text-xs font-bold">Warranty (months, 0 = none)<input id="rp-warranty" type="number" min="0" inputmode="numeric"></label>
+    <label class="text-xs font-bold">Payment method<select id="rp-method"><option value="">Not recorded</option><option>Cash</option><option>Transfer</option><option>POS</option></select></label>
+    <b class="text-xs">Battery test</b><div class="rp-grid"><label class="text-xs">Voltage before<input id="rp-v1" placeholder="V"></label><label class="text-xs">Capacity before<input id="rp-c1" placeholder="Ah"></label><label class="text-xs">Voltage after<input id="rp-v2" placeholder="V"></label><label class="text-xs">Capacity after<input id="rp-c2" placeholder="Ah"></label></div>
     <div class="rp-total" id="rp-total"></div><p class="text-xs" id="rp-hint"></p>
     <div class="flex gap-2"><button class="rp-btn">Save repair</button><button type="button" class="rp-btn" onclick="rpClear()">Clear</button></div>
   </form>
@@ -1187,6 +1236,8 @@
   <div id="bc-result"></div>
   <b>Stock labels</b><div class="rp" id="bc-list"></div>
 </div></section>
+        <section id="tab-owed" class="tab-panel hidden"><div class="rp" id="ow-list"></div></section>
+        <section id="tab-daily" class="tab-panel hidden"><div class="rp"><input type="date" id="dy-date" onchange="dyRender()"><div class="rp" id="dy-out"></div></div></section>
         <section id="tab-reports" class="tab-panel hidden space-y-4">
           <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-navy/10 dark:border-slate-800 p-5 sm:p-6 space-y-5">
             <div class="border-b border-slate-100 dark:border-slate-800 pb-4 flex flex-wrap items-center justify-between gap-2">
@@ -2055,7 +2106,8 @@
     function switchTab(tab, fromBack) {
       if (!fromBack && tab !== currentTab) { try { history.pushState({ tab }, ''); } catch {} }
       currentTab = tab;
-      if (tab !== 'barcode') bcStop();
+      bcStop();
+      if (tab === 'inventory') ctRender();
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('tab-' + tab)?.classList.remove('hidden');
       document.querySelectorAll('.sidebar-nav-btn').forEach(b => b.classList.toggle('sidebar-link-active', b.dataset.tab === tab));
@@ -2070,6 +2122,7 @@
       if (tab === 'analytics') renderCharts();
       if (tab === 'operations') opsRender();
       if (tab === 'reports') renderReports();
+      if (tab === 'owed' || tab === 'daily') { const t = document.getElementById('header-page-title'); if (t) t.textContent = tab === 'owed' ? 'Who Owes Me' : 'Daily Summary'; tab === 'owed' ? owRender() : dyRender(); }
       if (tab === 'barcode') { const t = document.getElementById('header-page-title'); if (t) t.textContent = 'Barcode Scanner'; bcRender(); }
       if (tab === 'tickets') { const t = document.getElementById('header-page-title'); if (t) t.textContent = 'Tickets'; tkRender(); }
       if (tab === 'repairs') { const t = document.getElementById('header-page-title'); if (t) t.textContent = 'Repair Desk'; rpRender(); }
