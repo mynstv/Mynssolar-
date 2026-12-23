@@ -76,14 +76,22 @@
     document.addEventListener('visibilitychange',()=>{if(document.hidden)bcStop();});
     function bcFound(code){code=String(code).trim();if(!code)return;const i=inventory.find(x=>x.barcode===code),box=document.getElementById('bc-result');
       if(i){box.innerHTML=`<div class="rp-card text-xs"><b>${opsEsc(i.name)}</b><div>Stock: ${Number(i.qty)||0} · Selling price: ${opsNaira(i.sellPrice)}</div><div class="flex gap-2 mt-2"><button type="button" class="rp-btn" onclick="bcStock('${opsEsc(i.id)}',1)">+1 stock</button><button type="button" class="rp-btn" onclick="bcStock('${opsEsc(i.id)}',-1)">−1 stock</button></div></div>`;return;}
-      box.innerHTML=`<div class="rp-card rp text-xs"><b>New code: ${opsEsc(code)}</b><select id="bc-link"><option value="">Link it to a stock item…</option>${inventory.map(x=>`<option value="${opsEsc(x.id)}">${opsEsc(x.name)}</option>`).join('')}</select></div>`;
-      document.getElementById('bc-link').onchange=e=>{const x=inventory.find(y=>y.id===e.target.value);if(!x)return;x.barcode=code;saveInventory();bcRender();bcFound(code);};}
+      bcUnknown(code,'bc-result',()=>{bcRender();bcFound(code);});}
+    function bcUnknown(code,boxId,after){['bc-result','ct-new'].forEach(x=>document.getElementById(x).innerHTML='');const box=document.getElementById(boxId);
+      box.innerHTML=`<div class="rp-card rp text-xs"><b>New barcode: ${opsEsc(code)}</b>
+        <select><option value="">Link to an existing product…</option>${inventory.map(x=>`<option value="${opsEsc(x.id)}">${opsEsc(x.name)}</option>`).join('')}</select>
+        <b>Or create a new product</b><form class="rp"><input name="n" placeholder="Product name" required><div class="rp-grid"><input name="q" type="number" min="0" step="1" placeholder="Quantity in stock" required><input name="b" type="number" min="0" step="any" placeholder="Cost price (₦)" required><input name="s" type="number" min="0" step="any" placeholder="Selling price (₦)" required></div><button class="rp-btn">Create product</button></form></div>`;
+      const done=msg=>{saveInventory();box.innerHTML='';refreshAll();showToast(msg);after();};
+      box.querySelector('select').onchange=e=>{const x=inventory.find(y=>y.id===e.target.value);if(!x)return;x.barcode=code;done('Barcode linked to '+x.name);};
+      box.querySelector('form').onsubmit=e=>{e.preventDefault();const f=e.target.elements,name=f.n.value.trim();if(!name)return;if(inventory.some(y=>y.barcode===code)){showToast('This barcode is already linked.');return;}
+        inventory.unshift({id:'inv-'+Date.now(),name,category:'Accessories',qty:toNum(f.q.value),threshold:0,buyPrice:toNum(f.b.value),sellPrice:toNum(f.s.value),barcode:code});done(name+' created');};
+      box.scrollIntoView({behavior:'smooth',block:'nearest'});}
     function bcStock(id,d){const i=inventory.find(x=>x.id===id);if(!i)return;i.qty=Math.max(0,toNum(i.qty)+d);saveInventory();refreshAll();bcRender();bcFound(i.barcode);}
     const CT_KEY='myns_cart_v1';
     const ctSum=l=>l.reduce((s,x)=>s+x.qty*x.price,0);
     function ctOptions(){document.getElementById('ct-pick').innerHTML='<option value="">Or choose an item…</option>'+inventory.map(i=>`<option value="${opsEsc(i.id)}">${opsEsc(i.name)} (${Number(i.qty)||0})</option>`).join('');}
     function ctAdd(id){const i=inventory.find(x=>x.id===id);if(!i)return;const c=opsRead(CT_KEY),l=c.find(x=>x.id===id),q=l?l.qty+1:1;if(q>toNum(i.qty)){showToast('Not enough stock for '+i.name);return;}if(l)l.qty=q;else c.push({id,name:i.name,qty:1,price:toNum(i.sellPrice)});opsWrite(CT_KEY,c);ctRender();showToast(i.name+' added');}
-    function ctScan(code){const i=inventory.find(x=>x.barcode===String(code).trim());if(i)ctAdd(i.id);else showToast('Unknown barcode. Link it on the Barcode Scanner page.');}
+    function ctScan(code){code=String(code).trim();if(!code)return;const i=inventory.find(x=>x.barcode===code);if(i){ctAdd(i.id);return;}bcStop();bcUnknown(code,'ct-new',()=>{ctRender();ctScan(code);});}
     function ctSet(n,k,v){const c=opsRead(CT_KEY),l=c[n];if(!l)return;if(k==='qty'){const i=inventory.find(x=>x.id===l.id);v=Math.min(Math.floor(Number(v)||0),toNum(i?.qty));}l[k]=Math.max(0,Number(v)||0);if(!l.qty)c.splice(n,1);opsWrite(CT_KEY,c);ctRender();}
     function ctRender(){const c=opsRead(CT_KEY);document.getElementById('ct-lines').innerHTML=c.length?c.map((l,n)=>`<div class="text-xs"><b>${opsEsc(l.name)}</b><div class="flex gap-2 items-center"><input type="number" aria-label="Quantity" min="0" value="${l.qty}" onchange="ctSet(${n},'qty',this.value)"><input type="number" aria-label="Price" min="0" value="${l.price}" onchange="ctSet(${n},'price',this.value)"><button type="button" class="rp-btn" onclick="ctSet(${n},'qty',0)">✕</button></div></div>`).join('')+`<div class="rp-total">Total: ${opsNaira(ctSum(c))}</div>`:'<p class="text-xs">Cart is empty.</p>';
       const seen=new Set();document.getElementById('ct-recent').innerHTML=goodsSales.filter(g=>g.saleNo&&!seen.has(g.saleNo)&&seen.add(g.saleNo)).slice(0,5).map(g=>{const due=ctDue(g.saleNo);return `<div class="flex flex-wrap gap-2 items-center text-xs"><span>${opsEsc(g.saleNo)} · ${opsEsc(g.customer)} · ${due?'Owes '+opsNaira(due):'Paid'}</span><button type="button" class="rp-btn" onclick="ctPrint('${opsEsc(g.saleNo)}')">Print</button>${due?`<button type="button" class="rp-btn" onclick="ctPaid('${opsEsc(g.saleNo)}')">Mark paid</button>`:''}</div>`;}).join('');}
@@ -1044,6 +1052,7 @@
             <div id="ct-cam"></div>
             <form onsubmit="event.preventDefault();ctScan(this.firstElementChild.value);this.reset()"><input placeholder="Or type the barcode, then press Enter"></form>
             <select id="ct-pick" onfocus="ctOptions()" onchange="ctAdd(this.value);this.value=''"><option value="">Or choose an item…</option></select>
+            <div id="ct-new"></div>
             <div class="rp" id="ct-lines"></div>
             <div class="rp-grid"><input id="ct-name" placeholder="Customer name"><input id="ct-phone" type="tel" placeholder="Phone"><select id="ct-method"><option value="">Not recorded</option><option>Cash</option><option>Transfer</option><option>POS</option></select><input id="ct-paid" type="number" min="0" inputmode="decimal" placeholder="Amount paid (blank = full)"></div>
             <button type="button" class="rp-btn" onclick="ctCheckout()">Check out</button>
