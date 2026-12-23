@@ -331,6 +331,16 @@
     #inventory-list>.rp-card{display:flex;flex-direction:column;gap:6px;padding:10px;min-width:0;overflow-wrap:anywhere}
     #inventory-list>.rp-card>div:last-child{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px}
     #inventory-list>.rp-card>div:last-child>button:first-child{grid-column:1/-1}
+    #lock-screen:not(.hidden){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;background:#141414;color:#fff;padding:28px 14px calc(14px + env(safe-area-inset-bottom))}
+    #lock-screen .hidden{display:none}
+    .lk-card{flex:1;display:flex;flex-direction:column;align-items:center;width:100%;max-width:420px;margin:20px auto 0;background:#1e1e1f;border-radius:32px;padding:24px 18px}
+    #pin-dots{display:flex;gap:14px;margin:14px 0}
+    .pin-dot{width:58px;height:58px;border-radius:16px;background:#252527;border:2px solid transparent;display:flex;align-items:center;justify-content:center;font-size:30px}
+    .pin-dot.active{border-color:#f5c535}.pin-dot.filled::after{content:"•"}
+    .lk-pad{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;row-gap:10px;width:100%}
+    .lk-pad button{width:76px;height:64px;border-radius:20px;font-size:30px;font-weight:600;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+    .lk-pad button:active{background:#333}
+    .lk-pad .lk-bio,.lk-pad .lk-bio:active{background:#fff;color:#111}
   </style>
   <link rel="manifest" href="./manifest.json" />
 </head>
@@ -430,55 +440,16 @@
   <!-- ========================================== -->
   <!-- PIN & BIOMETRIC LOCK SCREEN                -->
   <!-- ========================================== -->
-  <div id="lock-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#0d1c2e] via-navy to-[#1b3650] relative overflow-hidden">
-    <div class="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-amberbrand/15 blur-3xl"></div>
-    <div class="pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-emerald-400/15 blur-3xl"></div>
-
-    <div class="relative z-10 w-full max-w-sm bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-[28px] shadow-[0_24px_70px_rgba(0,0,0,0.45)] overflow-hidden border border-white/40 dark:border-slate-700/80 p-6 space-y-5">
-      <div class="text-center space-y-1.5">
-        <div class="w-12 h-12 mx-auto rounded-2xl bg-navy text-amberbrand flex items-center justify-center shadow">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-        </div>
-        <h2 class="text-lg font-black text-navy dark:text-white">Workspace Locked</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400">Unlock with Biometrics or your 4-digit PIN</p>
-      </div>
-
-      <!-- Biometrics First -->
-      <button type="button" id="biometric-unlock-btn" onclick="unlockWithBiometrics()" class="hidden w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl shadow flex items-center justify-center gap-2 transition cursor-pointer">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/></svg>
-        <span>Unlock with Biometrics</span>
-      </button>
-
-      <!-- 4-Digit PIN Dots -->
-      <div id="pin-dots" class="flex items-center justify-center gap-3 py-1">
-        <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-navy dark:border-amberbrand transition-all"></span>
-        <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-navy dark:border-amberbrand transition-all"></span>
-        <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-navy dark:border-amberbrand transition-all"></span>
-        <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-navy dark:border-amberbrand transition-all"></span>
-      </div>
-
-      <p id="lock-error" class="hidden text-xs font-bold text-rose-600 dark:text-rose-400 text-center">Incorrect PIN.</p>
-
-      <!-- Numeric Keypad -->
-      <div class="grid grid-cols-3 gap-2.5">
-        <button type="button" onclick="pressPinDigit('1')" class="py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-navy dark:text-white font-black text-base hover:bg-amberbrand/20 cursor-pointer">1</button>
-        <button type="button" onclick="pressPinDigit('2')" class="py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-navy dark:text-white font-black text-base hover:bg-amberbrand/20 cursor-pointer">2</button>
-        <button type="button" onclick="pressPinDigit('3')" class="py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-navy dark:text-white font-black text-base hover:bg-amberbrand/20 cursor-pointer">3</button>
-        <button type="button" onclick="pressPinDigit('4')" class="py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-navy dark:text-white font-black text-base hover:bg-amberbrand/20 cursor-pointer">4</button>
-        <button type="button" onclick="pressPinDigit('5')" class="py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-navy dark:text-white font-black text-base hover:bg-amberbrand/20 cursor-pointer">5</button>
-        <button type="button" onclick="pressPinDigit('6')" class="py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-navy dark:text-white font-black text-base hover:bg-amberbrand/20 cursor-pointer">6</button>
-        <button type="button" onclick="pressPinDigit('7')" class="py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-navy dark:text-white font-black text-base hover:bg-amberbrand/20 cursor-pointer">7</button>
-        <button type="button" onclick="pressPinDigit('8')" class="py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-navy dark:text-white font-black text-base hover:bg-amberbrand/20 cursor-pointer">8</button>
-        <button type="button" onclick="pressPinDigit('9')" class="py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-navy dark:text-white font-black text-base hover:bg-amberbrand/20 cursor-pointer">9</button>
-        <button type="button" onclick="clearPinInput()" class="py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 font-bold text-xs hover:bg-rose-50 cursor-pointer">Clear</button>
-        <button type="button" onclick="pressPinDigit('0')" class="py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-navy dark:text-white font-black text-base hover:bg-amberbrand/20 cursor-pointer">0</button>
-        <button type="button" onclick="backspacePinDigit()" class="py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-navy dark:text-white font-bold text-sm hover:bg-slate-200 cursor-pointer">⌫</button>
-      </div>
-
-      <div class="text-center pt-1">
-        <button type="button" onclick="fallbackToPasswordLogin()" class="text-xs font-bold text-navy dark:text-amberbrand hover:underline cursor-pointer">
-          Sign in with Username &amp; Password
-        </button>
+  <div id="lock-screen" class="hidden">
+    <h2 id="lk-hello" style="text-align:center;font-size:26px;font-weight:800">Welcome Back!</h2>
+    <p style="text-align:center;color:#999;margin-top:6px;font-size:14px">Please enter your PIN or use Biometrics</p>
+    <div class="lk-card">
+      <p style="color:#aaa">Enter PIN</p>
+      <div id="pin-dots"><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span></div>
+      <p id="lock-error" class="hidden" style="color:#fb7185;font-weight:700">Incorrect PIN.</p>
+      <p style="color:#999;margin:14px 0;font-size:14px">Forgot PIN? <button type="button" onclick="fallbackToPasswordLogin()" style="color:#f5c535;font-weight:800">Use password</button></p>
+      <div class="lk-pad"><button type="button" onclick="pressPinDigit('1')">1</button><button type="button" onclick="pressPinDigit('2')">2</button><button type="button" onclick="pressPinDigit('3')">3</button><button type="button" onclick="pressPinDigit('4')">4</button><button type="button" onclick="pressPinDigit('5')">5</button><button type="button" onclick="pressPinDigit('6')">6</button><button type="button" onclick="pressPinDigit('7')">7</button><button type="button" onclick="pressPinDigit('8')">8</button><button type="button" onclick="pressPinDigit('9')">9</button>
+        <button type="button" class="lk-bio" aria-label="Unlock with fingerprint" onclick="unlockWithBiometrics()"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 7a10 10 0 0 1 16 0M3 14v-2a9 9 0 0 1 18 0v2M6 18v-6a6 6 0 0 1 12 0v3M9 20v-8a3 3 0 0 1 6 0v8M12 12v10"/></svg></button><button type="button" onclick="pressPinDigit('0')">0</button><button type="button" aria-label="Delete" onclick="backspacePinDigit()">⌫</button>
       </div>
     </div>
   </div>
@@ -1318,6 +1289,9 @@
 
             </div></section>
         <section id="tab-reports" class="tab-panel hidden space-y-4">
+          <form class="rp rp-card" onsubmit="usAdd(event)"><b>👥 Staff users</b><p class="text-xs">Staff sign in on this device with their own username and password.</p>
+            <div class="rp-grid"><input id="us-name" placeholder="Username" autocomplete="off" required><input id="us-pass" type="password" placeholder="Password (4+ characters)" autocomplete="new-password" required></div>
+            <button class="rp-btn">Add user</button><div class="rp" id="us-list"></div></form>
           <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-navy/10 dark:border-slate-800 p-5 sm:p-6 space-y-5">
             <div class="border-b border-slate-100 dark:border-slate-800 pb-4 flex flex-wrap items-center justify-between gap-2">
               <h2 class="text-lg font-extrabold text-navy dark:text-white">Reports, CSV Export &amp; Backup</h2>
@@ -1752,6 +1726,9 @@
       if (credEl) credEl.value = name;
     }
     function showWorkspace() {
+      const limited = isStaff();
+      document.querySelectorAll('[data-tab]').forEach(x => { x.style.display = limited && STAFF_BLOCKED.includes(x.dataset.tab) ? 'none' : ''; });
+      setTimeout(() => { if (limited) switchTab('inventory'); }, 0);
       document.getElementById('lock-screen')?.classList.add('hidden');
       document.getElementById('login-screen')?.classList.add('hidden');
       document.getElementById('app-shell')?.classList.remove('hidden');
@@ -1768,6 +1745,17 @@
       const usePinBtn = document.getElementById('login-use-pin-btn');
       if (usePinBtn) usePinBtn.classList.toggle('hidden', !(getStoredPin() || hasBiometricsEnabled()));
     }
+    const STAFF_KEY='myns_staff_v1', WHO_KEY='myns_current_staff';
+    const STAFF_BLOCKED=['dashboard','reports','daily','analytics','operations','expenses'];
+    const isStaff=()=>{try{const n=localStorage.getItem(WHO_KEY);return !!n&&opsRead(STAFF_KEY).some(s=>s.username===n);}catch{return false;}};
+    const setStaff=n=>{try{n?localStorage.setItem(WHO_KEY,n):localStorage.removeItem(WHO_KEY);}catch{}};
+    function usRender(){document.getElementById('us-list').innerHTML=opsRead(STAFF_KEY).map((s,n)=>`<div class="flex justify-between items-center text-xs"><b>${opsEsc(s.username)}</b><button type="button" class="rp-btn" onclick="usRemove(${n})">Remove</button></div>`).join('')||'<p class="text-xs">No staff users yet.</p>';}
+    function usAdd(e){e.preventDefault();const u=document.getElementById('us-name').value.trim(),p=document.getElementById('us-pass').value,a=opsRead(STAFF_KEY);
+      if(!u||p.length<4)return showToast('Enter a username and a password of 4+ characters.');
+      if([getStoredCreds().username,...a.map(s=>s.username)].some(x=>String(x).toLowerCase()===u.toLowerCase()))return showToast('That username is taken.');
+      a.push({username:u,password:p});opsWrite(STAFF_KEY,a);e.target.reset();usRender();showToast('User added');}
+    function usRemove(n){openConfirmModal('Remove user?','They will no longer be able to sign in.',()=>{const a=opsRead(STAFF_KEY);a.splice(n,1);opsWrite(STAFF_KEY,a);usRender();});}
+
     function handleLogin(e) {
       e.preventDefault();
       const u = (document.getElementById('login-username')?.value || '').trim();
@@ -1778,7 +1766,10 @@
         try { localStorage.setItem(AUTH_KEY, JSON.stringify({ username: u, password: p, setupDone: true })); } catch { return showToast('This browser is blocking storage.'); }
         c.username = u; c.password = p;
       }
-      if (u.toLowerCase() === String(c.username).toLowerCase() && p === c.password) {
+      const owner = u.toLowerCase() === String(c.username).toLowerCase() && p === c.password;
+      const staff = opsRead(STAFF_KEY).find(s => s.username.toLowerCase() === u.toLowerCase() && s.password === p);
+      if (owner || staff) {
+        setStaff(owner ? '' : staff.username);
         try {
           if (document.getElementById('login-remember')?.checked) localStorage.setItem(SESSION_KEY, 'active');
           else sessionStorage.setItem(SESSION_KEY, 'active');
@@ -1836,6 +1827,7 @@
       if (usePinBtn) usePinBtn.classList.toggle('hidden', !(hasPin || hasBio));
     }
     function openLockScreen() {
+      const n = getStoredCreds().username || ''; document.getElementById('lk-hello').textContent = n ? `Welcome Back, ${n[0].toUpperCase() + n.slice(1)}!` : 'Welcome Back!';
       document.getElementById('login-screen')?.classList.add('hidden');
       document.getElementById('app-shell')?.classList.add('hidden');
       document.getElementById('lock-screen')?.classList.remove('hidden');
@@ -1845,14 +1837,7 @@
       updateSecurityBadges();
     }
     function updatePinDots() {
-      const dots = document.querySelectorAll('#pin-dots .pin-dot');
-      dots.forEach((dot, i) => {
-        if (i < pinBuffer.length) {
-          dot.classList.add('bg-navy', 'dark:bg-amberbrand');
-        } else {
-          dot.classList.remove('bg-navy', 'dark:bg-amberbrand');
-        }
-      });
+      document.querySelectorAll('#pin-dots .pin-dot').forEach((dot, i) => { dot.classList.toggle('filled', i < pinBuffer.length); dot.classList.toggle('active', i === pinBuffer.length); });
     }
     function pressPinDigit(digit) {
       if (Date.now() < lockCooldownUntil) return;
@@ -1866,6 +1851,7 @@
           pinBuffer = '';
           updatePinDots();
           document.getElementById('lock-error')?.classList.add('hidden');
+          setStaff('');
           showWorkspace();
           showToast('Unlocked!');
         } else {
@@ -1997,6 +1983,7 @@
             timeout: 60000
           }
         });
+        setStaff('');
         showWorkspace();
         showToast('Unlocked with Biometrics!');
       } catch {
@@ -2137,6 +2124,7 @@
     window.addEventListener('popstate', e => switchTab(e.state?.tab || 'dashboard', true));
     function switchTab(tab, fromBack) {
       if (!fromBack && tab !== currentTab) { try { history.pushState({ tab }, ''); } catch {} }
+      if (isStaff() && STAFF_BLOCKED.includes(tab)) tab = 'inventory';
       currentTab = tab;
       bcStop();
       if (tab === 'inventory') ctRender();
@@ -2153,7 +2141,7 @@
       if (tab === 'calculator') renderSizingCalc();
       if (tab === 'analytics') renderCharts();
       if (tab === 'operations') opsRender();
-      if (tab === 'reports') renderReports();
+      if (tab === 'reports') { renderReports(); usRender(); }
       if (tab === 'add') { const t = document.getElementById('header-page-title'); if (t) t.textContent = 'Add Product'; }
       if (tab === 'owed' || tab === 'daily') { const t = document.getElementById('header-page-title'); if (t) t.textContent = tab === 'owed' ? 'Who Owes Me' : 'Daily Summary'; tab === 'owed' ? owRender() : dyRender(); }
       if (tab === 'barcode') { const t = document.getElementById('header-page-title'); if (t) t.textContent = 'Barcode Scanner'; bcRender(); }
@@ -2508,7 +2496,7 @@
         return head + `<div class="rp-card">
           <div><b class="text-sm block">${escapeHtml(i.name)}</b><span class="text-xs font-bold whitespace-nowrap ${isLow(i) ? 'text-rose-600' : 'text-emerald-600'}">${toNum(i.qty)} in stock${isLow(i) ? ' · LOW' : ''}</span></div>
           <div class="text-[11px] text-slate-500">${escapeHtml(i.barcode || 'No barcode')}</div>
-          <div class="text-[11px]">${cell('Cost', formatNaira(i.buyPrice))}${cell('Selling', formatNaira(i.sellPrice))}${cell('Profit', formatNaira(toNum(i.sellPrice) - toNum(i.buyPrice)))}</div>
+          <div class="text-[11px]">${isStaff() ? '' : cell('Cost', formatNaira(i.buyPrice))}${cell('Selling', formatNaira(i.sellPrice))}${isStaff() ? '' : cell('Profit', formatNaira(toNum(i.sellPrice) - toNum(i.buyPrice)))}</div>
           <div class="flex flex-wrap gap-2">
             <button type="button" class="${btn}" onclick="ctAdd('${i.id}')">🛒 Add to cart</button>
             <button type="button" class="${btn}" aria-label="Remove one" onclick="adjustStock('${i.id}',-1)">−</button>
