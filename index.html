@@ -1036,37 +1036,6 @@
               </div>
             </div>
 
-            <div class="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-3">
-              <h3 class="text-sm font-extrabold text-navy dark:text-white">HTTPS PWA Companion Files (manifest.json &amp; sw.js)</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Host these two files alongside <code class="font-mono">myns_solar_suite.html</code> over HTTPS for native browser install prompts.</p>
-              <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                <div class="space-y-1.5">
-                  <div class="flex items-center justify-between"><span class="text-[11px] font-bold text-navy dark:text-amberbrand">manifest.json</span><button type="button" onclick="copyCompanionSnippet('manifest')" class="text-[11px] font-bold text-navy dark:text-white bg-cream dark:bg-slate-800 px-2.5 py-1 rounded-lg cursor-pointer">Copy</button></div>
-                  <pre id="pwa-manifest-snippet" class="text-[11px] font-mono bg-slate-950 text-emerald-300 p-3 rounded-xl overflow-x-auto">{
-  "name": "MYNS SOLAR — Business Suite & Quote Studio",
-  "short_name": "MYNS SOLAR",
-  "start_url": "./myns_solar_suite.html",
-  "display": "standalone",
-  "background_color": "#1F3A52",
-  "theme_color": "#1F3A52",
-  "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
-  ]
-}</pre>
-                </div>
-                <div class="space-y-1.5">
-                  <div class="flex items-center justify-between"><span class="text-[11px] font-bold text-navy dark:text-amberbrand">sw.js</span><button type="button" onclick="copyCompanionSnippet('sw')" class="text-[11px] font-bold text-navy dark:text-white bg-cream dark:bg-slate-800 px-2.5 py-1 rounded-lg cursor-pointer">Copy</button></div>
-                  <pre id="pwa-sw-snippet" class="text-[11px] font-mono bg-slate-950 text-sky-300 p-3 rounded-xl overflow-x-auto">const CACHE = 'myns-solar-v1';
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./myns_solar_suite.html', './manifest.json'])));
-});
-self.addEventListener('fetch', e => {
-  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
-});</pre>
-                </div>
-              </div>
-            </div>
           </div>
 
           <!-- Security Card: 4-Digit PIN & Biometrics (WebAuthn) -->
