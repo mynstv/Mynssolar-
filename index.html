@@ -80,7 +80,7 @@
     function bcUnknown(code,boxId,after){['bc-result','ct-new','add-new'].forEach(x=>document.getElementById(x).innerHTML='');const box=document.getElementById(boxId);
       box.innerHTML=`<div class="rp-card rp text-xs"><b>New barcode: ${opsEsc(code)}</b>
         <select><option value="">Link to an existing product…</option>${inventory.map(x=>`<option value="${opsEsc(x.id)}">${opsEsc(x.name)}</option>`).join('')}</select>
-        <b>Or create a new product</b><form class="rp"><input name="n" placeholder="Product name" required><select name="c"><option>Solar Panels</option><option>Inverters</option><option>Batteries</option><option selected>Accessories</option></select><div class="rp-grid"><input name="t" type="number" min="0" placeholder="Low-stock alert at"><input name="q" type="number" min="0" step="1" placeholder="Quantity in stock" required><input name="b" type="number" min="0" step="any" placeholder="Cost price (₦)" required><input name="s" type="number" min="0" step="any" placeholder="Selling price (₦)" required></div><button class="rp-btn">Create product</button></form></div>`;
+        <b>Or create a new product</b><form class="rp"><input name="n" placeholder="Product name" required><select name="c"><option>Solar Panels</option><option>Inverters</option><option>Batteries</option><option selected>Accessories</option><option>Appliances</option></select><div class="rp-grid"><input name="t" type="number" min="0" placeholder="Low-stock alert at"><input name="q" type="number" min="0" step="1" placeholder="Quantity in stock" required><input name="b" type="number" min="0" step="any" placeholder="Cost price (₦)" required><input name="s" type="number" min="0" step="any" placeholder="Selling price (₦)" required></div><button class="rp-btn">Create product</button></form></div>`;
       const done=msg=>{saveInventory();box.innerHTML='';refreshAll();showToast(msg);after();};
       box.querySelector('select').onchange=e=>{const x=inventory.find(y=>y.id===e.target.value);if(!x)return;x.barcode=code;done('Barcode linked to '+x.name);};
       box.querySelector('form').onsubmit=e=>{e.preventDefault();const f=e.target.elements,name=f.n.value.trim();if(!name)return;if(inventory.some(y=>y.barcode===code)){showToast('This barcode is already linked.');return;}
@@ -97,7 +97,7 @@
     function ctAdd(id){const i=inventory.find(x=>x.id===id);if(!i)return;const c=opsRead(CT_KEY),l=c.find(x=>x.id===id),q=l?l.qty+1:1;if(q>toNum(i.qty)){showToast('Not enough stock for '+i.name);return;}if(l)l.qty=q;else c.push({id,name:i.name,qty:1,price:toNum(i.sellPrice)});opsWrite(CT_KEY,c);ctRender();showToast(i.name+' added');}
     function ctScan(code){code=String(code).trim();if(!code)return;const i=inventory.find(x=>x.barcode===code);if(i){ctAdd(i.id);return;}bcStop();bcNew(code);}
     function ctSet(n,k,v){const c=opsRead(CT_KEY),l=c[n];if(!l)return;if(k==='qty'){const i=inventory.find(x=>x.id===l.id);v=Math.min(Math.floor(Number(v)||0),toNum(i?.qty));}l[k]=Math.max(0,Number(v)||0);if(!l.qty)c.splice(n,1);opsWrite(CT_KEY,c);ctRender();}
-    function ctRender(){const c=opsRead(CT_KEY);document.getElementById('ct-lines').innerHTML=c.length?c.map((l,n)=>`<div class="text-xs"><b>${opsEsc(l.name)}</b><div class="flex gap-2 items-center"><input type="number" aria-label="Quantity" min="0" value="${l.qty}" onchange="ctSet(${n},'qty',this.value)"><input type="number" aria-label="Price" min="0" value="${l.price}" onchange="ctSet(${n},'price',this.value)"><button type="button" class="rp-btn" onclick="ctSet(${n},'qty',0)">✕</button></div></div>`).join('')+`<div class="rp-total">Total: ${opsNaira(ctSum(c))}</div>`:'<p class="text-xs">Cart is empty.</p>';
+    function ctRender(){const c=opsRead(CT_KEY);document.getElementById('ct-lines').innerHTML=c.length?c.map((l,n)=>`<div class="text-xs"><b>${itemIcon(l.name)} ${opsEsc(l.name)}</b><div class="flex gap-2 items-center"><input type="number" aria-label="Quantity" min="0" value="${l.qty}" onchange="ctSet(${n},'qty',this.value)"><input type="number" aria-label="Price" min="0" value="${l.price}" onchange="ctSet(${n},'price',this.value)"><button type="button" class="rp-btn" onclick="ctSet(${n},'qty',0)">✕</button></div></div>`).join('')+`<div class="rp-total">Total: ${opsNaira(ctSum(c))}</div>`:'<p class="text-xs">Cart is empty.</p>';
       const seen=new Set();document.getElementById('ct-recent').innerHTML=goodsSales.filter(g=>g.saleNo&&!seen.has(g.saleNo)&&seen.add(g.saleNo)).slice(0,5).map(g=>{const due=ctDue(g.saleNo);return `<div class="flex flex-wrap gap-2 items-center text-xs"><span>${opsEsc(g.saleNo)} · ${opsEsc(g.customer)} · ${due?'Owes '+opsNaira(due):'Paid'}</span><button type="button" class="rp-btn" onclick="ctPrint('${opsEsc(g.saleNo)}')">Print</button>${due?`<button type="button" class="rp-btn" onclick="ctPaid('${opsEsc(g.saleNo)}')">Mark paid</button>`:''}</div>`;}).join('');}
     const ctLines=no=>goodsSales.filter(g=>g.saleNo===no);
     const ctTotal=l=>l.reduce((s,g)=>s+toNum(g.qty)*toNum(g.sellPrice),0);
@@ -125,6 +125,8 @@
       const sales=goodsSales.filter(g=>g.date===d).reduce((s,g)=>s+toNum(g.qty)*(toNum(g.sellPrice)-toNum(g.buyPrice)),0),rep=reps.filter(r=>r.collected===d).reduce((s,r)=>s+rpCharge(r)-rpNum(r.parts),0),job=jobs.filter(j=>j.date===d&&j.status!=='Quoted').reduce((s,j)=>s+toNum(j.salePrice)-toNum(j.materialCost)-toNum(j.jobExpense),0),exp=expenses.filter(x=>x.date===d).reduce((s,x)=>s+toNum(x.amount),0);
       const row=(k,v)=>`<div class="rp-card text-xs">${opsEsc(k)}<b class="block text-lg">${opsNaira(v)}</b></div>`;
       document.getElementById('dy-out').innerHTML=`<div class="rp-total">Money received: ${opsNaira(Object.values(money).reduce((a,b)=>a+b,0))}</div>`+Object.entries(money).map(([k,v])=>row(k,v)).join('')+row('Profit from stock sales',sales)+row('Profit from repairs collected',rep)+row('Profit from jobs',job)+row('Expenses',exp)+row('Estimated profit',sales+rep+job-exp);}
+    const catIcon=c=>({'Solar Panels':'☀️','Inverters':'⚡','Batteries':'🔋','Appliances':'📺','Accessories':'🔌'}[c]||'📦');
+    const itemIcon=name=>catIcon(inventory.find(i=>i.name===name)?.category);
     function tkRender(){rpRender();const q=document.getElementById('tk-search').value.toLowerCase(),s=document.getElementById('tk-status').value;
       document.getElementById('tk-list').innerHTML=opsRead(RP_KEY).filter(r=>(!s||r.status===s)&&[r.no,r.client,r.phone].join(' ').toLowerCase().includes(q)).map(r=>`<div class="rp-card text-xs"><b>${opsEsc(r.no)} · ${opsEsc(r.client)}</b><div>${opsEsc(r.type)} ${opsEsc(r.model)} · ${opsEsc(r.status)}</div><div>Balance ${opsNaira(Math.max(0,rpCharge(r)-rpNum(r.paid)))}</div><div class="flex gap-2 mt-2"><button class="rp-btn" onclick="rpPrint('${opsEsc(r.id)}')">Print</button><button class="rp-btn" onclick="rpSend('${opsEsc(r.id)}')">WhatsApp</button><button class="rp-btn" onclick="switchTab('repairs');rpEdit('${opsEsc(r.id)}')">Open</button></div></div>`).join('')||'<p class="text-xs">No tickets found. Each saved repair creates one.</p>';}
     function rpPrint(id){const r=opsRead(RP_KEY).find(x=>x.id===id);if(!r)return;const t=rpCharge(r),w=window.open('','_blank');if(!w){showToast('Allow pop-ups to print.');return;}
@@ -341,6 +343,16 @@
     .lk-pad button{width:76px;height:64px;border-radius:20px;font-size:30px;font-weight:600;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
     .lk-pad button:active{background:#333}
     .lk-pad .lk-bio,.lk-pad .lk-bio:active{background:#fff;color:#111}
+    /* Dark mode matches the PIN screen: black, charcoal, yellow */
+    html.dark body,html.dark #app-shell,html.dark #login-screen{background:#141414!important}
+    html.dark #login-screen .blur-3xl{display:none}
+    html.dark #app-sidebar,html.dark .glass-header,html.dark .bottom-nav-glass{background:#1a1a1b!important;border-color:#2e2e30!important}
+    html.dark [class*="dark:bg-slate-900"],html.dark .rp-card,html.dark #app-shell [class*="from-navy"],html.dark #app-shell [class*="from-[#"]{background:#1e1e1f!important;border-color:#2e2e30!important}
+    html.dark [class*="dark:bg-slate-800"],html.dark [class*="dark:bg-slate-950"],html.dark .rp-total{background:#252527!important;border-color:#343437!important}
+    html.dark input,html.dark select,html.dark textarea{border-color:#3a3a3d!important;color:#fff}
+    html.dark .rp option,html.dark select option{background:#252527}
+    html.dark input:focus,html.dark select:focus,html.dark textarea:focus{outline:2px solid #f5c535}
+    html.dark .rp-btn,html.dark #app-shell button.bg-navy,html.dark #login-screen button[type="submit"]{background:#f5c535!important;color:#141414!important}
   </style>
   <link rel="manifest" href="./manifest.json" />
 </head>
@@ -1056,7 +1068,7 @@
                     <button type="button" onclick="downloadInventoryCSVTemplate()" class="px-2.5 py-1 text-xs font-bold bg-cream text-navy border border-amberbrand/60 rounded-lg cursor-pointer">Template</button>
                   </div>
                 </div>
-                <div class="rp"><input id="inv-search" placeholder="Search product or barcode" oninput="renderInventory()"><select id="inv-filter" onchange="renderInventory()"><option value="">All products</option><option value="low">Low stock only</option><option>Solar Panels</option><option>Inverters</option><option>Batteries</option><option>Accessories</option></select></div>
+                <div class="rp"><input id="inv-search" placeholder="Search product or barcode" oninput="renderInventory()"><select id="inv-filter" onchange="renderInventory()"><option value="">All products</option><option value="low">Low stock only</option><option>Solar Panels</option><option>Inverters</option><option>Batteries</option><option>Accessories</option><option>Appliances</option></select></div>
                 <div id="inventory-list" class="space-y-2.5"></div>
                 <p id="no-inventory-msg" class="hidden text-center text-sm text-slate-500 py-8">No inventory items yet.</p>
               </div>
@@ -1272,7 +1284,7 @@
                   <option value="Solar Panels">Solar Panels</option>
                   <option value="Inverters">Inverters</option>
                   <option value="Batteries">Batteries</option>
-                  <option value="Accessories">Accessories</option>
+                  <option value="Accessories">Accessories</option><option value="Appliances">Appliances</option>
                 </select>
                 <div class="grid grid-cols-2 gap-2">
                   <input id="inv-qty" type="number" min="0" required placeholder="Qty" class="px-2.5 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl dark:bg-slate-800 dark:text-white" />
@@ -2491,10 +2503,10 @@
       const btn = 'px-3 py-2 text-xs font-bold rounded-lg border border-slate-300 dark:border-slate-600';
       let cat = null;
       el.innerHTML = shown.map(i => {
-        const head = i.category !== cat ? `<h4 class="text-xs font-black uppercase pt-2">${escapeHtml((cat = i.category) || 'Other')} (${shown.filter(x => x.category === cat).length})</h4>` : '';
+        const head = i.category !== cat ? `<h4 class="text-xs font-black uppercase pt-2">${catIcon(i.category)} ${escapeHtml((cat = i.category) || 'Other')} (${shown.filter(x => x.category === cat).length})</h4>` : '';
         const cell = (k, v) => `<div class="flex justify-between gap-1 flex-wrap">${k}<b>${v}</b></div>`;
         return head + `<div class="rp-card">
-          <div><b class="text-sm block">${escapeHtml(i.name)}</b><span class="text-xs font-bold whitespace-nowrap ${isLow(i) ? 'text-rose-600' : 'text-emerald-600'}">${toNum(i.qty)} in stock${isLow(i) ? ' · LOW' : ''}</span></div>
+          <div><span aria-hidden="true" style="font-size:34px;line-height:1.2">${catIcon(i.category)}</span><b class="text-sm block">${escapeHtml(i.name)}</b><span class="text-xs font-bold whitespace-nowrap ${isLow(i) ? 'text-rose-600' : 'text-emerald-600'}">${toNum(i.qty)} in stock${isLow(i) ? ' · LOW' : ''}</span></div>
           <div class="text-[11px] text-slate-500">${escapeHtml(i.barcode || 'No barcode')}</div>
           <div class="text-[11px]">${isStaff() ? '' : cell('Cost', formatNaira(i.buyPrice))}${cell('Selling', formatNaira(i.sellPrice))}${isStaff() ? '' : cell('Profit', formatNaira(toNum(i.sellPrice) - toNum(i.buyPrice)))}</div>
           <div class="flex flex-wrap gap-2">
@@ -2539,7 +2551,7 @@
       document.getElementById('goods-ledger-profit').textContent = `Profit: ${formatNaira(profit)}`;
       const el = document.getElementById('goods-sales-list');
       document.getElementById('no-goods-sales-msg').classList.toggle('hidden', goodsSales.length > 0);
-      el.innerHTML = goodsSales.slice(0, 8).map(g => `<div class="flex justify-between text-xs bg-slate-50 dark:bg-slate-800/60 px-3 py-2 rounded-lg"><span><strong>${escapeHtml(g.itemName)}</strong> ×${g.qty} (${escapeHtml(g.customer)})</span><span class="font-bold text-emerald-600">+${formatNaira(g.qty * (g.sellPrice - g.buyPrice))}</span></div>`).join('');
+      el.innerHTML = goodsSales.slice(0, 8).map(g => `<div class="flex justify-between text-xs bg-slate-50 dark:bg-slate-800/60 px-3 py-2 rounded-lg"><span>${itemIcon(g.itemName)} <strong>${escapeHtml(g.itemName)}</strong> ×${g.qty} (${escapeHtml(g.customer)})</span><span class="font-bold text-emerald-600">+${formatNaira(g.qty * (g.sellPrice - g.buyPrice))}</span></div>`).join('');
     }
     function downloadInventoryCSVTemplate() {
       const tpl = 'Name,Category,Qty,Threshold,BuyPrice,SellPrice\n"550W Mono Solar Panel","Solar Panels",10,3,105000,135000';
