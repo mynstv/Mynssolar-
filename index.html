@@ -70,28 +70,32 @@
       const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');try{JsBarcode(svg,i.barcode,{format:'CODE128',height:60,fontSize:14});}catch{showToast('This code cannot be printed as a barcode.');return;}
       const w=window.open('','_blank');if(!w){showToast('Allow pop-ups to print.');return;}const n=Math.min(100,Math.max(1,parseInt(prompt('How many labels?','1'),10)||1));
       w.document.write(`<meta charset="utf-8"><title>Labels</title><body style="font:12px Arial;margin:8px">${`<div style="display:inline-block;text-align:center;margin:6px;break-inside:avoid"><div>${opsEsc(i.name)}</div>${svg.outerHTML}</div>`.repeat(n)}</body>`);w.document.close();setTimeout(()=>{w.focus();w.print();},300);}
-    async function bcStart(box='bc-cam',done=bcFound,keep=false){if(!window.Html5Qrcode){showToast('Scanner not loaded. Connect to the internet and reload.');return;}if(bcCam)return;const cam=bcCam=new Html5Qrcode(box);let last='',at=0;
-      try{await cam.start({facingMode:'environment'},{fps:10,qrbox:{width:260,height:140}},code=>{if(bcCam!==cam)return;const same=code===last&&Date.now()-at<1500;last=code;at=Date.now();if(same)return;if(!keep)bcStop();navigator.vibrate?.(100);done(code);});if(bcCam!==cam)await cam.stop();}catch{if(bcCam===cam)bcCam=null;showToast('Camera not available. Allow camera access.');}}
+    async function bcStart(box='bc-cam',done=bcFound,keep=false){if(!window.Html5Qrcode){showToast('Scanner not loaded. Connect to the internet and reload.');return;}if(bcCam)return;try{bcAudio=bcAudio||new (window.AudioContext||window.webkitAudioContext)();bcAudio.resume();}catch{}const cam=bcCam=new Html5Qrcode(box);let last='',at=0;
+      try{await cam.start({facingMode:'environment'},{fps:10,qrbox:{width:260,height:140}},code=>{if(bcCam!==cam)return;const same=code===last&&Date.now()-at<1500;last=code;at=Date.now();if(same)return;if(!keep)bcStop();bcBeep();navigator.vibrate?.(100);done(code);});if(bcCam!==cam)await cam.stop();}catch{if(bcCam===cam)bcCam=null;showToast('Camera not available. Allow camera access.');}}
     function bcStop(){const c=bcCam;bcCam=null;if(c)c.stop().then(()=>c.clear()).catch(()=>{});}
     document.addEventListener('visibilitychange',()=>{if(document.hidden)bcStop();});
     function bcFound(code){code=String(code).trim();if(!code)return;const i=inventory.find(x=>x.barcode===code),box=document.getElementById('bc-result');
       if(i){box.innerHTML=`<div class="rp-card text-xs"><b>${opsEsc(i.name)}</b><div>Stock: ${Number(i.qty)||0} · Selling price: ${opsNaira(i.sellPrice)}</div><div class="flex gap-2 mt-2"><button type="button" class="rp-btn" onclick="bcStock('${opsEsc(i.id)}',1)">+1 stock</button><button type="button" class="rp-btn" onclick="bcStock('${opsEsc(i.id)}',-1)">−1 stock</button></div></div>`;return;}
-      bcUnknown(code,'bc-result',()=>{bcRender();bcFound(code);});}
-    function bcUnknown(code,boxId,after){['bc-result','ct-new'].forEach(x=>document.getElementById(x).innerHTML='');const box=document.getElementById(boxId);
+      bcNew(code);}
+    function bcUnknown(code,boxId,after){['bc-result','ct-new','add-new'].forEach(x=>document.getElementById(x).innerHTML='');const box=document.getElementById(boxId);
       box.innerHTML=`<div class="rp-card rp text-xs"><b>New barcode: ${opsEsc(code)}</b>
         <select><option value="">Link to an existing product…</option>${inventory.map(x=>`<option value="${opsEsc(x.id)}">${opsEsc(x.name)}</option>`).join('')}</select>
-        <b>Or create a new product</b><form class="rp"><input name="n" placeholder="Product name" required><div class="rp-grid"><input name="q" type="number" min="0" step="1" placeholder="Quantity in stock" required><input name="b" type="number" min="0" step="any" placeholder="Cost price (₦)" required><input name="s" type="number" min="0" step="any" placeholder="Selling price (₦)" required></div><button class="rp-btn">Create product</button></form></div>`;
+        <b>Or create a new product</b><form class="rp"><input name="n" placeholder="Product name" required><select name="c"><option>Solar Panels</option><option>Inverters</option><option>Batteries</option><option selected>Accessories</option></select><div class="rp-grid"><input name="t" type="number" min="0" placeholder="Low-stock alert at"><input name="q" type="number" min="0" step="1" placeholder="Quantity in stock" required><input name="b" type="number" min="0" step="any" placeholder="Cost price (₦)" required><input name="s" type="number" min="0" step="any" placeholder="Selling price (₦)" required></div><button class="rp-btn">Create product</button></form></div>`;
       const done=msg=>{saveInventory();box.innerHTML='';refreshAll();showToast(msg);after();};
       box.querySelector('select').onchange=e=>{const x=inventory.find(y=>y.id===e.target.value);if(!x)return;x.barcode=code;done('Barcode linked to '+x.name);};
       box.querySelector('form').onsubmit=e=>{e.preventDefault();const f=e.target.elements,name=f.n.value.trim();if(!name)return;if(inventory.some(y=>y.barcode===code)){showToast('This barcode is already linked.');return;}
-        inventory.unshift({id:'inv-'+Date.now(),name,category:'Accessories',qty:toNum(f.q.value),threshold:0,buyPrice:toNum(f.b.value),sellPrice:toNum(f.s.value),barcode:code});done(name+' created');};
+        inventory.unshift({id:'inv-'+Date.now(),name,category:f.c.value,qty:toNum(f.q.value),threshold:toNum(f.t.value),buyPrice:toNum(f.b.value),sellPrice:toNum(f.s.value),barcode:code});done(name+' created');};
       box.scrollIntoView({behavior:'smooth',block:'nearest'});}
+    function bcNew(code){switchTab('add');showToast('New barcode. Add it here.');bcUnknown(code,'add-new',()=>{});}
+    function addScan(code){code=String(code).trim();if(!code)return;const i=inventory.find(x=>x.barcode===code);if(i){document.getElementById('add-new').innerHTML=`<p class="text-xs">Already in stock: <b>${opsEsc(i.name)}</b> (${Number(i.qty)||0}).</p>`;return;}bcUnknown(code,'add-new',()=>{});}
+    let bcAudio;
+    function bcBeep(){try{bcAudio=bcAudio||new (window.AudioContext||window.webkitAudioContext)();bcAudio.resume();const o=bcAudio.createOscillator(),g=bcAudio.createGain();o.type='square';o.frequency.value=1200;g.gain.value=0.25;o.connect(g);g.connect(bcAudio.destination);o.start();o.stop(bcAudio.currentTime+0.15);}catch{}}
     function bcStock(id,d){const i=inventory.find(x=>x.id===id);if(!i)return;i.qty=Math.max(0,toNum(i.qty)+d);saveInventory();refreshAll();bcRender();bcFound(i.barcode);}
     const CT_KEY='myns_cart_v1';
     const ctSum=l=>l.reduce((s,x)=>s+x.qty*x.price,0);
     function ctOptions(){document.getElementById('ct-pick').innerHTML='<option value="">Or choose an item…</option>'+inventory.map(i=>`<option value="${opsEsc(i.id)}">${opsEsc(i.name)} (${Number(i.qty)||0})</option>`).join('');}
     function ctAdd(id){const i=inventory.find(x=>x.id===id);if(!i)return;const c=opsRead(CT_KEY),l=c.find(x=>x.id===id),q=l?l.qty+1:1;if(q>toNum(i.qty)){showToast('Not enough stock for '+i.name);return;}if(l)l.qty=q;else c.push({id,name:i.name,qty:1,price:toNum(i.sellPrice)});opsWrite(CT_KEY,c);ctRender();showToast(i.name+' added');}
-    function ctScan(code){code=String(code).trim();if(!code)return;const i=inventory.find(x=>x.barcode===code);if(i){ctAdd(i.id);return;}bcStop();bcUnknown(code,'ct-new',()=>{ctRender();ctScan(code);});}
+    function ctScan(code){code=String(code).trim();if(!code)return;const i=inventory.find(x=>x.barcode===code);if(i){ctAdd(i.id);return;}bcStop();bcNew(code);}
     function ctSet(n,k,v){const c=opsRead(CT_KEY),l=c[n];if(!l)return;if(k==='qty'){const i=inventory.find(x=>x.id===l.id);v=Math.min(Math.floor(Number(v)||0),toNum(i?.qty));}l[k]=Math.max(0,Number(v)||0);if(!l.qty)c.splice(n,1);opsWrite(CT_KEY,c);ctRender();}
     function ctRender(){const c=opsRead(CT_KEY);document.getElementById('ct-lines').innerHTML=c.length?c.map((l,n)=>`<div class="text-xs"><b>${opsEsc(l.name)}</b><div class="flex gap-2 items-center"><input type="number" aria-label="Quantity" min="0" value="${l.qty}" onchange="ctSet(${n},'qty',this.value)"><input type="number" aria-label="Price" min="0" value="${l.price}" onchange="ctSet(${n},'price',this.value)"><button type="button" class="rp-btn" onclick="ctSet(${n},'qty',0)">✕</button></div></div>`).join('')+`<div class="rp-total">Total: ${opsNaira(ctSum(c))}</div>`:'<p class="text-xs">Cart is empty.</p>';
       const seen=new Set();document.getElementById('ct-recent').innerHTML=goodsSales.filter(g=>g.saleNo&&!seen.has(g.saleNo)&&seen.add(g.saleNo)).slice(0,5).map(g=>{const due=ctDue(g.saleNo);return `<div class="flex flex-wrap gap-2 items-center text-xs"><span>${opsEsc(g.saleNo)} · ${opsEsc(g.customer)} · ${due?'Owes '+opsNaira(due):'Paid'}</span><button type="button" class="rp-btn" onclick="ctPrint('${opsEsc(g.saleNo)}')">Print</button>${due?`<button type="button" class="rp-btn" onclick="ctPaid('${opsEsc(g.saleNo)}')">Mark paid</button>`:''}</div>`;}).join('');}
@@ -561,6 +565,7 @@
           <button type="button" data-tab="barcode" onclick="switchTab('barcode')" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10">▥ Barcode Scanner</button>
           <button type="button" data-tab="owed" onclick="switchTab('owed')" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10">💰 Who Owes Me</button>
           <button type="button" data-tab="daily" onclick="switchTab('daily')" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10">📅 Daily Summary</button>
+          <button type="button" data-tab="add" onclick="switchTab('add')" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10">➕ Add Product</button>
           <button type="button" data-tab="operations" onclick="switchTab('operations')" title="Operations Hub" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10 transition cursor-pointer">
             <span class="text-amberbrand text-lg">✦</span><span class="sidebar-label truncate">Operations Hub</span>
           </button>
@@ -1050,7 +1055,7 @@
             <b>🛒 Scan &amp; sell</b>
             <div class="flex flex-wrap gap-2"><button type="button" class="rp-btn" onclick="bcStart('ct-cam',ctScan,true)">📷 Scan items</button><button type="button" class="rp-btn" onclick="bcStop()">Stop</button><button type="button" class="rp-btn" onclick="switchTab('barcode')">▥ Barcode labels</button></div>
             <div id="ct-cam"></div>
-            <form onsubmit="event.preventDefault();ctScan(this.firstElementChild.value);this.reset()"><input placeholder="Or type the barcode, then press Enter"></form>
+            <form onsubmit="event.preventDefault();bcBeep();ctScan(this.firstElementChild.value);this.reset()"><input placeholder="Or type the barcode, then press Enter"></form>
             <select id="ct-pick" onfocus="ctOptions()" onchange="ctAdd(this.value);this.value=''"><option value="">Or choose an item…</option></select>
             <div id="ct-new"></div>
             <div class="rp" id="ct-lines"></div>
@@ -1058,31 +1063,8 @@
             <button type="button" class="rp-btn" onclick="ctCheckout()">Check out</button>
             <div class="rp" id="ct-recent"></div>
           </div>
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-navy/10 dark:border-slate-800 p-4 sm:p-5 h-fit">
-              <h2 class="text-base font-extrabold text-navy dark:text-white border-b border-slate-100 dark:border-slate-800 pb-3 mb-4">Add Inventory Item</h2>
-              <form id="inventory-form" onsubmit="handleAddInventory(event)" class="space-y-3">
-                <input id="inv-name" type="text" required placeholder="Item Name (e.g. 550W Panel)" class="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl dark:bg-slate-800 dark:text-white" />
-                <select id="inv-category" class="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 dark:text-white">
-                  <option value="Solar Panels">Solar Panels</option>
-                  <option value="Inverters">Inverters</option>
-                  <option value="Batteries">Batteries</option>
-                  <option value="Accessories">Accessories</option>
-                </select>
-                <div class="grid grid-cols-2 gap-2">
-                  <input id="inv-qty" type="number" min="0" required placeholder="Qty" class="px-2.5 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl dark:bg-slate-800 dark:text-white" />
-                  <input id="inv-threshold" type="number" min="0" value="3" placeholder="Alert ≤" class="px-2.5 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl dark:bg-slate-800 dark:text-white" />
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                  <input id="inv-buy" type="number" min="0" step="any" required oninput="updateInvProfitPreview()" placeholder="Buy Price (₦)" class="px-2.5 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl dark:bg-slate-800 dark:text-white" />
-                  <input id="inv-sell" type="number" min="0" step="any" required oninput="updateInvProfitPreview()" placeholder="Sell Price (₦)" class="px-2.5 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl dark:bg-slate-800 dark:text-white" />
-                </div>
-                <div id="inv-profit-preview" class="text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-2 rounded-xl border border-emerald-200 dark:border-emerald-800">Unit Profit: ₦0 (0.0%)</div>
-                <button type="submit" class="w-full py-2.5 text-sm font-bold bg-navy text-white rounded-xl cursor-pointer">+ Add to Stock</button>
-              </form>
-            </div>
-
-            <div class="lg:col-span-2 space-y-4">
+          <div class="grid gap-5">
+            <div class="space-y-4">
               <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-navy/10 dark:border-slate-800 p-4 sm:p-5 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
                   <div>
@@ -1098,6 +1080,7 @@
                     <button type="button" onclick="downloadInventoryCSVTemplate()" class="px-2.5 py-1 text-xs font-bold bg-cream text-navy border border-amberbrand/60 rounded-lg cursor-pointer">Template</button>
                   </div>
                 </div>
+                <div class="rp"><input id="inv-search" placeholder="Search product or barcode" oninput="renderInventory()"><select id="inv-filter" onchange="renderInventory()"><option value="">All products</option><option value="low">Low stock only</option><option>Solar Panels</option><option>Inverters</option><option>Batteries</option><option>Accessories</option></select></div>
                 <div id="inventory-list" class="space-y-2.5"></div>
                 <p id="no-inventory-msg" class="hidden text-center text-sm text-slate-500 py-8">No inventory items yet.</p>
               </div>
@@ -1241,12 +1224,87 @@
         <section id="tab-barcode" class="tab-panel hidden"><div class="rp">
   <div class="flex gap-2"><button type="button" class="rp-btn" onclick="bcStart()">📷 Scan with camera</button><button type="button" class="rp-btn" onclick="bcStop()">Stop</button></div>
   <div id="bc-cam"></div>
-  <form onsubmit="event.preventDefault();bcFound(document.getElementById('bc-code').value)"><input id="bc-code" placeholder="Or type the code, then press Enter"></form>
+  <form onsubmit="event.preventDefault();bcBeep();bcFound(document.getElementById('bc-code').value)"><input id="bc-code" placeholder="Or type the code, then press Enter"></form>
   <div id="bc-result"></div>
   <b>Stock labels</b><div class="rp" id="bc-list"></div>
 </div></section>
         <section id="tab-owed" class="tab-panel hidden"><div class="rp" id="ow-list"></div></section>
         <section id="tab-daily" class="tab-panel hidden"><div class="rp"><input type="date" id="dy-date" onchange="dyRender()"><div class="rp" id="dy-out"></div></div></section>
+        <section id="tab-operations" class="tab-panel hidden space-y-5 w-full">
+    <div class="rounded-2xl p-5 sm:p-7 text-white bg-gradient-to-br from-[#0b1b2d] via-[#17334b] to-[#243f56] border border-amberbrand/30 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-3"><div><p class="text-[10px] uppercase tracking-[.25em] text-amberbrand font-black">MYNS SOLAR • PREMIUM TOOLS</p><h2 class="text-2xl sm:text-3xl font-black mt-1">Operations Hub</h2><p class="text-xs text-slate-300 mt-2">Purchasing linked to inventory, supplier records, maintenance reminders and PV string checks.</p></div><span class="text-4xl text-amberbrand">✦</span></div>
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="rounded-2xl p-4 bg-white dark:bg-slate-900 border dark:border-slate-800"><p class="text-xs text-slate-500">Suppliers</p><p id="ops-supplier-count" class="text-2xl font-black text-navy dark:text-white">0</p></div>
+      <div class="rounded-2xl p-4 bg-white dark:bg-slate-900 border dark:border-slate-800"><p class="text-xs text-slate-500">Purchase records</p><p id="ops-purchase-count" class="text-2xl font-black text-navy dark:text-white">0</p></div>
+      <div class="rounded-2xl p-4 bg-white dark:bg-slate-900 border dark:border-slate-800"><p class="text-xs text-slate-500">Purchases total</p><p id="ops-purchase-total" class="text-lg font-black text-navy dark:text-white">₦0</p></div>
+      <div class="rounded-2xl p-4 bg-white dark:bg-slate-900 border dark:border-slate-800"><p class="text-xs text-slate-500">Service reminders</p><p id="ops-reminder-count" class="text-2xl font-black text-navy dark:text-white">0</p></div>
+    </div>
+    <div class="grid lg:grid-cols-2 gap-4">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border dark:border-slate-800 p-4 sm:p-5 space-y-3">
+        <div><h3 class="font-black text-navy dark:text-white">Supplier directory</h3><p class="text-xs text-slate-500">Save supplier contact details for purchasing.</p></div>
+        <form id="ops-supplier-form" class="grid grid-cols-2 gap-2" onsubmit="opsAddSupplier(event)"><input id="ops-supplier-name" required placeholder="Supplier / company name" class="col-span-2 w-full p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><input id="ops-supplier-phone" placeholder="Phone / WhatsApp" class="w-full p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><input id="ops-supplier-location" placeholder="City / location" class="w-full p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><button class="col-span-2 rounded-xl bg-navy text-amberbrand font-bold text-sm py-2.5">+ Save supplier</button></form>
+        <div id="ops-supplier-list" class="space-y-2 max-h-56 overflow-auto"></div>
+      </div>
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border dark:border-slate-800 p-4 sm:p-5 space-y-3">
+        <div><h3 class="font-black text-navy dark:text-white">Purchase register</h3><p class="text-xs text-slate-500">Record stock bought and its cost. This log does not change stock quantities automatically.</p></div>
+        <form id="ops-purchase-form" class="grid grid-cols-2 gap-2" onsubmit="opsAddPurchase(event)"><input id="ops-purchase-item" required placeholder="Item / description" class="col-span-2 p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><select id="ops-purchase-supplier" class="col-span-2 p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><option value="">Select supplier (optional)</option></select><input id="ops-purchase-qty" type="number" min="0.01" step="any" required placeholder="Quantity" class="p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><input id="ops-purchase-cost" type="number" min="0" step="any" required placeholder="Total cost (NGN ₦)" class="p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><input id="ops-purchase-date" type="date" required class="col-span-2 p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><button class="col-span-2 rounded-xl bg-navy text-amberbrand font-bold text-sm py-2.5">+ Record purchase</button></form>
+        <div id="ops-purchase-list" class="space-y-2 max-h-56 overflow-auto"></div>
+      </div>
+    </div>
+    <div class="grid lg:grid-cols-2 gap-4">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border dark:border-slate-800 p-4 sm:p-5 space-y-3"><h3 class="font-black text-navy dark:text-white">Installation service reminders</h3><p class="text-xs text-slate-500">Track follow-up visits and warranty service dates.</p><form class="grid grid-cols-2 gap-2" onsubmit="opsAddReminder(event)"><input id="ops-reminder-client" required placeholder="Customer name" class="col-span-2 p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><input id="ops-reminder-phone" placeholder="Phone" class="p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><input id="ops-reminder-date" type="date" required class="p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><input id="ops-reminder-note" placeholder="Service / inspection note" class="col-span-2 p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><button class="col-span-2 rounded-xl bg-navy text-amberbrand font-bold text-sm py-2.5">+ Add reminder</button></form><div id="ops-reminder-list" class="space-y-2 max-h-56 overflow-auto"></div></div>
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border dark:border-slate-800 p-4 sm:p-5 space-y-3"><h3 class="font-black text-navy dark:text-white">PV string voltage checker</h3><p class="text-xs text-slate-500">Estimate cold-weather open-circuit voltage. Verify against the actual module and inverter datasheets before wiring.</p><div class="grid grid-cols-2 gap-2"><label class="text-xs text-slate-500">Panel Voc (V)<input id="ops-voc" type="number" step="any" placeholder="Voc (V)" class="mt-1 w-full p-2.5 rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"></label><label class="text-xs text-slate-500">Panels in series<input id="ops-series" type="number" min="1" placeholder="Panels in series" class="mt-1 w-full p-2.5 rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"></label><label class="text-xs text-slate-500">Voc temp coefficient (%/°C)<input id="ops-tempcoef" type="number" step="any" placeholder="Temp coeff (%/°C)" class="mt-1 w-full p-2.5 rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"></label><label class="text-xs text-slate-500">Lowest design temperature (°C)<input id="ops-temp" type="number" placeholder="Min temp (°C)" class="mt-1 w-full p-2.5 rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"></label><label class="text-xs text-slate-500 col-span-2">Inverter maximum PV voltage (V)<input id="ops-maxpv" type="number" placeholder="Max PV (V)" class="mt-1 w-full p-2.5 rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"></label></div><button onclick="opsCheckPV()" class="w-full rounded-xl bg-amberbrand text-navy font-black text-sm py-2.5">Check string voltage</button><div id="ops-pv-result" class="rounded-xl bg-slate-50 dark:bg-slate-800 p-3 text-sm text-slate-700 dark:text-slate-200">Enter your panel and inverter specifications.</div></div>
+    </div>
+    <div class="flex flex-wrap gap-2"><button onclick="opsExport()" class="px-4 py-2 rounded-xl border border-amberbrand text-navy dark:text-amberbrand text-xs font-bold">Export Operations Data (JSON)</button><button onclick="opsRender()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Refresh summaries</button></div>
+    <div class="grid lg:grid-cols-2 gap-4">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border dark:border-slate-800 p-4 sm:p-5 space-y-3">
+        <h3 class="font-black text-navy dark:text-white">Job materials issue</h3>
+        <p class="text-xs text-slate-500">Issue items from stock to an installation. Stock and job material cost update together. Each issue is recorded to prevent accidental repeat deductions.</p>
+        <form class="grid grid-cols-2 gap-2" onsubmit="opsIssueJobMaterial(event)">
+          <select id="ops-material-job" required class="col-span-2 p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><option value="">Select job</option></select>
+          <select id="ops-material-item" required class="col-span-2 p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><option value="">Select stock item</option></select>
+          <input id="ops-material-qty" type="number" min="0.01" step="any" required placeholder="Quantity" class="p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white">
+          <button class="rounded-xl bg-navy text-amberbrand font-bold text-sm py-2.5">Issue to job</button>
+        </form><div id="ops-material-history" class="space-y-2 max-h-44 overflow-auto"></div>
+      </div>
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border dark:border-slate-800 p-4 sm:p-5 space-y-3">
+        <h3 class="font-black text-navy dark:text-white">Payment reconciliation & profit</h3>
+        <p class="text-xs text-slate-500">Compare recorded payment entries against job paid totals, outstanding balances and business costs. All amounts are in Nigerian naira (₦).</p>
+        <div id="ops-finance-summary" class="grid grid-cols-2 gap-2 text-xs"></div>
+        <div id="ops-reconcile-list" class="space-y-2 max-h-52 overflow-auto"></div>
+        <button type="button" onclick="opsExportFinanceCSV()" class="w-full rounded-xl border border-amberbrand text-navy dark:text-amberbrand font-bold text-xs py-2.5">Export finance report (CSV)</button>
+      </div>
+    </div>
+    <p class="text-[11px] text-slate-500">Operations Hub data is stored separately in this browser and does not overwrite existing MYNS SOLAR records. Include a full app backup regularly.</p>
+  </section>
+        <section id="tab-add" class="tab-panel hidden"><div class="rp">
+  <div class="rp-card rp"><b>Add with barcode</b><div class="flex gap-2"><button type="button" class="rp-btn" onclick="bcStart('add-cam',addScan)">📷 Scan new product</button><button type="button" class="rp-btn" onclick="bcStop()">Stop</button></div><div id="add-cam"></div>
+  <form onsubmit="event.preventDefault();bcBeep();addScan(this.firstElementChild.value);this.reset()"><input placeholder="Or type the barcode, then press Enter"></form><div id="add-new"></div></div>
+  <b class="text-xs">No barcode? Add it here</b><div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-navy/10 dark:border-slate-800 p-4 sm:p-5 h-fit">
+              <h2 class="text-base font-extrabold text-navy dark:text-white border-b border-slate-100 dark:border-slate-800 pb-3 mb-4">Add Inventory Item</h2>
+              <form id="inventory-form" onsubmit="handleAddInventory(event)" class="space-y-3">
+                <input id="inv-name" type="text" required placeholder="Item Name (e.g. 550W Panel)" class="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl dark:bg-slate-800 dark:text-white" />
+                <select id="inv-category" class="w-full px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 dark:text-white">
+                  <option value="Solar Panels">Solar Panels</option>
+                  <option value="Inverters">Inverters</option>
+                  <option value="Batteries">Batteries</option>
+                  <option value="Accessories">Accessories</option>
+                </select>
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="inv-qty" type="number" min="0" required placeholder="Qty" class="px-2.5 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl dark:bg-slate-800 dark:text-white" />
+                  <input id="inv-threshold" type="number" min="0" value="3" placeholder="Alert ≤" class="px-2.5 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl dark:bg-slate-800 dark:text-white" />
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="inv-buy" type="number" min="0" step="any" required oninput="updateInvProfitPreview()" placeholder="Buy Price (₦)" class="px-2.5 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl dark:bg-slate-800 dark:text-white" />
+                  <input id="inv-sell" type="number" min="0" step="any" required oninput="updateInvProfitPreview()" placeholder="Sell Price (₦)" class="px-2.5 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl dark:bg-slate-800 dark:text-white" />
+                </div>
+                <div id="inv-profit-preview" class="text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-2 rounded-xl border border-emerald-200 dark:border-emerald-800">Unit Profit: ₦0 (0.0%)</div>
+                <button type="submit" class="w-full py-2.5 text-sm font-bold bg-navy text-white rounded-xl cursor-pointer">+ Add to Stock</button>
+              </form>
+            </div>
+
+            </div></section>
         <section id="tab-reports" class="tab-panel hidden space-y-4">
           <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-navy/10 dark:border-slate-800 p-5 sm:p-6 space-y-5">
             <div class="border-b border-slate-100 dark:border-slate-800 pb-4 flex flex-wrap items-center justify-between gap-2">
@@ -1552,54 +1610,7 @@
     </div>
   </div>
 
-  <section id="tab-operations" class="tab-panel hidden space-y-5 p-4 sm:p-6 w-full max-w-7xl mx-auto">
-    <div class="rounded-2xl p-5 sm:p-7 text-white bg-gradient-to-br from-[#0b1b2d] via-[#17334b] to-[#243f56] border border-amberbrand/30 shadow-xl">
-      <div class="flex flex-wrap items-center justify-between gap-3"><div><p class="text-[10px] uppercase tracking-[.25em] text-amberbrand font-black">MYNS SOLAR • PREMIUM TOOLS</p><h2 class="text-2xl sm:text-3xl font-black mt-1">Operations Hub</h2><p class="text-xs text-slate-300 mt-2">Purchasing linked to inventory, supplier records, maintenance reminders and PV string checks.</p></div><span class="text-4xl text-amberbrand">✦</span></div>
-    </div>
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <div class="rounded-2xl p-4 bg-white dark:bg-slate-900 border dark:border-slate-800"><p class="text-xs text-slate-500">Suppliers</p><p id="ops-supplier-count" class="text-2xl font-black text-navy dark:text-white">0</p></div>
-      <div class="rounded-2xl p-4 bg-white dark:bg-slate-900 border dark:border-slate-800"><p class="text-xs text-slate-500">Purchase records</p><p id="ops-purchase-count" class="text-2xl font-black text-navy dark:text-white">0</p></div>
-      <div class="rounded-2xl p-4 bg-white dark:bg-slate-900 border dark:border-slate-800"><p class="text-xs text-slate-500">Purchases total</p><p id="ops-purchase-total" class="text-lg font-black text-navy dark:text-white">₦0</p></div>
-      <div class="rounded-2xl p-4 bg-white dark:bg-slate-900 border dark:border-slate-800"><p class="text-xs text-slate-500">Service reminders</p><p id="ops-reminder-count" class="text-2xl font-black text-navy dark:text-white">0</p></div>
-    </div>
-    <div class="grid lg:grid-cols-2 gap-4">
-      <div class="rounded-2xl bg-white dark:bg-slate-900 border dark:border-slate-800 p-4 sm:p-5 space-y-3">
-        <div><h3 class="font-black text-navy dark:text-white">Supplier directory</h3><p class="text-xs text-slate-500">Save supplier contact details for purchasing.</p></div>
-        <form id="ops-supplier-form" class="grid grid-cols-2 gap-2" onsubmit="opsAddSupplier(event)"><input id="ops-supplier-name" required placeholder="Supplier / company name" class="col-span-2 w-full p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><input id="ops-supplier-phone" placeholder="Phone / WhatsApp" class="w-full p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><input id="ops-supplier-location" placeholder="City / location" class="w-full p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><button class="col-span-2 rounded-xl bg-navy text-amberbrand font-bold text-sm py-2.5">+ Save supplier</button></form>
-        <div id="ops-supplier-list" class="space-y-2 max-h-56 overflow-auto"></div>
-      </div>
-      <div class="rounded-2xl bg-white dark:bg-slate-900 border dark:border-slate-800 p-4 sm:p-5 space-y-3">
-        <div><h3 class="font-black text-navy dark:text-white">Purchase register</h3><p class="text-xs text-slate-500">Record stock bought and its cost. This log does not change stock quantities automatically.</p></div>
-        <form id="ops-purchase-form" class="grid grid-cols-2 gap-2" onsubmit="opsAddPurchase(event)"><input id="ops-purchase-item" required placeholder="Item / description" class="col-span-2 p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><select id="ops-purchase-supplier" class="col-span-2 p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><option value="">Select supplier (optional)</option></select><input id="ops-purchase-qty" type="number" min="0.01" step="any" required placeholder="Quantity" class="p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><input id="ops-purchase-cost" type="number" min="0" step="any" required placeholder="Total cost (NGN ₦)" class="p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><input id="ops-purchase-date" type="date" required class="col-span-2 p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><button class="col-span-2 rounded-xl bg-navy text-amberbrand font-bold text-sm py-2.5">+ Record purchase</button></form>
-        <div id="ops-purchase-list" class="space-y-2 max-h-56 overflow-auto"></div>
-      </div>
-    </div>
-    <div class="grid lg:grid-cols-2 gap-4">
-      <div class="rounded-2xl bg-white dark:bg-slate-900 border dark:border-slate-800 p-4 sm:p-5 space-y-3"><h3 class="font-black text-navy dark:text-white">Installation service reminders</h3><p class="text-xs text-slate-500">Track follow-up visits and warranty service dates.</p><form class="grid grid-cols-2 gap-2" onsubmit="opsAddReminder(event)"><input id="ops-reminder-client" required placeholder="Customer name" class="col-span-2 p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><input id="ops-reminder-phone" placeholder="Phone" class="p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><input id="ops-reminder-date" type="date" required class="p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><input id="ops-reminder-note" placeholder="Service / inspection note" class="col-span-2 p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><button class="col-span-2 rounded-xl bg-navy text-amberbrand font-bold text-sm py-2.5">+ Add reminder</button></form><div id="ops-reminder-list" class="space-y-2 max-h-56 overflow-auto"></div></div>
-      <div class="rounded-2xl bg-white dark:bg-slate-900 border dark:border-slate-800 p-4 sm:p-5 space-y-3"><h3 class="font-black text-navy dark:text-white">PV string voltage checker</h3><p class="text-xs text-slate-500">Estimate cold-weather open-circuit voltage. Verify against the actual module and inverter datasheets before wiring.</p><div class="grid grid-cols-2 gap-2"><label class="text-xs text-slate-500">Panel Voc (V)<input id="ops-voc" type="number" step="any" placeholder="Voc (V)" class="mt-1 w-full p-2.5 rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"></label><label class="text-xs text-slate-500">Panels in series<input id="ops-series" type="number" min="1" placeholder="Panels in series" class="mt-1 w-full p-2.5 rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"></label><label class="text-xs text-slate-500">Voc temp coefficient (%/°C)<input id="ops-tempcoef" type="number" step="any" placeholder="Temp coeff (%/°C)" class="mt-1 w-full p-2.5 rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"></label><label class="text-xs text-slate-500">Lowest design temperature (°C)<input id="ops-temp" type="number" placeholder="Min temp (°C)" class="mt-1 w-full p-2.5 rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"></label><label class="text-xs text-slate-500 col-span-2">Inverter maximum PV voltage (V)<input id="ops-maxpv" type="number" placeholder="Max PV (V)" class="mt-1 w-full p-2.5 rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"></label></div><button onclick="opsCheckPV()" class="w-full rounded-xl bg-amberbrand text-navy font-black text-sm py-2.5">Check string voltage</button><div id="ops-pv-result" class="rounded-xl bg-slate-50 dark:bg-slate-800 p-3 text-sm text-slate-700 dark:text-slate-200">Enter your panel and inverter specifications.</div></div>
-    </div>
-    <div class="flex flex-wrap gap-2"><button onclick="opsExport()" class="px-4 py-2 rounded-xl border border-amberbrand text-navy dark:text-amberbrand text-xs font-bold">Export Operations Data (JSON)</button><button onclick="opsRender()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Refresh summaries</button></div>
-    <div class="grid lg:grid-cols-2 gap-4">
-      <div class="rounded-2xl bg-white dark:bg-slate-900 border dark:border-slate-800 p-4 sm:p-5 space-y-3">
-        <h3 class="font-black text-navy dark:text-white">Job materials issue</h3>
-        <p class="text-xs text-slate-500">Issue items from stock to an installation. Stock and job material cost update together. Each issue is recorded to prevent accidental repeat deductions.</p>
-        <form class="grid grid-cols-2 gap-2" onsubmit="opsIssueJobMaterial(event)">
-          <select id="ops-material-job" required class="col-span-2 p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><option value="">Select job</option></select>
-          <select id="ops-material-item" required class="col-span-2 p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><option value="">Select stock item</option></select>
-          <input id="ops-material-qty" type="number" min="0.01" step="any" required placeholder="Quantity" class="p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white">
-          <button class="rounded-xl bg-navy text-amberbrand font-bold text-sm py-2.5">Issue to job</button>
-        </form><div id="ops-material-history" class="space-y-2 max-h-44 overflow-auto"></div>
-      </div>
-      <div class="rounded-2xl bg-white dark:bg-slate-900 border dark:border-slate-800 p-4 sm:p-5 space-y-3">
-        <h3 class="font-black text-navy dark:text-white">Payment reconciliation & profit</h3>
-        <p class="text-xs text-slate-500">Compare recorded payment entries against job paid totals, outstanding balances and business costs. All amounts are in Nigerian naira (₦).</p>
-        <div id="ops-finance-summary" class="grid grid-cols-2 gap-2 text-xs"></div>
-        <div id="ops-reconcile-list" class="space-y-2 max-h-52 overflow-auto"></div>
-        <button type="button" onclick="opsExportFinanceCSV()" class="w-full rounded-xl border border-amberbrand text-navy dark:text-amberbrand font-bold text-xs py-2.5">Export finance report (CSV)</button>
-      </div>
-    </div>
-    <p class="text-[11px] text-slate-500">Operations Hub data is stored separately in this browser and does not overwrite existing MYNS SOLAR records. Include a full app backup regularly.</p>
-  </section>
+  
 
   <div id="print-area"></div>
   <div id="toast" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 bg-navy text-white px-4 py-2.5 rounded-xl shadow-xl border-l-4 border-amberbrand text-xs sm:text-sm font-semibold hidden z-[60] whitespace-nowrap"></div>
@@ -2131,6 +2142,7 @@
       if (tab === 'analytics') renderCharts();
       if (tab === 'operations') opsRender();
       if (tab === 'reports') renderReports();
+      if (tab === 'add') { const t = document.getElementById('header-page-title'); if (t) t.textContent = 'Add Product'; }
       if (tab === 'owed' || tab === 'daily') { const t = document.getElementById('header-page-title'); if (t) t.textContent = tab === 'owed' ? 'Who Owes Me' : 'Daily Summary'; tab === 'owed' ? owRender() : dyRender(); }
       if (tab === 'barcode') { const t = document.getElementById('header-page-title'); if (t) t.textContent = 'Barcode Scanner'; bcRender(); }
       if (tab === 'tickets') { const t = document.getElementById('header-page-title'); if (t) t.textContent = 'Tickets'; tkRender(); }
@@ -2472,29 +2484,29 @@
       document.querySelectorAll('.low-stock-badge').forEach(b => { b.textContent = low; b.classList.toggle('hidden', low === 0); });
       const el = document.getElementById('inventory-list');
       document.getElementById('no-inventory-msg').classList.toggle('hidden', inventory.length > 0);
-      el.innerHTML = inventory.map(i => {
-        const isLow = toNum(i.qty) <= toNum(i.threshold);
-        const profit = toNum(i.sellPrice) - toNum(i.buyPrice);
-        return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border ${isLow ? 'border-rose-300 bg-rose-50/40 dark:bg-rose-950/20' : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60'}">
-          <div>
-            <p class="text-sm font-bold text-navy dark:text-white">${escapeHtml(i.name)} ${isLow ? '<span class="text-[10px] bg-rose-500 text-white px-2 py-0.5 rounded-full ml-1">LOW</span>' : ''}</p>
-            <p class="text-[11px] text-slate-500">Buy: ${formatNaira(i.buyPrice)} • Sell: ${formatNaira(i.sellPrice)} • <span class="text-emerald-600 font-bold">Profit: ${formatNaira(profit)}</span></p>
-          </div>
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <button type="button" onclick="adjustStock('${i.id}',-1)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border font-bold cursor-pointer">−</button>
-            <span class="w-7 text-center text-sm font-black">${toNum(i.qty)}</span>
-            <button type="button" onclick="adjustStock('${i.id}',1)" class="w-7 h-7 rounded-lg bg-navy text-white font-bold cursor-pointer">+</button>
-            <button type="button" onclick="openSellGoodsModal('${i.id}')" ${toNum(i.qty) <= 0 ? 'disabled' : ''} class="px-2.5 py-1 text-xs font-bold bg-emerald-600 disabled:bg-slate-300 text-white rounded-lg cursor-pointer">Sell</button>
-            <button type="button" onclick="deleteInventory('${i.id}')" class="px-2 py-1 text-xs bg-rose-50 text-rose-700 rounded-lg cursor-pointer">Del</button>
-          </div>
-        </div>`;
-      }).join('');
+      const q = document.getElementById('inv-search').value.toLowerCase(), f = document.getElementById('inv-filter').value;
+      const isLow = i => toNum(i.qty) <= toNum(i.threshold);
+      const shown = inventory.filter(i => `${i.name} ${i.barcode || ''}`.toLowerCase().includes(q) && (!f || (f === 'low' ? isLow(i) : i.category === f)))
+        .sort((x, y) => String(x.category).localeCompare(String(y.category)) || String(x.name).localeCompare(String(y.name)));
+      const btn = 'px-3 py-2 text-xs font-bold rounded-lg border border-slate-300 dark:border-slate-600';
+      let cat = null;
+      el.innerHTML = shown.map(i => {
+        const head = i.category !== cat ? `<h4 class="text-xs font-black uppercase pt-2">${escapeHtml((cat = i.category) || 'Other')} (${shown.filter(x => x.category === cat).length})</h4>` : '';
+        const cell = (k, v) => `<div>${k}<b class="block text-sm">${v}</b></div>`;
+        return head + `<div class="rp-card">
+          <div class="flex justify-between gap-2"><b class="text-sm">${escapeHtml(i.name)}</b><span class="text-xs font-bold whitespace-nowrap ${isLow(i) ? 'text-rose-600' : 'text-emerald-600'}">${toNum(i.qty)} in stock${isLow(i) ? ' · LOW' : ''}</span></div>
+          <div class="text-[11px] text-slate-500">${escapeHtml(i.barcode || 'No barcode')}</div>
+          <div class="grid grid-cols-3 gap-2 text-[11px] my-2">${cell('Cost', formatNaira(i.buyPrice))}${cell('Selling', formatNaira(i.sellPrice))}${cell('Profit', formatNaira(toNum(i.sellPrice) - toNum(i.buyPrice)))}</div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="${btn}" onclick="ctAdd('${i.id}')">🛒 Add to cart</button>
+            <button type="button" class="${btn}" aria-label="Remove one" onclick="adjustStock('${i.id}',-1)">−</button>
+            <button type="button" class="${btn}" aria-label="Add one" onclick="adjustStock('${i.id}',1)">+</button>
+            <button type="button" class="${btn}" ${toNum(i.qty) <= 0 ? 'disabled' : ''} onclick="openSellGoodsModal('${i.id}')">Sell</button>
+            <button type="button" class="${btn} text-rose-600" onclick="deleteInventory('${i.id}')">Delete</button>
+          </div></div>`;
+      }).join('') || (inventory.length ? '<p class="text-xs">No matching products.</p>' : '');
     }
-    function handleAddInventory(e) {
-      e.preventDefault();
-      inventory.unshift({ id: 'inv-' + Date.now(), name: document.getElementById('inv-name').value.trim(), category: document.getElementById('inv-category').value, qty: Math.max(0, parseInt(document.getElementById('inv-qty').value, 10) || 0), threshold: Math.max(0, parseInt(document.getElementById('inv-threshold').value, 10) || 0), buyPrice: toNum(document.getElementById('inv-buy').value), sellPrice: toNum(document.getElementById('inv-sell').value) });
-      saveInventory(); e.target.reset(); updateInvProfitPreview(); refreshAll(); showToast('Added to stock!');
-    }
+
     function adjustStock(id, d) { const i = inventory.find(x => x.id === id); if (i) { i.qty = Math.max(0, toNum(i.qty) + d); saveInventory(); refreshAll(); } }
     function openSellGoodsModal(id) {
       const i = inventory.find(x => x.id === id); if (!i) return;
