@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>MYNS SOLAR — Premium Connected Business Suite</title>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -12,7 +12,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#1C1C1E" />
+  <meta name="theme-color" content="#121414" />
   <!-- Inline SVG App Icon / Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141414'/%3E%3Ccircle cx='38' cy='22' r='10' fill='%2334D399'/%3E%3Cpolygon points='12,44 22,28 46,28 38,44' fill='%23141414' stroke='%23FFFFFF' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M24 28L20 44M34 28L30 44M16 36H42' stroke='%2334D399' stroke-width='2'/%3E%3C/svg%3E" />
   <!-- Tailwind CSS -->
@@ -20,7 +20,7 @@
   <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script>
     window.tailwind = window.tailwind || {};
     tailwind.config = {
@@ -45,7 +45,7 @@
             }
           },
           fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif']
           }
         }
       }
@@ -221,7 +221,7 @@
   </script>
   <style>
     html, body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       background-color: #F4F4F2;
       color: #1C1C1E;
       -webkit-tap-highlight-color: transparent;
@@ -315,6 +315,7 @@
     @media print {
       body > *:not(#print-area) { display: none !important; }
       #print-area {
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
         display: block !important;
         background: #ffffff !important;
         color: #1C1C1E !important;
@@ -360,6 +361,89 @@
     html.dark #app-shell main [class*="rounded-2xl"],html.dark .rp-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 10px 28px rgba(0,0,0,.35)}
     #app-shell button{transition:transform .12s,filter .12s}
     #app-shell button:active{transform:scale(.97);filter:brightness(1.1)}
+
+    /* ===== Theme refresh: typography, palette, contrast ===== */
+    html, body, button, input, select, textarea { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+    html, body, button, input, select, textarea, table { font-variant-numeric: tabular-nums; }
+
+    /* Backgrounds */
+    html.dark, html.dark body, html.dark #app-shell, html.dark #login-screen, html.dark #lock-screen:not(.hidden),
+    html.dark #summary-menu-content { background: #121414 !important; }
+    html.dark #app-sidebar, html.dark .glass-header, html.dark .bottom-nav-glass { background: #171A19 !important; border-color: rgba(255,255,255,.08) !important; }
+
+    /* Cards */
+    html.dark [class*="dark:bg-slate-900"]:not(#summary-menu-content), html.dark [class*="dark:bg-slate-950"], html.dark .rp-card,
+    html.dark #app-shell [class*="from-navy"], html.dark #app-shell [class*="from-[#"] { background: #1C1F1E !important; border-color: rgba(255,255,255,.08) !important; }
+    html.dark [class*="dark:bg-slate-800"], html.dark .rp-total { background: #242826 !important; border-color: rgba(255,255,255,.08) !important; }
+    html.dark #app-shell .kpi-net { background: #162B23 !important; border: 1px solid #34D399 !important; border-top-width: 4px !important; }
+
+    /* Text and card labels */
+    html.dark body, html.dark #app-shell .text-white, html.dark .dark\:text-white, html.dark .dark\:text-slate-200 { color: #F3F4F6; }
+    html.dark input, html.dark select, html.dark textarea { color: #F3F4F6; }
+    #app-shell p.uppercase { letter-spacing: .06em; }
+    html.dark #app-shell p.uppercase { color: #9CA3AF !important; }
+
+    /* Semantic numbers */
+    html.dark .dark\:text-emerald-400, html.dark .dark\:text-orange-400,
+    html.dark #kpi-net-profit, html.dark #kpi-goods-profit, html.dark #kpi-expenses,
+    html.dark #kpi-summary-job-exp, html.dark #kpi-summary-biz-exp, html.dark #kpi-summary-total-exp { color: #34D399 !important; }
+    html.dark #kpi-gross-profit, html.dark .dark\:text-sky-400 { color: #38BDF8 !important; }
+    html.dark #kpi-balance, html.dark .dark\:text-rose-400 { color: #F87171 !important; }
+
+    /* Mint banner with dark charcoal text */
+    html #app-shell button.summary-banner.bg-navy { background: #34D399 !important; color: #0D1613 !important; }
+    html #app-shell button.summary-banner * { color: #0D1613 !important; }
+    html #app-shell button.summary-banner #summary-menu-icon,
+    html #app-shell button.summary-banner .w-7 { background: rgba(13,22,19,.15) !important; }
+    html #app-shell button.summary-banner #summary-menu-icon { border-radius: 9999px; padding: 6px 12px; white-space: nowrap; flex-shrink: 0; }
+
+    /* ===== Mobile layout, card spacing, bottom nav ===== */
+    #tab-dashboard .metric-card { padding: 16px; border-radius: 14px; min-width: 0; }
+    html.dark #tab-dashboard .metric-card, html.dark #app-shell main [class*="rounded-2xl"], html.dark .rp-card { border: 1px solid rgba(255,255,255,.06) !important; border-radius: 14px; }
+    html.dark #app-shell .metric-card.kpi-net { border: 1px solid #34D399 !important; }
+    .rp-card { padding: 16px; }
+    .metric-value { font-size: clamp(1.25rem, 4.5vw, 1.5rem); line-height: 1.25; white-space: nowrap; }
+
+    @media (max-width: 639px) {
+      #tab-dashboard .metric-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      #tab-dashboard .metric-grid > [class*="col-span-2"], #tab-dashboard .metric-grid > .metric-wide { grid-column: span 2; }
+      #summary-menu-content > div { padding-left: 10px; padding-right: 10px; }
+    }
+
+    .glass-header { padding-top: env(safe-area-inset-top); }
+    #lock-screen:not(.hidden) { padding-top: calc(28px + env(safe-area-inset-top)); }
+
+    @media (max-width: 1023px) {
+      #app-sidebar { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+      #app-shell main { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+    }
+    #app-shell nav.bottom-nav-glass, html.dark #app-shell nav.bottom-nav-glass {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(28,31,30,.92) !important;
+      -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255,255,255,.08) !important;
+    }
+    .mobile-nav-row { display: flex; height: 64px; }
+    #app-shell .mobile-nav-btn { flex: 1 1 0; min-width: 0; min-height: 48px; color: #9CA3AF !important; font-weight: 600; }
+    #app-shell .mobile-nav-btn .nav-pill { color: #9CA3AF; background: transparent; }
+    #app-shell .mobile-nav-btn.nav-active-mobile { color: #34D399 !important; font-weight: 800; }
+    #app-shell .mobile-nav-btn.nav-active-mobile .nav-pill { color: #34D399; background: rgba(52,211,153,.16); }
+
+    /* ===== Interactions (light and dark) ===== */
+    #tab-dashboard .metric-card[role="button"] { position: relative; cursor: pointer; user-select: none; transition: transform .15s ease, box-shadow .15s ease; }
+    #tab-dashboard .metric-card[role="button"]::after { content: "›"; position: absolute; top: 8px; right: 11px; font-size: 18px; line-height: 1; opacity: .45; }
+    #tab-dashboard .flex.metric-card[role="button"]::after { top: 2px; right: 7px; }
+    @media (hover: hover) { #tab-dashboard .metric-card[role="button"]:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,.18); } }
+    #tab-dashboard .metric-card[role="button"]:active { transform: scale(.97); }
+    #app-shell .metric-card:focus-visible, #app-shell .mobile-nav-btn:focus-visible { outline: 2px solid #34D399; outline-offset: 2px; }
+    .metric-value.value-changed { animation: valuePop .5s ease; }
+    @keyframes valuePop { 40% { opacity: .55; transform: translateY(-3px); } }
+    .tab-panel:not(.hidden) { animation: panelIn .25s ease; }
+    @keyframes panelIn { from { opacity: 0; } }
+    .mobile-nav-btn .nav-pill { transition: transform .2s ease, background-color .2s ease; }
+    #app-shell .mobile-nav-btn.nav-active-mobile .nav-pill { transform: translateY(-2px) scale(1.08); }
+    @media (prefers-reduced-motion: reduce) { .metric-value.value-changed, .tab-panel:not(.hidden) { animation: none; } #app-shell .metric-card, #app-shell .nav-pill { transition: none; } }
   </style>
   <link rel="manifest" href="./manifest.json" />
 </head>
@@ -663,7 +747,7 @@
 
           <!-- Collapsible Financial Summary Menu -->
           <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-navy/10 dark:border-slate-800 overflow-hidden">
-            <button type="button" onclick="toggleSummaryMenu()" class="w-full flex items-center justify-between px-4 py-3 bg-navy text-white text-left cursor-pointer hover:bg-navy-dark transition">
+            <button type="button" onclick="toggleSummaryMenu()" class="summary-banner w-full flex items-center justify-between px-4 py-3 bg-navy text-white text-left cursor-pointer hover:bg-navy-dark transition">
               <div class="flex items-center gap-2.5">
                 <div class="w-7 h-7 rounded-lg bg-amberbrand/20 text-amberbrand flex items-center justify-center">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
@@ -691,60 +775,61 @@
                 </div>
               </div>
               <!-- 5 Job KPI Cards -->
-              <div class="p-3 sm:p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
-                <div class="bg-white dark:bg-slate-950/60 rounded-xl p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800 border-t-4 border-t-slate-500">
+              <div class="metric-grid p-3 sm:p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
+                <div class="metric-card bg-white dark:bg-slate-950/60 rounded-xl p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800 border-t-4 border-t-slate-500">
                   <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Material Cost</p>
-                  <p id="kpi-material-cost" class="text-base sm:text-lg font-black text-slate-800 dark:text-white mt-1 break-words">₦0</p>
+                  <p id="kpi-material-cost" class="metric-value text-base sm:text-lg font-black text-slate-800 dark:text-white mt-1">₦0</p>
                   <p class="text-[10px] text-slate-400 mt-0.5">Sum of job materials</p>
                 </div>
-                <div class="bg-white dark:bg-slate-950/60 rounded-xl p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800 border-t-4 border-t-orange-500">
+                <div class="metric-card bg-white dark:bg-slate-950/60 rounded-xl p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800 border-t-4 border-t-orange-500">
                   <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Expenses</p>
-                  <p id="kpi-expenses" class="text-base sm:text-lg font-black text-orange-600 dark:text-orange-400 mt-1 break-words">₦0</p>
+                  <p id="kpi-expenses" class="metric-value text-base sm:text-lg font-black text-orange-600 dark:text-orange-400 mt-1">₦0</p>
                   <p id="kpi-expenses-sub" class="text-[10px] text-slate-400 mt-0.5">Job + business exp.</p>
                 </div>
-                <div class="bg-white dark:bg-slate-950/60 rounded-xl p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800 border-t-4 border-t-sky-600">
+                <div class="metric-card bg-white dark:bg-slate-950/60 rounded-xl p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800 border-t-4 border-t-sky-600">
                   <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Gross Profit</p>
-                  <p id="kpi-gross-profit" class="text-base sm:text-lg font-black text-sky-700 dark:text-sky-400 mt-1 break-words">₦0</p>
+                  <p id="kpi-gross-profit" class="metric-value text-base sm:text-lg font-black text-sky-700 dark:text-sky-400 mt-1">₦0</p>
                   <p class="text-[10px] text-slate-400 mt-0.5">Sale − Material Cost</p>
                 </div>
-                <div class="bg-cream dark:bg-amberbrand/10 rounded-xl p-3.5 shadow-sm border border-amberbrand/60 border-t-4 border-t-amberbrand">
+                <div class="metric-card kpi-net bg-cream dark:bg-amberbrand/10 rounded-xl p-3.5 shadow-sm border border-amberbrand/60 border-t-4 border-t-amberbrand">
                   <p class="text-[10px] font-bold uppercase tracking-wider text-navy/80 dark:text-amberbrand">Net Profit</p>
-                  <p id="kpi-net-profit" class="text-base sm:text-lg font-black text-navy dark:text-white mt-1 break-words">₦0</p>
+                  <p id="kpi-net-profit" class="metric-value text-base sm:text-lg font-black text-navy dark:text-white mt-1">₦0</p>
                   <p class="text-[10px] font-semibold text-amberbrand-dark dark:text-amberbrand/80 mt-0.5">After all expenses</p>
                 </div>
-                <div class="bg-white dark:bg-slate-950/60 rounded-xl p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800 border-t-4 border-t-rose-500 col-span-2 sm:col-span-1">
+                <div class="metric-card bg-white dark:bg-slate-950/60 rounded-xl p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800 border-t-4 border-t-rose-500 col-span-2 sm:col-span-1">
                   <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Pending Balances</p>
-                  <p id="kpi-balance" class="text-base sm:text-lg font-black text-rose-600 dark:text-rose-400 mt-1 break-words">₦0</p>
+                  <p id="kpi-balance" class="metric-value text-base sm:text-lg font-black text-rose-600 dark:text-rose-400 mt-1">₦0</p>
                   <p id="kpi-job-count" class="text-[10px] text-slate-400 mt-0.5">0 jobs recorded</p>
                 </div>
               </div>
 
               <!-- Goods-Sold Summary Strip -->
               <div class="px-3 sm:px-4 pb-3.5 border-t border-amberbrand/25 dark:border-slate-800">
-                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-3">
-                  <div class="bg-white dark:bg-slate-950/60 rounded-xl p-3 border border-emerald-200/80 dark:border-emerald-900/70">
+                <button type="button" onclick="openSalesEditor()" class="w-full mt-3 py-2.5 rounded-xl border border-amberbrand/60 text-xs font-bold text-amberbrand-dark dark:text-amberbrand cursor-pointer">✎ Edit / undo sales</button>
+                <div class="metric-grid grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-3">
+                  <div class="metric-card bg-white dark:bg-slate-950/60 rounded-xl p-3 border border-emerald-200/80 dark:border-emerald-900/70">
                     <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Goods Sold Revenue</p>
-                    <p id="kpi-goods-revenue" class="text-sm sm:text-base font-black text-navy dark:text-white mt-0.5">₦0</p>
+                    <p id="kpi-goods-revenue" class="metric-value text-sm sm:text-base font-black text-navy dark:text-white mt-0.5">₦0</p>
                     <p id="kpi-goods-count" class="text-[10px] text-slate-400">0 units sold</p>
                   </div>
-                  <div class="bg-white dark:bg-slate-950/60 rounded-xl p-3 border border-slate-200/80 dark:border-slate-800">
+                  <div class="metric-card bg-white dark:bg-slate-950/60 rounded-xl p-3 border border-slate-200/80 dark:border-slate-800">
                     <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Goods Sold COGS</p>
-                    <p id="kpi-goods-cogs" class="text-sm sm:text-base font-black text-slate-700 dark:text-slate-200 mt-0.5">₦0</p>
+                    <p id="kpi-goods-cogs" class="metric-value text-sm sm:text-base font-black text-slate-700 dark:text-slate-200 mt-0.5">₦0</p>
                     <p class="text-[10px] text-slate-400">Buy price of sold goods</p>
                   </div>
-                  <div class="bg-emerald-50/70 dark:bg-emerald-950/40 rounded-xl p-3 border border-emerald-300/80 dark:border-emerald-800/70">
+                  <div class="metric-card bg-emerald-50/70 dark:bg-emerald-950/40 rounded-xl p-3 border border-emerald-300/80 dark:border-emerald-800/70">
                     <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">Goods Sold Profit</p>
-                    <p id="kpi-goods-profit" class="text-sm sm:text-base font-black text-emerald-700 dark:text-emerald-400 mt-0.5">₦0</p>
+                    <p id="kpi-goods-profit" class="metric-value text-sm sm:text-base font-black text-emerald-700 dark:text-emerald-400 mt-0.5">₦0</p>
                     <p class="text-[10px] text-emerald-700/80 dark:text-emerald-400/80">Strictly goods sold</p>
                   </div>
-                  <div class="bg-white dark:bg-slate-950/60 rounded-xl p-3 border border-emerald-200/80 dark:border-emerald-900/70">
+                  <div class="metric-card bg-white dark:bg-slate-950/60 rounded-xl p-3 border border-emerald-200/80 dark:border-emerald-900/70">
                     <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Goods Margin</p>
-                    <p id="kpi-goods-margin" class="text-sm sm:text-base font-black text-navy dark:text-white mt-0.5">0.0%</p>
+                    <p id="kpi-goods-margin" class="metric-value text-sm sm:text-base font-black text-navy dark:text-white mt-0.5">0.0%</p>
                     <p class="text-[10px] text-slate-400">Profit ÷ Revenue</p>
                   </div>
-                  <div class="bg-white dark:bg-slate-950/60 rounded-xl p-3 border border-dashed border-amberbrand/70 dark:border-amberbrand/40 col-span-2 sm:col-span-1">
+                  <div class="metric-card bg-white dark:bg-slate-950/60 rounded-xl p-3 border border-dashed border-amberbrand/70 dark:border-amberbrand/40 col-span-2 sm:col-span-1">
                     <p class="text-[10px] font-bold uppercase tracking-wider text-amberbrand-dark dark:text-amberbrand">Unsold Stock Value</p>
-                    <p id="kpi-unsold-stock" class="text-sm sm:text-base font-black text-navy dark:text-white mt-0.5">₦0</p>
+                    <p id="kpi-unsold-stock" class="metric-value text-sm sm:text-base font-black text-navy dark:text-white mt-0.5">₦0</p>
                     <p class="text-[10px] text-slate-400">Not in earnings</p>
                   </div>
                 </div>
@@ -757,20 +842,20 @@
                     <p class="text-[11px] font-extrabold uppercase tracking-wider text-orange-700 dark:text-orange-400">Expenses Breakdown</p>
                     <button type="button" onclick="switchTab('expenses')" class="text-[11px] font-bold text-navy dark:text-amberbrand bg-white dark:bg-slate-800 hover:bg-cream border border-amberbrand/50 px-2.5 py-1 rounded-lg cursor-pointer transition">Manage Expenses →</button>
                   </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    <div class="bg-white dark:bg-slate-950/60 rounded-xl p-3 border border-orange-200/80 dark:border-orange-900/60">
+                  <div class="metric-grid grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div class="metric-card bg-white dark:bg-slate-950/60 rounded-xl p-3 border border-orange-200/80 dark:border-orange-900/60">
                       <p class="text-[10px] font-bold uppercase tracking-wider text-orange-700 dark:text-orange-400">Job Expenses</p>
-                      <p id="kpi-summary-job-exp" class="text-sm sm:text-base font-black text-navy dark:text-white mt-0.5">₦0</p>
+                      <p id="kpi-summary-job-exp" class="metric-value text-sm sm:text-base font-black text-navy dark:text-white mt-0.5">₦0</p>
                       <p class="text-[10px] text-slate-400">Transport, labor &amp; misc</p>
                     </div>
-                    <div class="bg-white dark:bg-slate-950/60 rounded-xl p-3 border border-orange-200/80 dark:border-orange-900/60">
+                    <div class="metric-card bg-white dark:bg-slate-950/60 rounded-xl p-3 border border-orange-200/80 dark:border-orange-900/60">
                       <p class="text-[10px] font-bold uppercase tracking-wider text-orange-700 dark:text-orange-400">Business Expenses</p>
-                      <p id="kpi-summary-biz-exp" class="text-sm sm:text-base font-black text-navy dark:text-white mt-0.5">₦0</p>
+                      <p id="kpi-summary-biz-exp" class="metric-value text-sm sm:text-base font-black text-navy dark:text-white mt-0.5">₦0</p>
                       <p id="kpi-summary-biz-exp-count" class="text-[10px] text-slate-400">0 entries recorded</p>
                     </div>
-                    <div class="bg-orange-50/70 dark:bg-orange-950/30 rounded-xl p-3 border border-orange-300/80 dark:border-orange-800/70">
+                    <div class="metric-card metric-wide bg-orange-50/70 dark:bg-orange-950/30 rounded-xl p-3 border border-orange-300/80 dark:border-orange-800/70">
                       <p class="text-[10px] font-bold uppercase tracking-wider text-orange-800 dark:text-orange-300">Combined Total</p>
-                      <p id="kpi-summary-total-exp" class="text-sm sm:text-base font-black text-orange-700 dark:text-orange-400 mt-0.5">₦0</p>
+                      <p id="kpi-summary-total-exp" class="metric-value text-sm sm:text-base font-black text-orange-700 dark:text-orange-400 mt-0.5">₦0</p>
                       <p class="text-[10px] text-orange-700/80 dark:text-orange-400/80">Deducted from Gross Profit</p>
                     </div>
                   </div>
@@ -781,32 +866,32 @@
           </div>
 
           <!-- Executive KPI Summary Row -->
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-            <div class="bg-white dark:bg-slate-900 rounded-xl px-4 py-3 border border-navy/10 dark:border-slate-800 flex items-center justify-between">
+          <div class="metric-grid grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <div class="metric-card bg-white dark:bg-slate-900 rounded-xl px-4 py-3 border border-navy/10 dark:border-slate-800 flex items-center justify-between">
               <div>
                 <p class="text-[10px] font-bold uppercase text-slate-400">Collection Rate</p>
-                <p id="exec-collection-rate" class="text-base font-black text-navy dark:text-white">0%</p>
+                <p id="exec-collection-rate" class="metric-value text-base font-black text-navy dark:text-white">0%</p>
               </div>
               <span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-full">Paid</span>
             </div>
-            <div class="bg-white dark:bg-slate-900 rounded-xl px-4 py-3 border border-navy/10 dark:border-slate-800 flex items-center justify-between">
+            <div class="metric-card bg-white dark:bg-slate-900 rounded-xl px-4 py-3 border border-navy/10 dark:border-slate-800 flex items-center justify-between">
               <div>
                 <p class="text-[10px] font-bold uppercase text-slate-400">Avg Job Margin</p>
-                <p id="exec-avg-margin" class="text-base font-black text-navy dark:text-white">0.0%</p>
+                <p id="exec-avg-margin" class="metric-value text-base font-black text-navy dark:text-white">0.0%</p>
               </div>
               <span class="text-[11px] font-bold text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/50 px-2 py-0.5 rounded-full">Gross</span>
             </div>
-            <div class="bg-white dark:bg-slate-900 rounded-xl px-4 py-3 border border-navy/10 dark:border-slate-800 flex items-center justify-between">
+            <div class="metric-card bg-white dark:bg-slate-900 rounded-xl px-4 py-3 border border-navy/10 dark:border-slate-800 flex items-center justify-between">
               <div>
                 <p class="text-[10px] font-bold uppercase text-slate-400">Active Jobs</p>
-                <p id="exec-active-jobs" class="text-base font-black text-navy dark:text-white">0</p>
+                <p id="exec-active-jobs" class="metric-value text-base font-black text-navy dark:text-white">0</p>
               </div>
               <span class="text-[11px] font-bold text-amberbrand-dark dark:text-amberbrand bg-cream dark:bg-slate-800 px-2 py-0.5 rounded-full">Pipeline</span>
             </div>
-            <div class="bg-white dark:bg-slate-900 rounded-xl px-4 py-3 border border-navy/10 dark:border-slate-800 flex items-center justify-between">
+            <div class="metric-card bg-white dark:bg-slate-900 rounded-xl px-4 py-3 border border-navy/10 dark:border-slate-800 flex items-center justify-between">
               <div>
                 <p class="text-[10px] font-bold uppercase text-slate-400">Low Stock Alerts</p>
-                <p id="exec-low-stock" class="text-base font-black text-rose-600 dark:text-rose-400">0</p>
+                <p id="exec-low-stock" class="metric-value text-base font-black text-rose-600 dark:text-rose-400">0</p>
               </div>
               <span class="text-[11px] font-bold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/50 px-2 py-0.5 rounded-full">Stock</span>
             </div>
@@ -1085,7 +1170,8 @@
                   <h3 class="text-sm font-extrabold text-navy dark:text-white">Goods Sold Ledger</h3>
                   <span id="goods-ledger-profit" class="text-xs font-black text-emerald-700 dark:text-emerald-400">Profit: ₦0</span>
                 </div>
-                <div id="goods-sales-list" class="space-y-2"></div>
+                <button type="button" onclick="openSalesEditor()" class="w-full py-2.5 rounded-xl border border-amberbrand/60 text-xs font-bold text-amberbrand-dark dark:text-amberbrand cursor-pointer">✎ Edit / undo sales</button>
+            <div id="goods-sales-list" class="space-y-2"></div>
                 <p id="no-goods-sales-msg" class="hidden text-xs text-slate-400 text-center py-4">No goods sold yet.</p>
               </div>
             </div>
@@ -1437,7 +1523,7 @@
 
       <!-- Mobile Bottom Navigation -->
       <nav class="lg:hidden bottom-nav-glass fixed bottom-0 inset-x-0 z-30 border-t border-slate-200 shadow-lg">
-        <div class="grid grid-cols-5 h-16 max-w-md mx-auto">
+        <div class="mobile-nav-row max-w-md mx-auto">
           <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="mobile-nav-btn nav-active-mobile flex flex-col items-center justify-center gap-0.5 text-[10px] text-slate-500 cursor-pointer"><span class="nav-pill p-1.5 rounded-xl"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg></span>Dashboard</button>
           <button type="button" data-tab="quote" onclick="switchTab('quote')" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] text-slate-500 cursor-pointer"><span class="nav-pill p-1.5 rounded-xl"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></span>Quote</button>
           <button type="button" data-tab="customers" onclick="switchTab('customers')" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] text-slate-500 cursor-pointer"><span class="nav-pill p-1.5 rounded-xl"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg></span>Customers</button>
@@ -2631,62 +2717,148 @@
       const balance = Math.max(0, grandTotal - paid);
       return { docType, quoteNo, issueDate, dueDate, clientName, clientPhone, clientAddress, items, subtotal, discount, vatPct, vatAmount, grandTotal, paid, balance, businessPhone, bankName, accountName, accountNo, notes };
     }
-    function renderInvoicePreview() {
-      const d = getBuilderData();
-      const rows = d.items.map(i => `<tr class="border-b border-slate-100"><td class="py-2 text-xs font-medium">${escapeHtml(i.desc)}</td><td class="py-2 text-xs text-center">${i.qty}</td><td class="py-2 text-xs text-right">${formatNaira(i.price)}</td><td class="py-2 text-xs text-right font-bold">${formatNaira(i.qty * i.price)}</td></tr>`).join('');
-      document.getElementById('live-invoice-preview').innerHTML = `
-        <div class="bg-navy text-white p-4 flex justify-between items-start border-b-4 border-amberbrand">
-          <div><h3 class="text-lg font-black">MYNS <span class="text-amberbrand">SOLAR</span></h3><p class="text-[10px] text-slate-300">Kano, Nigeria${d.businessPhone ? ` • Tel: ${escapeHtml(d.businessPhone)}` : ''}</p></div>
-          <div class="text-right"><span class="px-2.5 py-0.5 rounded-full bg-amberbrand text-navy-dark text-[10px] font-black uppercase">${escapeHtml(d.docType)}</span><p class="text-sm font-black mt-1">${escapeHtml(d.quoteNo)}</p></div>
-        </div>
-        <div class="p-4 space-y-3 text-navy">
-          <div class="bg-cream/60 rounded-xl p-3 text-xs flex justify-between gap-2">
-            <div><strong class="text-sm block">${escapeHtml(d.clientName)}</strong><span>${escapeHtml(d.clientPhone)}</span>${d.clientAddress ? `<span class="block text-slate-500">${escapeHtml(d.clientAddress)}</span>` : ''}</div>
-            <div class="text-right"><span>Issued: ${escapeHtml(d.issueDate)}</span>${d.dueDate ? `<span class="block text-slate-500">Due: ${escapeHtml(d.dueDate)}</span>` : ''}</div>
-          </div>
-          <table class="w-full text-left"><thead><tr class="border-b-2 border-navy text-[10px] uppercase"><th>Item</th><th class="text-center">Qty</th><th class="text-right">Unit</th><th class="text-right">Total</th></tr></thead><tbody>${rows}</tbody></table>
-          <div class="flex justify-end">
-            <div class="w-64 space-y-1 text-xs">
-              <div class="flex justify-between text-slate-600"><span>Subtotal:</span><span>${formatNaira(d.subtotal)}</span></div>
-              ${d.discount > 0 ? `<div class="flex justify-between text-emerald-700 font-semibold"><span>Discount:</span><span>-${formatNaira(d.discount)}</span></div>` : ''}
-              ${d.vatPct > 0 ? `<div class="flex justify-between text-slate-600"><span>VAT (${d.vatPct}%):</span><span>${formatNaira(d.vatAmount)}</span></div>` : ''}
-              <div class="flex justify-between font-black text-sm border-t-2 border-navy pt-1"><span>Total:</span><span>${formatNaira(d.grandTotal)}</span></div>
-              ${d.paid > 0 ? `<div class="flex justify-between text-emerald-700 font-semibold"><span>Deposit Paid:</span><span>-${formatNaira(d.paid)}</span></div>` : ''}
-              <div class="flex justify-between font-black text-rose-600 bg-rose-50 px-2 py-1 rounded-lg"><span>Balance Due:</span><span>${formatNaira(d.balance)}</span></div>
-            </div>
-          </div>
-          ${(d.bankName || d.accountNo) ? `<div class="bg-cream/70 p-2.5 rounded-xl text-[11px] font-bold">${escapeHtml(d.bankName)} • ${escapeHtml(d.accountName)} • ${escapeHtml(d.accountNo)}</div>` : ''}
-          <p class="text-[10px] text-slate-500">${escapeHtml(d.notes)}</p>
-        </div>`;
-    }
-    async function generateQuoteCanvasBlob(d) {
-      return new Promise(resolve => {
-        const W = 1080, lineH = 44, baseH = 740, H = Math.max(1050, baseH + d.items.length * lineH);
-        const c = document.createElement('canvas'); c.width = W; c.height = H;
-        const ctx = c.getContext('2d');
+    function drawQuoteReceipt(d) {
+      const W = 1080, M = 64, R = W - M, FONT = '"Plus Jakarta Sans",system-ui,sans-serif';
+      const INK = '#0D1613', MINT = '#34D399', GREEN = '#047857', GREY = '#64748B', LINE = '#E2E8F0', SOFT = '#F4F7F6';
+      const c = document.createElement('canvas'); c.width = W; c.height = 10;
+      let ctx = c.getContext('2d');
+      const font = (size, weight) => { ctx.font = `${weight} ${size}px ${FONT}`; };
+      const box = (x, y, w, h, fill, r = 20) => { ctx.fillStyle = fill; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); ctx.fill(); };
+      // text that shrinks to fit maxW
+      const text = (s, x, y, size, weight, color, align = 'left', maxW = W - 2 * M) => {
+        font(size, weight); while (ctx.measureText(s).width > maxW && size > 14) font(--size, weight);
+        ctx.fillStyle = color; ctx.textAlign = align; ctx.fillText(s, x, y, maxW); ctx.textAlign = 'left';
+      };
+      const wrap = (s, maxW, size, weight) => {
+        font(size, weight); const out = [];
+        String(s || '').split('\n').forEach(part => {
+          let line = '';
+          part.split(/\s+/).filter(Boolean).forEach(word => {
+            if (line && ctx.measureText(line + ' ' + word).width > maxW) { out.push(line); line = ''; }
+            line = line ? line + ' ' + word : word;
+            while (ctx.measureText(line).width > maxW && line.length > 1) { let n = line.length - 1; while (n > 1 && ctx.measureText(line.slice(0, n)).width > maxW) n--; out.push(line.slice(0, n)); line = line.slice(n); }
+          });
+          if (line) out.push(line);
+        });
+        return out;
+      };
+      const full = d.grandTotal > 0 && d.balance < 0.5, part = !full && d.paid > 0;
+      const status = full ? ['PAID IN FULL', '#D1FAE5', GREEN] : part ? ['PART PAYMENT', '#FEF3C7', '#92400E'] : ['AWAITING PAYMENT', '#FEE2E2', '#B91C1C'];
+
+      const paint = H => {
         ctx.fillStyle = '#FFF'; ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = '#1C1C1E'; ctx.fillRect(0, 0, W, 190);
-        ctx.fillStyle = '#34D399'; ctx.fillRect(0, 190, W, 12);
-        ctx.fillStyle = '#FFF'; ctx.font = '900 44px Inter,sans-serif'; ctx.fillText('MYNS SOLAR', 60, 96);
-        ctx.font = '600 20px Inter,sans-serif'; ctx.fillStyle = '#CBD5E1';
-        ctx.fillText(`Kano, Nigeria${d.businessPhone ? `  •  Tel: ${d.businessPhone}` : ''}`, 60, 134);
-        ctx.textAlign = 'right'; ctx.fillStyle = '#FFF'; ctx.font = '800 28px Inter,sans-serif'; ctx.fillText(`${d.docType.toUpperCase()} ${d.quoteNo}`, W - 60, 105);
-        let y = 375;
-        ctx.font = '600 24px Inter,sans-serif'; ctx.fillStyle = '#1C1C1E';
-        d.items.forEach(i => { ctx.fillText(`${i.qty}x ${i.desc}`, 60, y); ctx.textAlign = 'right'; ctx.fillText(formatNaira(i.qty * i.price), W - 60, y); ctx.textAlign = 'left'; y += lineH; });
-        y += 24;
-        ctx.font = '600 24px Inter,sans-serif'; ctx.fillStyle = '#475569';
-        ctx.fillText('Subtotal:', 60, y); ctx.textAlign = 'right'; ctx.fillText(formatNaira(d.subtotal), W - 60, y); ctx.textAlign = 'left'; y += 38;
-        if (d.discount > 0) { ctx.fillStyle = '#059669'; ctx.fillText('Discount:', 60, y); ctx.textAlign = 'right'; ctx.fillText(`-${formatNaira(d.discount)}`, W - 60, y); ctx.textAlign = 'left'; y += 38; }
-        if (d.vatPct > 0) { ctx.fillStyle = '#475569'; ctx.fillText(`VAT (${d.vatPct}%):`, 60, y); ctx.textAlign = 'right'; ctx.fillText(formatNaira(d.vatAmount), W - 60, y); ctx.textAlign = 'left'; y += 38; }
-        ctx.fillStyle = '#1C1C1E'; ctx.font = '900 34px Inter,sans-serif'; ctx.fillText(`Grand Total: ${formatNaira(d.grandTotal)}`, 60, y + 18);
-        ctx.fillStyle = '#E11D48'; ctx.fillText(`Balance Due: ${formatNaira(d.balance)}`, 60, y + 72);
-        if (d.bankName || d.accountNo) {
-          ctx.fillStyle = '#1C1C1E'; ctx.font = '700 22px Inter,sans-serif';
-          ctx.fillText(`Bank: ${d.bankName} • ${d.accountName} • ${d.accountNo}`, 60, y + 135);
+        // header
+        const g = ctx.createLinearGradient(0, 0, W, 260); g.addColorStop(0, INK); g.addColorStop(1, '#17392D');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, 260);
+        ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, 260); ctx.clip(); ctx.strokeStyle = 'rgba(52,211,153,.14)'; ctx.lineWidth = 2;
+        for (let r = 80; r <= 440; r += 60) { ctx.beginPath(); ctx.arc(W - 40, -20, r, 0, Math.PI * 2); ctx.stroke(); }
+        ctx.restore();
+        ctx.fillStyle = MINT; ctx.fillRect(0, 260, W, 10);
+        box(M, 70, 92, 92, MINT, 24);
+        ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(M + 46, 116, 17, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.lineCap = 'round';
+        for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; ctx.beginPath(); ctx.moveTo(M + 46 + 26 * Math.cos(a), 116 + 26 * Math.sin(a)); ctx.lineTo(M + 46 + 33 * Math.cos(a), 116 + 33 * Math.sin(a)); ctx.stroke(); }
+        text('MYNS SOLAR', M + 116, 112, 44, 800, '#FFF', 'left', 430);
+        text('Kano, Nigeria', M + 116, 150, 22, 500, '#A7F3D0');
+        if (d.businessPhone) text(`Tel: ${d.businessPhone}`, M + 116, 184, 22, 500, '#A7F3D0', 'left', 430);
+        text(String(d.docType).toUpperCase(), R, 108, 38, 800, MINT, 'right', 330);
+        text(d.quoteNo, R, 152, 28, 700, '#FFF', 'right', 330);
+        font(19, 800); const chipW = ctx.measureText(status[0]).width + 40;
+        box(R - chipW, 180, chipW, 42, status[1], 21); text(status[0], R - chipW / 2, 208, 19, 800, status[2], 'center');
+
+        // client and dates
+        let y = 310;
+        const name = wrap(d.clientName, 520, 32, 800), addr = wrap(d.clientAddress, 520, 22, 500);
+        const cardH = Math.max(170, 80 + name.length * 40 + (d.clientPhone ? 34 : 0) + addr.length * 30);
+        box(M, y, W - 2 * M, cardH, SOFT);
+        text('PREPARED FOR', M + 30, y + 44, 18, 800, GREEN);
+        let cy = y + 88;
+        name.forEach(l => { text(l, M + 30, cy, 32, 800, INK); cy += 40; });
+        if (d.clientPhone) { text(d.clientPhone, M + 30, cy, 22, 600, '#334155', 'left', 520); cy += 32; }
+        addr.forEach(l => { text(l, M + 30, cy, 22, 500, GREY); cy += 30; });
+        text('ISSUE DATE', R - 30, y + 44, 18, 800, GREY, 'right'); text(d.issueDate, R - 30, y + 78, 26, 700, INK, 'right', 260);
+        if (d.dueDate) { text('DUE DATE', R - 30, y + 116, 18, 800, GREY, 'right'); text(d.dueDate, R - 30, y + 150, 26, 700, INK, 'right', 260); }
+        y += cardH + 34;
+
+        // items
+        box(M, y, W - 2 * M, 58, INK, 14);
+        const head = (s, x, a) => text(s, x, y + 37, 18, 800, '#FFF', a);
+        head('DESCRIPTION', M + 24); head('QTY', 590, 'center'); head('UNIT PRICE', 810, 'right'); head('AMOUNT', R - 24, 'right');
+        y += 58;
+        if (!d.items.length) { text('No items added yet', W / 2, y + 52, 22, 500, GREY, 'center'); y += 84; }
+        d.items.forEach((it, n) => {
+          const lines = wrap(it.desc || 'Item', 460, 23, 600), h = Math.max(1, lines.length) * 32 + 36;
+          if (n % 2) { ctx.fillStyle = SOFT; ctx.fillRect(M, y, W - 2 * M, h); }
+          lines.forEach((l, k) => text(l, M + 24, y + 42 + k * 32, 23, 600, INK));
+          text(String(it.qty), 590, y + 42, 23, 600, GREY, 'center', 70);
+          text(formatNaira(it.price), 810, y + 42, 23, 500, GREY, 'right', 180);
+          text(formatNaira(it.qty * it.price), R - 24, y + 42, 23, 800, INK, 'right', 180);
+          y += h; ctx.fillStyle = LINE; ctx.fillRect(M, y, W - 2 * M, 1);
+        });
+
+        // totals
+        y += 50;
+        const row = (label, value, color = '#334155') => { text(label, 560, y, 24, 500, GREY); text(value, R - 24, y, 24, 700, color, 'right', 280); y += 44; };
+        row('Subtotal', formatNaira(d.subtotal));
+        if (d.discount > 0) row('Discount', `-${formatNaira(d.discount)}`, GREEN);
+        if (d.vatPct > 0) row(`VAT (${d.vatPct}%)`, formatNaira(d.vatAmount));
+        ctx.fillStyle = INK; ctx.fillRect(560, y - 20, R - 560, 3); y += 28;
+        text('Grand Total', 560, y, 28, 800, INK); text(formatNaira(d.grandTotal), R - 24, y, 34, 800, INK, 'right', 260); y += 50;
+        if (d.paid > 0) row('Deposit Paid', `-${formatNaira(d.paid)}`, GREEN);
+        y += 6;
+        box(M, y, W - 2 * M, 112, full ? MINT : INK);
+        text(full ? 'FULLY PAID' : 'BALANCE DUE', M + 34, y + 68, 26, 800, full ? INK : '#FFF');
+        text(formatNaira(d.balance), R - 34, y + 76, 52, 800, full ? INK : MINT, 'right', 600);
+        y += 146;
+
+        // bank details
+        if (d.bankName || d.accountName || d.accountNo) {
+          box(M, y, W - 2 * M, 150, '#ECFDF5');
+          text('PAYMENT DETAILS', M + 30, y + 44, 18, 800, GREEN);
+          text(d.bankName, M + 30, y + 88, 28, 800, INK, 'left', 460); text(d.accountName, M + 30, y + 124, 22, 500, GREY, 'left', 460);
+          text(d.accountNo, R - 30, y + 106, 44, 800, INK, 'right', 400);
+          y += 184;
         }
-        c.toBlob(b => resolve(b), 'image/png', 1);
-      });
+        const notes = wrap(d.notes, W - 2 * M, 21, 500);
+        if (notes.length) {
+          text('NOTES', M, y + 20, 18, 800, GREEN); y += 58;
+          notes.forEach(l => { text(l, M, y, 21, 500, GREY); y += 32; });
+        }
+
+        // signature and footer
+        y += 90; ctx.fillStyle = '#94A3B8'; ctx.fillRect(R - 320, y, 320, 2);
+        text('Authorised Signature', R - 160, y + 32, 19, 600, GREY, 'center');
+        text('Thank you!', M, y + 4, 40, 800, GREEN); text('We appreciate your business.', M, y + 36, 21, 500, GREY);
+        y += 80;
+        ctx.fillStyle = INK; ctx.fillRect(0, y, W, 84);
+        text('MYNS SOLAR  •  Kano, Nigeria', W / 2, y + 52, 21, 700, '#A7F3D0', 'center');
+        y += 84;
+        // torn receipt edge
+        ctx.fillStyle = INK;
+        ctx.beginPath(); ctx.moveTo(0, y); for (let x = 0; x < W; x += 36) { ctx.lineTo(x + 18, y + 18); ctx.lineTo(x + 36, y); } ctx.closePath(); ctx.fill();
+        return y + 24;
+      };
+      const H = Math.ceil(paint(10));
+      c.height = H; ctx = c.getContext('2d'); paint(H);
+      return c;
+    }
+    let quotePreviewTimer;
+    function updateQuotePreviewImage() {
+      const d = getBuilderData(), box = document.getElementById('live-invoice-preview');
+      let img = box.querySelector('img');
+      if (!img) { box.innerHTML = '<img style="display:block;width:100%;height:auto">'; img = box.firstChild; }
+      img.alt = `${d.docType} ${d.quoteNo} for ${d.clientName}. Total ${formatNaira(d.grandTotal)}, balance ${formatNaira(d.balance)}`;
+      img.src = drawQuoteReceipt(d).toDataURL('image/png');
+      return img;
+    }
+    function renderInvoicePreview() {
+      clearTimeout(quotePreviewTimer);
+      quotePreviewTimer = setTimeout(updateQuotePreviewImage, 150);
+    }
+    document.fonts?.addEventListener('loadingdone', () => { if (document.getElementById('live-invoice-preview')?.firstChild) renderInvoicePreview(); });
+    async function generateQuoteCanvasBlob(d) {
+      try { await Promise.all([500, 600, 700, 800].map(w => document.fonts.load(`${w} 24px "Plus Jakarta Sans"`, '₦A'))); } catch {}
+      return new Promise(resolve => drawQuoteReceipt(d).toBlob(resolve, 'image/png'));
     }
     async function downloadQuotePNG() {
       const d = getBuilderData(), b = await generateQuoteCanvasBlob(d);
@@ -2703,7 +2875,12 @@
       const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `${d.quoteNo}.png`; a.click();
       window.open(`https://wa.me/${normalizePhoneNG(d.clientPhone)}?text=${encodeURIComponent(cap)}`, '_blank', 'noopener,noreferrer');
     }
-    function printBuilderInvoice() { document.getElementById('print-area').innerHTML = document.getElementById('live-invoice-preview').innerHTML; window.print(); }
+    async function printBuilderInvoice() {
+      const img = updateQuotePreviewImage(), area = document.getElementById('print-area');
+      area.innerHTML = `<img src="${img.src}" style="display:block;margin:0 auto;max-width:100%;max-height:270mm">`;
+      try { await area.firstChild.decode(); } catch {}
+      window.print();
+    }
     function saveBuilderQuoteToJobs() {
       const d = getBuilderData(); if (d.grandTotal <= 0) return showToast('Add items first.');
       if (jobs.some(x => x.quoteNo === d.quoteNo)) return showToast(`${d.quoteNo} is already saved. Edit that job or change the number.`);
@@ -2982,6 +3159,110 @@
       }
     });
   </script>
+<script>
+/* Shrink a metric figure only if it would overflow its card */
+(() => {
+  const fit = el => { el.style.fontSize = ''; if (!el.clientWidth) return; let size = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth && size > 12) el.style.fontSize = (size -= 0.5) + 'px'; };
+  const all = () => document.querySelectorAll('.metric-value').forEach(fit);
+  const ro = new ResizeObserver(entries => entries.forEach(e => fit(e.target)));
+  document.querySelectorAll('.metric-value').forEach(el => { ro.observe(el);
+    new MutationObserver(() => fit(el)).observe(el, { childList: true, characterData: true, subtree: true }); });
+  window.addEventListener('resize', all);
+  document.fonts?.ready.then(all);
+})();
+</script>
+<script>
+/* Tap a summary card to open its section; pulse changed figures; light haptics */
+(() => {
+  const targets = { 'material-cost':'reports', 'expenses':'expenses', 'gross-profit':'reports', 'net-profit':'reports', 'balance':'owed',
+    'goods-revenue':'reports', 'goods-cogs':'reports', 'goods-profit':'reports', 'goods-margin':'reports', 'unsold-stock':'inventory',
+    'summary-job-exp':'reports', 'summary-biz-exp':'expenses', 'summary-total-exp':'expenses',
+    'collection-rate':'owed', 'avg-margin':'reports', 'low-stock':'inventory' };
+  const buzz = () => navigator.userActivation?.hasBeenActive !== false && navigator.vibrate?.(10);
+  document.querySelectorAll('#tab-dashboard .metric-value').forEach(el => {
+    const tab = targets[el.id.replace(/^(kpi|exec)-/, '')], card = el.closest('.metric-card');
+    let last = el.textContent;
+    new MutationObserver(() => { if (el.textContent === last) return; last = el.textContent;
+      el.classList.remove('value-changed'); void el.offsetWidth; el.classList.add('value-changed'); }).observe(el, { childList: true, characterData: true, subtree: true });
+    if (!tab || !card) return;
+    card.setAttribute('role', 'button'); card.tabIndex = 0;
+    const open = () => { buzz(); switchTab(tab); };
+    card.addEventListener('click', open);
+    card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  });
+  document.querySelectorAll('.mobile-nav-btn').forEach(b => b.addEventListener('click', buzz));
+})();
+</script>
+<div id="sales-edit-modal" class="fixed inset-0 bg-black/70 z-40 hidden items-end sm:items-center justify-center p-3" role="dialog" aria-modal="true" aria-labelledby="sales-edit-title">
+  <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-lg flex flex-col border border-slate-200 dark:border-slate-800" style="max-height:85vh">
+    <div class="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-800">
+      <h3 id="sales-edit-title" class="font-extrabold text-base">Edit Sales Records</h3>
+      <button type="button" onclick="closeSalesEditor()" aria-label="Close" class="text-2xl leading-none px-2">&times;</button>
+    </div>
+    <div class="px-4 pt-3 rp"><input id="sales-edit-search" type="search" placeholder="Search item or customer" oninput="renderSalesEditor()"></div>
+    <div id="sales-edit-list" class="p-4 space-y-2 overflow-y-auto"></div>
+  </div>
+</div>
+<script>
+/* Correct or undo a mistaken goods sale: stock, profit and payments follow */
+let salesEditing = null;
+const salesModal = () => document.getElementById('sales-edit-modal');
+function openSalesEditor() { salesEditing = null; document.getElementById('sales-edit-search').value = ''; renderSalesEditor(); salesModal().classList.remove('hidden'); salesModal().classList.add('flex'); }
+function closeSalesEditor() { salesModal().classList.add('hidden'); salesModal().classList.remove('flex'); }
+function renderSalesEditor() {
+  const q = document.getElementById('sales-edit-search').value.toLowerCase();
+  const rows = goodsSales.map((g, n) => [g, n]).filter(([g]) => `${g.itemName} ${g.customer}`.toLowerCase().includes(q));
+  document.getElementById('sales-edit-list').innerHTML = rows.map(([g, n]) => salesEditing === g
+    ? `<form class="rp-card rp text-xs" onsubmit="saveSaleEdit(event,${n})"><b>${escapeHtml(g.itemName)}</b>
+        <label>Quantity<input name="qty" type="number" min="1" step="1" required value="${toNum(g.qty)}"></label>
+        <label>Selling price each (₦)<input name="price" type="number" min="0" step="any" required value="${toNum(g.sellPrice)}"></label>
+        <label>Customer<input name="customer" type="text" value="${escapeHtml(g.customer)}"></label>
+        <div class="flex gap-2"><button type="submit" class="rp-btn">Save changes</button><button type="button" class="rp-btn" onclick="salesEditing=null;renderSalesEditor()">Cancel</button></div></form>`
+    : `<div class="rp-card text-xs"><b>${escapeHtml(g.itemName)} ×${toNum(g.qty)}</b>
+        <div>${escapeHtml(g.date)} · ${escapeHtml(g.customer)}</div>
+        <div>Sold at ${formatNaira(g.sellPrice)} each · Profit ${formatNaira(g.qty * (g.sellPrice - g.buyPrice))}</div>
+        <div class="flex gap-2 mt-2"><button type="button" class="rp-btn" onclick="salesEditing=goodsSales[${n}];renderSalesEditor()">Edit</button><button type="button" class="rp-btn" style="background:#B91C1C!important;color:#fff!important" onclick="undoSale(${n})">Undo sale</button></div></div>`
+  ).join('') || '<p class="text-xs text-slate-400">No sales found.</p>';
+}
+/* Keep an invoice's payments in line with its new total */
+function changeSale(sale, change) {
+  if (!sale.saleNo) { change(); return; }
+  const before = ctLines(sale.saleNo), wasPaid = ctDue(sale.saleNo) < 0.01;
+  let paid = before.reduce((s, g) => s + toNum(g.paid), 0);
+  const pays = before.flatMap(g => g.pays || []).map(p => ({ ...p }));
+  change();
+  const lines = ctLines(sale.saleNo);
+  if (!lines.length) return;
+  const total = ctTotal(lines);
+  paid = wasPaid ? total : Math.min(paid, total);
+  let diff = paid - pays.reduce((s, p) => s + toNum(p.amount), 0);
+  if (diff > 0 && pays.length) pays[pays.length - 1].amount = toNum(pays[pays.length - 1].amount) + diff;
+  while (diff < 0 && pays.length) { const p = pays[pays.length - 1], cut = Math.min(toNum(p.amount), -diff); p.amount = toNum(p.amount) - cut; diff += cut; if (!p.amount) pays.pop(); }
+  lines.forEach((g, i) => { g.paid = i ? 0 : paid; if (i) delete g.pays; else g.pays = pays; });
+}
+function afterSaleChange(msg) {
+  salesEditing = null; saveInventory(); saveGoodsSales(); refreshAll(); renderSalesEditor();
+  try { ctRender(); } catch {}
+  showToast(msg);
+}
+function saveSaleEdit(e, n) {
+  e.preventDefault();
+  const g = goodsSales[n], f = e.target.elements, qty = Math.max(1, parseInt(f.qty.value, 10) || 1), price = Math.max(0, toNum(f.price.value));
+  const item = inventory.find(i => i.name === g.itemName), extra = qty - toNum(g.qty);
+  if (item && extra > toNum(item.qty)) return showToast('Not enough stock for that quantity.');
+  changeSale(g, () => { if (item) item.qty = toNum(item.qty) - extra; g.qty = qty; g.sellPrice = price; g.customer = f.customer.value.trim() || 'Walk-in Buyer'; });
+  afterSaleChange(item || !extra ? 'Sale updated' : 'Sale updated. Item not in inventory, so stock is unchanged.');
+}
+function undoSale(n) {
+  const g = goodsSales[n], item = inventory.find(i => i.name === g.itemName);
+  openConfirmModal('Undo this sale?', `${g.itemName} ×${g.qty}. The record is removed${item ? ' and the stock goes back to inventory' : ''}.`, () => {
+    if (!goodsSales.includes(g)) return;
+    changeSale(g, () => { if (item) item.qty = toNum(item.qty) + toNum(g.qty); goodsSales.splice(goodsSales.indexOf(g), 1); });
+    afterSaleChange(item ? 'Sale undone and stock returned' : 'Sale removed. Item not in inventory, so stock is unchanged.');
+  });
+}
+</script>
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>
