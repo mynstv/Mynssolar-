@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MYNS SOLAR — Premium Connected Business Suite</title>
+  <title>MYNS SOLAR — Business Suite & Quote Studio</title>
   <!-- PWA & Mobile Web App Meta Tags -->
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -44,78 +44,6 @@
         }
       }
     };
-
-    // Premium Operations Hub: isolated storage keys preserve legacy business data.
-    const OPS_SUPPLIERS_KEY='myns_ops_suppliers_v1', OPS_PURCHASES_KEY='myns_ops_purchases_v1', OPS_REMINDERS_KEY='myns_ops_reminders_v1';
-    const opsRead=(k)=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch{return []}};
-    const opsWrite=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-    const opsEsc=(v)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const opsNaira=(v)=>'₦'+Number(v||0).toLocaleString('en-NG',{maximumFractionDigits:2});
-    function opsRender(){
-      const suppliers=opsRead(OPS_SUPPLIERS_KEY), purchases=opsRead(OPS_PURCHASES_KEY), reminders=opsRead(OPS_REMINDERS_KEY);
-      const el=(id)=>document.getElementById(id);
-      if(!el('tab-operations'))return;
-      el('ops-supplier-count').textContent=suppliers.length;el('ops-purchase-count').textContent=purchases.length;el('ops-purchase-total').textContent=opsNaira(purchases.reduce((a,x)=>a+Number(x.cost||0),0));el('ops-reminder-count').textContent=reminders.filter(x=>x.date>=new Date().toISOString().slice(0,10)).length;
-      el('ops-supplier-list').innerHTML=suppliers.length?suppliers.map(x=>`<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs flex justify-between gap-2"><div><b>${opsEsc(x.name)}</b><div class="text-slate-500">${opsEsc(x.phone)} ${opsEsc(x.location)}</div></div><button onclick="opsDelete('supplier','${x.id}')" class="text-rose-500 font-bold">Remove</button></div>`).join(''):'<p class="text-xs text-slate-400">No suppliers saved yet.</p>';
-      el('ops-purchase-list').innerHTML=purchases.slice().reverse().slice(0,12).map(x=>`<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs flex justify-between gap-2"><div><b>${opsEsc(x.item)}</b><div class="text-slate-500">${opsEsc(x.date)} · Qty ${opsEsc(x.qty)} · ${opsEsc(x.supplier||'No supplier')} · ${x.stockPosted?'Added to stock':'Not posted'}</div></div><b>${opsNaira(x.cost)}</b></div>`).join('')||'<p class="text-xs text-slate-400">No purchases recorded yet.</p>';
-      const sel=el('ops-purchase-supplier'), selected=sel.value;sel.innerHTML='<option value="">Select supplier (optional)</option>'+suppliers.map(x=>`<option value="${opsEsc(x.name)}">${opsEsc(x.name)}</option>`).join('');sel.value=selected;
-      el('ops-reminder-list').innerHTML=reminders.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>`<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs flex justify-between gap-2"><div><b>${opsEsc(x.client)}</b><div class="text-slate-500">${opsEsc(x.date)} · ${opsEsc(x.note)} · ${opsEsc(x.phone)}</div></div><button onclick="opsDelete('reminder','${x.id}')" class="text-rose-500 font-bold">Done</button></div>`).join('')||'<p class="text-xs text-slate-400">No service reminders yet.</p>';
-      opsRenderJobMaterialsAndFinance();
-    }
-    const OPS_MATERIAL_ISSUES_KEY='myns_ops_job_material_issues_v1';
-    const opsFmt=(v)=>'₦'+Number(v||0).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2});
-    function opsRenderJobMaterialsAndFinance(){
-      const jobSel=document.getElementById('ops-material-job'),itemSel=document.getElementById('ops-material-item'); if(!jobSel||!itemSel)return;
-      const jv=jobSel.value,iv=itemSel.value;
-      jobSel.innerHTML='<option value="">Select job</option>'+jobs.map(j=>`<option value="${opsEsc(j.id)}">${opsEsc(j.quoteNo)} — ${opsEsc(j.client)}</option>`).join(''); if(jobs.some(j=>j.id===jv))jobSel.value=jv;
-      itemSel.innerHTML='<option value="">Select stock item</option>'+inventory.map(i=>`<option value="${opsEsc(i.id)}">${opsEsc(i.name)} (stock: ${Number(i.qty)||0})</option>`).join(''); if(inventory.some(i=>i.id===iv))itemSel.value=iv;
-      const issues=opsRead(OPS_MATERIAL_ISSUES_KEY);
-      const hist=document.getElementById('ops-material-history'); hist.innerHTML=issues.slice().reverse().slice(0,10).map(x=>`<div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 text-xs"><b>${opsEsc(x.itemName)}</b> · ${opsEsc(x.qty)} issued to ${opsEsc(x.quoteNo)} · ${opsFmt(x.cost)}</div>`).join('')||'<p class="text-xs text-slate-400">No materials issued yet.</p>';
-      const totalSales=jobs.reduce((a,j)=>a+toNum(j.salePrice),0),collected=jobs.reduce((a,j)=>a+toNum(j.paid),0),receivable=jobs.reduce((a,j)=>a+Math.max(0,toNum(j.salePrice)-toNum(j.paid)),0),materials=jobs.reduce((a,j)=>a+toNum(j.materialCost),0),jobExp=jobs.reduce((a,j)=>a+toNum(j.jobExpense),0),bizExp=expenses.reduce((a,e)=>a+toNum(e.amount),0),net=totalSales-materials-jobExp-bizExp;
-      document.getElementById('ops-finance-summary').innerHTML=[['Sales value',totalSales],['Payments received',collected],['Outstanding',receivable],['Material cost',materials],['Expenses',jobExp+bizExp],['Estimated net profit',net]].map(([k,v])=>`<div class="rounded-xl bg-slate-50 dark:bg-slate-800 p-3"><div class="text-slate-500">${k}</div><b class="block mt-1 ${k==='Estimated net profit'?(v<0?'text-rose-600':'text-emerald-600'):''}">${opsFmt(v)}</b></div>`).join('');
-      const mismatches=jobs.map(j=>{const sum=(j.payments||[]).reduce((a,p)=>a+toNum(p.amount),0);return {j,sum,diff:sum-toNum(j.paid)}}).filter(x=>Math.abs(x.diff)>0.01);
-      document.getElementById('ops-reconcile-list').innerHTML=mismatches.map(x=>`<div class="p-2.5 rounded-lg bg-amber-50 dark:bg-slate-800 text-xs"><b>${opsEsc(x.j.quoteNo)} — ${opsEsc(x.j.client)}</b><div>Payment entries: ${opsFmt(x.sum)} · Job paid total: ${opsFmt(x.j.paid)} · Difference: ${opsFmt(x.diff)}</div><button type="button" onclick="opsReconcileJob('${opsEsc(x.j.id)}')" class="mt-1 text-amber-700 dark:text-amberbrand font-bold">Set paid total to payment entries</button></div>`).join('')||'<p class="text-xs text-emerald-600">All job payment entries match their recorded paid totals.</p>';
-    }
-    function opsIssueJobMaterial(e){e.preventDefault();const j=jobs.find(x=>x.id===document.getElementById('ops-material-job').value),i=inventory.find(x=>x.id===document.getElementById('ops-material-item').value),qty=Number(document.getElementById('ops-material-qty').value);if(!j||!i||!(qty>0)){showToast('Select a job, stock item and valid quantity.');return;}if(qty>toNum(i.qty)){showToast('Insufficient stock. Available: '+i.qty);return;}if(!confirm(`Issue ${qty} × ${i.name} to ${j.quoteNo}? Stock will decrease and job material cost will increase by ${opsFmt(qty*toNum(i.buyPrice))}.`))return;i.qty=toNum(i.qty)-qty;const cost=qty*toNum(i.buyPrice);j.materialCost=toNum(j.materialCost)+cost;j.materialsUsed=j.materialsUsed||[];j.materialsUsed.push({inventoryItemId:i.id,name:i.name,qty,unitCost:toNum(i.buyPrice),cost,date:new Date().toISOString().slice(0,10)});saveInventory();saveJobs();const a=opsRead(OPS_MATERIAL_ISSUES_KEY);a.push({id:Date.now().toString(),jobId:j.id,quoteNo:j.quoteNo,itemId:i.id,itemName:i.name,qty,cost,date:new Date().toISOString().slice(0,10)});opsWrite(OPS_MATERIAL_ISSUES_KEY,a);document.getElementById('ops-material-qty').value='';refreshAll();opsRender();showToast('Materials issued; stock and job cost updated.');}
-    function opsReconcileJob(id){const j=jobs.find(x=>x.id===id);if(!j)return;const sum=(j.payments||[]).reduce((a,p)=>a+toNum(p.amount),0);if(!confirm(`Set ${j.quoteNo} paid total to ${opsFmt(sum)} based on its payment entries?`))return;j.paid=sum;if(sum>=toNum(j.salePrice)&&toNum(j.salePrice)>0)j.status='Completed';saveJobs();refreshAll();opsRender();showToast('Payment totals reconciled.');}
-    function opsExportFinanceCSV(){const rows=[['Quote','Client','Sale (NGN)','Paid (NGN)','Balance (NGN)','Material cost (NGN)','Job expenses (NGN)','Payment entries (NGN)'],...jobs.map(j=>[j.quoteNo,j.client,toNum(j.salePrice),toNum(j.paid),Math.max(0,toNum(j.salePrice)-toNum(j.paid)),toNum(j.materialCost),toNum(j.jobExpense),(j.payments||[]).reduce((a,p)=>a+toNum(p.amount),0)])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='MYNS_SOLAR_Finance_NGN.csv';a.click();}
-    function opsAddSupplier(e){e.preventDefault();const a=opsRead(OPS_SUPPLIERS_KEY);a.push({id:Date.now().toString(),name:document.getElementById('ops-supplier-name').value.trim(),phone:document.getElementById('ops-supplier-phone').value.trim(),location:document.getElementById('ops-supplier-location').value.trim()});opsWrite(OPS_SUPPLIERS_KEY,a);e.target.reset();opsRender();showToast('Supplier saved');}
-    function opsAddPurchase(e){
-      e.preventDefault();
-      const itemName=document.getElementById('ops-purchase-item').value.trim();
-      const qty=Number(document.getElementById('ops-purchase-qty').value);
-      const cost=Number(document.getElementById('ops-purchase-cost').value);
-      const supplier=document.getElementById('ops-purchase-supplier').value;
-      const date=document.getElementById('ops-purchase-date').value;
-      if(!itemName||!Number.isFinite(qty)||qty<1||!Number.isFinite(cost)||cost<0){showToast('Enter a valid item, whole-number quantity and cost.');return;}
-      // Link purchasing to the existing inventory store. Exact-name matching avoids
-      // accidentally merging different panel, battery or inverter models.
-      const key=itemName.toLocaleLowerCase().replace(/\s+/g,' ').trim();
-      let stockItem=inventory.find(x=>String(x.name||'').toLocaleLowerCase().replace(/\s+/g,' ').trim()===key);
-      const unitCost=cost/qty;
-      if(stockItem){
-        const oldQty=toNum(stockItem.qty), newQty=oldQty+qty;
-        stockItem.buyPrice=newQty>0?((oldQty*toNum(stockItem.buyPrice))+(qty*unitCost))/newQty:unitCost;
-        stockItem.qty=newQty;
-      }else{
-        stockItem={id:'inv-purchase-'+Date.now(),name:itemName,category:'Accessories',qty,threshold:0,buyPrice:unitCost,sellPrice:0};
-        inventory.unshift(stockItem);
-      }
-      saveInventory();
-      const purchases=opsRead(OPS_PURCHASES_KEY);
-      purchases.push({id:Date.now().toString(),item:itemName,inventoryItemId:stockItem.id,supplier,qty,cost,unitCost,date,stockPosted:true});
-      opsWrite(OPS_PURCHASES_KEY,purchases);
-      e.target.reset();
-      const today=new Date().toISOString().slice(0,10);document.getElementById('ops-purchase-date').value=today;
-      opsRender();refreshAll();
-      showToast(`Purchase saved; ${qty} ${itemName} added to inventory.`);
-    }
-    function opsAddReminder(e){e.preventDefault();const a=opsRead(OPS_REMINDERS_KEY);a.push({id:Date.now().toString(),client:document.getElementById('ops-reminder-client').value.trim(),phone:document.getElementById('ops-reminder-phone').value.trim(),date:document.getElementById('ops-reminder-date').value,note:document.getElementById('ops-reminder-note').value.trim()});opsWrite(OPS_REMINDERS_KEY,a);e.target.reset();opsRender();showToast('Service reminder saved');}
-    function opsDelete(type,id){const key=type==='supplier'?OPS_SUPPLIERS_KEY:OPS_REMINDERS_KEY;if(!confirm('Remove this '+type+' record?'))return;opsWrite(key,opsRead(key).filter(x=>x.id!==id));opsRender();}
-    function opsCheckPV(){const voc=Number(document.getElementById('ops-voc').value),n=Number(document.getElementById('ops-series').value),coef=Number(document.getElementById('ops-tempcoef').value),t=Number(document.getElementById('ops-temp').value),max=Number(document.getElementById('ops-maxpv').value);if(!(voc>0&&n>0&&max>0)){alert('Enter valid positive panel and inverter values.');return;}const corrected=voc*(1+(coef/100)*(t-25)),string=corrected*n,ok=string<max;document.getElementById('ops-pv-result').innerHTML=`<b>Estimated cold-corrected Voc per panel:</b> ${corrected.toFixed(2)} V<br><b>String Voc (${n} in series):</b> ${string.toFixed(1)} V<br><b>Inverter PV maximum:</b> ${max} V<br><span class="font-black ${ok?'text-emerald-600':'text-rose-600'}">${ok?'Below stated maximum — verify all datasheet limits.':'EXCEEDS inverter maximum — do not connect this string.'}</span><p class="mt-2 text-[11px]">This is a screening estimate only. Use the panel manufacturer's exact temperature coefficient, site minimum temperature, tolerances and inverter limits. Also check MPPT operating range and maximum input current.</p>`;}
-    function opsExport(){const data={exportedAt:new Date().toISOString(),suppliers:opsRead(OPS_SUPPLIERS_KEY),purchases:opsRead(OPS_PURCHASES_KEY),serviceReminders:opsRead(OPS_REMINDERS_KEY)};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='myns-operations-backup.json';a.click();URL.revokeObjectURL(url);}
-    window.addEventListener('DOMContentLoaded',()=>{const d=new Date().toISOString().slice(0,10);['ops-purchase-date','ops-reminder-date'].forEach(id=>{const e=document.getElementById(id);if(e&&!e.value)e.value=d;});});
-
   </script>
   <style>
     html, body {
@@ -451,9 +379,6 @@
           <button type="button" data-tab="calculator" onclick="switchTab('calculator')" title="Sizing Calculator" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10 transition cursor-pointer">
             <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
             <span class="sidebar-label truncate">Sizing Calc</span>
-          </button>
-          <button type="button" data-tab="operations" onclick="switchTab('operations')" title="Operations Hub" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10 transition cursor-pointer">
-            <span class="text-amberbrand text-lg">✦</span><span class="sidebar-label truncate">Operations Hub</span>
           </button>
           <button type="button" data-tab="reports" onclick="switchTab('reports')" title="Backup & Settings" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10 transition cursor-pointer">
             <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -1111,37 +1036,6 @@
               </div>
             </div>
 
-            <div class="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-3">
-              <h3 class="text-sm font-extrabold text-navy dark:text-white">HTTPS PWA Companion Files (manifest.json &amp; sw.js)</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Host these two files alongside <code class="font-mono">myns_solar_suite.html</code> over HTTPS for native browser install prompts.</p>
-              <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                <div class="space-y-1.5">
-                  <div class="flex items-center justify-between"><span class="text-[11px] font-bold text-navy dark:text-amberbrand">manifest.json</span><button type="button" onclick="copyCompanionSnippet('manifest')" class="text-[11px] font-bold text-navy dark:text-white bg-cream dark:bg-slate-800 px-2.5 py-1 rounded-lg cursor-pointer">Copy</button></div>
-                  <pre id="pwa-manifest-snippet" class="text-[11px] font-mono bg-slate-950 text-emerald-300 p-3 rounded-xl overflow-x-auto">{
-  "name": "MYNS SOLAR — Business Suite & Quote Studio",
-  "short_name": "MYNS SOLAR",
-  "start_url": "./myns_solar_suite.html",
-  "display": "standalone",
-  "background_color": "#1F3A52",
-  "theme_color": "#1F3A52",
-  "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
-  ]
-}</pre>
-                </div>
-                <div class="space-y-1.5">
-                  <div class="flex items-center justify-between"><span class="text-[11px] font-bold text-navy dark:text-amberbrand">sw.js</span><button type="button" onclick="copyCompanionSnippet('sw')" class="text-[11px] font-bold text-navy dark:text-white bg-cream dark:bg-slate-800 px-2.5 py-1 rounded-lg cursor-pointer">Copy</button></div>
-                  <pre id="pwa-sw-snippet" class="text-[11px] font-mono bg-slate-950 text-sky-300 p-3 rounded-xl overflow-x-auto">const CACHE = 'myns-solar-v1';
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./myns_solar_suite.html', './manifest.json'])));
-});
-self.addEventListener('fetch', e => {
-  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
-});</pre>
-                </div>
-              </div>
-            </div>
           </div>
 
           <!-- Security Card: 4-Digit PIN & Biometrics (WebAuthn) -->
@@ -1413,55 +1307,6 @@ self.addEventListener('fetch', e => {
     </div>
   </div>
 
-  <section id="tab-operations" class="tab-panel hidden space-y-5 p-4 sm:p-6 w-full max-w-7xl mx-auto">
-    <div class="rounded-2xl p-5 sm:p-7 text-white bg-gradient-to-br from-[#0b1b2d] via-[#17334b] to-[#243f56] border border-amberbrand/30 shadow-xl">
-      <div class="flex flex-wrap items-center justify-between gap-3"><div><p class="text-[10px] uppercase tracking-[.25em] text-amberbrand font-black">MYNS SOLAR • PREMIUM TOOLS</p><h2 class="text-2xl sm:text-3xl font-black mt-1">Operations Hub</h2><p class="text-xs text-slate-300 mt-2">Purchasing linked to inventory, supplier records, maintenance reminders and PV string checks.</p></div><span class="text-4xl text-amberbrand">✦</span></div>
-    </div>
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <div class="rounded-2xl p-4 bg-white dark:bg-slate-900 border dark:border-slate-800"><p class="text-xs text-slate-500">Suppliers</p><p id="ops-supplier-count" class="text-2xl font-black text-navy dark:text-white">0</p></div>
-      <div class="rounded-2xl p-4 bg-white dark:bg-slate-900 border dark:border-slate-800"><p class="text-xs text-slate-500">Purchase records</p><p id="ops-purchase-count" class="text-2xl font-black text-navy dark:text-white">0</p></div>
-      <div class="rounded-2xl p-4 bg-white dark:bg-slate-900 border dark:border-slate-800"><p class="text-xs text-slate-500">Purchases total</p><p id="ops-purchase-total" class="text-lg font-black text-navy dark:text-white">₦0</p></div>
-      <div class="rounded-2xl p-4 bg-white dark:bg-slate-900 border dark:border-slate-800"><p class="text-xs text-slate-500">Service reminders</p><p id="ops-reminder-count" class="text-2xl font-black text-navy dark:text-white">0</p></div>
-    </div>
-    <div class="grid lg:grid-cols-2 gap-4">
-      <div class="rounded-2xl bg-white dark:bg-slate-900 border dark:border-slate-800 p-4 sm:p-5 space-y-3">
-        <div><h3 class="font-black text-navy dark:text-white">Supplier directory</h3><p class="text-xs text-slate-500">Save supplier contact details for purchasing.</p></div>
-        <form id="ops-supplier-form" class="grid grid-cols-2 gap-2" onsubmit="opsAddSupplier(event)"><input id="ops-supplier-name" required placeholder="Supplier / company name" class="col-span-2 w-full p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><input id="ops-supplier-phone" placeholder="Phone / WhatsApp" class="w-full p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><input id="ops-supplier-location" placeholder="City / location" class="w-full p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><button class="col-span-2 rounded-xl bg-navy text-amberbrand font-bold text-sm py-2.5">+ Save supplier</button></form>
-        <div id="ops-supplier-list" class="space-y-2 max-h-56 overflow-auto"></div>
-      </div>
-      <div class="rounded-2xl bg-white dark:bg-slate-900 border dark:border-slate-800 p-4 sm:p-5 space-y-3">
-        <div><h3 class="font-black text-navy dark:text-white">Purchase register</h3><p class="text-xs text-slate-500">Record stock bought and its cost. This log does not change stock quantities automatically.</p></div>
-        <form id="ops-purchase-form" class="grid grid-cols-2 gap-2" onsubmit="opsAddPurchase(event)"><input id="ops-purchase-item" required placeholder="Item / description" class="col-span-2 p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><select id="ops-purchase-supplier" class="col-span-2 p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><option value="">Select supplier (optional)</option></select><input id="ops-purchase-qty" type="number" min="0.01" step="any" required placeholder="Quantity" class="p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><input id="ops-purchase-cost" type="number" min="0" step="any" required placeholder="Total cost (NGN ₦)" class="p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><input id="ops-purchase-date" type="date" required class="col-span-2 p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><button class="col-span-2 rounded-xl bg-navy text-amberbrand font-bold text-sm py-2.5">+ Record purchase</button></form>
-        <div id="ops-purchase-list" class="space-y-2 max-h-56 overflow-auto"></div>
-      </div>
-    </div>
-    <div class="grid lg:grid-cols-2 gap-4">
-      <div class="rounded-2xl bg-white dark:bg-slate-900 border dark:border-slate-800 p-4 sm:p-5 space-y-3"><h3 class="font-black text-navy dark:text-white">Installation service reminders</h3><p class="text-xs text-slate-500">Track follow-up visits and warranty service dates.</p><form class="grid grid-cols-2 gap-2" onsubmit="opsAddReminder(event)"><input id="ops-reminder-client" required placeholder="Customer name" class="col-span-2 p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><input id="ops-reminder-phone" placeholder="Phone" class="p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><input id="ops-reminder-date" type="date" required class="p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><input id="ops-reminder-note" placeholder="Service / inspection note" class="col-span-2 p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><button class="col-span-2 rounded-xl bg-navy text-amberbrand font-bold text-sm py-2.5">+ Add reminder</button></form><div id="ops-reminder-list" class="space-y-2 max-h-56 overflow-auto"></div></div>
-      <div class="rounded-2xl bg-white dark:bg-slate-900 border dark:border-slate-800 p-4 sm:p-5 space-y-3"><h3 class="font-black text-navy dark:text-white">PV string voltage checker</h3><p class="text-xs text-slate-500">Estimate cold-weather open-circuit voltage. Verify against the actual module and inverter datasheets before wiring.</p><div class="grid grid-cols-2 gap-2"><label class="text-xs text-slate-500">Panel Voc (V)<input id="ops-voc" type="number" step="any" value="49" class="mt-1 w-full p-2.5 rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"></label><label class="text-xs text-slate-500">Panels in series<input id="ops-series" type="number" min="1" value="8" class="mt-1 w-full p-2.5 rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"></label><label class="text-xs text-slate-500">Voc temp coefficient (%/°C)<input id="ops-tempcoef" type="number" step="any" value="-0.28" class="mt-1 w-full p-2.5 rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"></label><label class="text-xs text-slate-500">Lowest design temperature (°C)<input id="ops-temp" type="number" value="5" class="mt-1 w-full p-2.5 rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"></label><label class="text-xs text-slate-500 col-span-2">Inverter maximum PV voltage (V)<input id="ops-maxpv" type="number" value="500" class="mt-1 w-full p-2.5 rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"></label></div><button onclick="opsCheckPV()" class="w-full rounded-xl bg-amberbrand text-navy font-black text-sm py-2.5">Check string voltage</button><div id="ops-pv-result" class="rounded-xl bg-slate-50 dark:bg-slate-800 p-3 text-sm text-slate-700 dark:text-slate-200">Enter your panel and inverter specifications.</div></div>
-    </div>
-    <div class="flex flex-wrap gap-2"><button onclick="opsExport()" class="px-4 py-2 rounded-xl border border-amberbrand text-navy dark:text-amberbrand text-xs font-bold">Export Operations Data (JSON)</button><button onclick="opsRender()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Refresh summaries</button></div>
-    <div class="grid lg:grid-cols-2 gap-4">
-      <div class="rounded-2xl bg-white dark:bg-slate-900 border dark:border-slate-800 p-4 sm:p-5 space-y-3">
-        <h3 class="font-black text-navy dark:text-white">Job materials issue</h3>
-        <p class="text-xs text-slate-500">Issue items from stock to an installation. Stock and job material cost update together. Each issue is recorded to prevent accidental repeat deductions.</p>
-        <form class="grid grid-cols-2 gap-2" onsubmit="opsIssueJobMaterial(event)">
-          <select id="ops-material-job" required class="col-span-2 p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><option value="">Select job</option></select>
-          <select id="ops-material-item" required class="col-span-2 p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white"><option value="">Select stock item</option></select>
-          <input id="ops-material-qty" type="number" min="0.01" step="any" required placeholder="Quantity" class="p-2.5 text-sm rounded-xl border dark:bg-slate-800 dark:border-slate-700 dark:text-white">
-          <button class="rounded-xl bg-navy text-amberbrand font-bold text-sm py-2.5">Issue to job</button>
-        </form><div id="ops-material-history" class="space-y-2 max-h-44 overflow-auto"></div>
-      </div>
-      <div class="rounded-2xl bg-white dark:bg-slate-900 border dark:border-slate-800 p-4 sm:p-5 space-y-3">
-        <h3 class="font-black text-navy dark:text-white">Payment reconciliation & profit</h3>
-        <p class="text-xs text-slate-500">Compare recorded payment entries against job paid totals, outstanding balances and business costs. All amounts are in Nigerian naira (₦).</p>
-        <div id="ops-finance-summary" class="grid grid-cols-2 gap-2 text-xs"></div>
-        <div id="ops-reconcile-list" class="space-y-2 max-h-52 overflow-auto"></div>
-        <button type="button" onclick="opsExportFinanceCSV()" class="w-full rounded-xl border border-amberbrand text-navy dark:text-amberbrand font-bold text-xs py-2.5">Export finance report (CSV)</button>
-      </div>
-    </div>
-    <p class="text-[11px] text-slate-500">Operations Hub data is stored separately in this browser and does not overwrite existing MYNS SOLAR records. Include a full app backup regularly.</p>
-  </section>
-
   <div id="print-area"></div>
   <div id="toast" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 bg-navy text-white px-4 py-2.5 rounded-xl shadow-xl border-l-4 border-amberbrand text-xs sm:text-sm font-semibold hidden z-[60] whitespace-nowrap"></div>
 
@@ -1507,7 +1352,6 @@ self.addEventListener('fetch', e => {
       analytics: 'Analytics',
       calculator: 'Sizing Calculator',
       reports: 'Backup & Settings',
-      operations: 'Operations Hub',
       more: 'More Tools'
     };
 
@@ -1874,7 +1718,6 @@ self.addEventListener('fetch', e => {
       if (tab === 'quote') renderInvoicePreview();
       if (tab === 'calculator') renderSizingCalc();
       if (tab === 'analytics') renderCharts();
-      if (tab === 'operations') opsRender();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function toggleSummaryMenu() {
@@ -1992,8 +1835,6 @@ self.addEventListener('fetch', e => {
               <span class="font-bold text-rose-600 dark:text-rose-400">Paid: ${formatNaira(paid)} • Due: ${formatNaira(bal)}</span>
               <div class="flex gap-1.5">
                 <button type="button" onclick="openPaymentModal('${j.id}')" class="px-2.5 py-1 bg-emerald-600 text-white font-bold rounded-lg cursor-pointer">+ Pay</button>
-                <button type="button" onclick="sendLatestPaymentReceipt('${j.id}')" class="px-2.5 py-1 bg-emerald-50 text-emerald-800 font-bold rounded-lg cursor-pointer">WhatsApp Receipt</button>
-                <button type="button" onclick="printInstallationReport('${j.id}')" class="px-2.5 py-1 bg-amber-50 text-amber-900 font-bold rounded-lg cursor-pointer">Report</button>
                 <button type="button" onclick="loadJobIntoQuoteBuilder('${j.id}')" class="px-2.5 py-1 bg-sky-50 text-sky-800 font-bold rounded-lg cursor-pointer">Invoice</button>
                 <button type="button" onclick="openEditModal('${j.id}')" class="px-2.5 py-1 bg-cream text-navy font-bold rounded-lg cursor-pointer">Edit</button>
                 <button type="button" onclick="deleteJob('${j.id}')" class="px-2.5 py-1 bg-rose-50 text-rose-700 font-bold rounded-lg cursor-pointer">Del</button>
@@ -2071,10 +1912,6 @@ self.addEventListener('fetch', e => {
         return `<div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 space-y-2">
           <div class="flex justify-between"><strong class="text-sm text-navy dark:text-white">${escapeHtml(j.client)}</strong><span class="text-xs font-bold text-emerald-600">Exp: ${exp.toISOString().slice(0, 10)}</span></div>
           <p class="text-xs text-slate-500">${escapeHtml(j.description)}</p>
-          <div class="flex flex-wrap gap-2 pt-2">
-            <button type="button" onclick="printInstallationReport('${j.id}')" class="px-3 py-1.5 rounded-lg bg-amberbrand text-navy-dark text-xs font-extrabold">Print Installation Report</button>
-            <button type="button" onclick="sendWarrantyReminder('${j.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">WhatsApp Reminder</button>
-          </div>
         </div>`;
       }).join('');
     }
@@ -2456,27 +2293,6 @@ self.addEventListener('fetch', e => {
       saveJobs(); refreshAll(); closePaymentModal(); showToast('Payment recorded!');
     }
 
-    // WhatsApp payment receipts and printable installation reports (NGN)
-    function opsPhone(phone){let n=String(phone||'').replace(/[^0-9]/g,'');if(n.startsWith('0'))n='234'+n.slice(1);return n;}
-    function opsWhatsApp(phone,message){const n=opsPhone(phone);if(!n){showToast('This customer has no WhatsApp phone number saved.');return;}window.open('https://wa.me/'+n+'?text='+encodeURIComponent(message),'_blank','noopener');}
-    function sendLatestPaymentReceipt(id){
-      const j=jobs.find(x=>x.id===id);if(!j)return;const p=(j.payments||[]).slice(-1)[0];
-      if(!p){showToast('No payment entry found for this job yet.');return;}
-      const balance=Math.max(0,toNum(j.salePrice)-toNum(j.paid));
-      const msg=`MYNS SOLAR — PAYMENT RECEIPT\nReceipt for: ${j.client}\nInvoice: ${j.quoteNo}\nPayment date: ${p.date||'N/A'}\nAmount received: ${formatNaira(p.amount)}\nPayment method: ${p.method||'N/A'}\nTotal contract: ${formatNaira(j.salePrice)}\nTotal paid: ${formatNaira(j.paid)}\nOutstanding balance: ${formatNaira(balance)}\n\nThank you for choosing MYNS SOLAR.`;
-      opsWhatsApp(j.phone,msg);
-    }
-    function printInstallationReport(id){
-      const j=jobs.find(x=>x.id===id);if(!j)return;
-      const materials=(j.materialsUsed||[]).map(m=>`<tr><td>${escapeHtml(m.name)}</td><td>${escapeHtml(m.qty)}</td><td>${formatNaira(m.unitCost)}</td><td>${formatNaira(m.cost)}</td></tr>`).join('')||'<tr><td colspan="4">No materials issued in the tracker.</td></tr>';
-      const payments=(j.payments||[]).map(p=>`<tr><td>${escapeHtml(p.date||'')}</td><td>${escapeHtml(p.method||'')}</td><td>${formatNaira(p.amount)}</td></tr>`).join('')||'<tr><td colspan="3">No payments recorded.</td></tr>';
-      const exp=new Date((j.date||new Date().toISOString().slice(0,10))+'T00:00:00');exp.setMonth(exp.getMonth()+parseInt(j.warrantyMonths||12,10));
-      const w=window.open('','_blank');if(!w){showToast('Allow pop-ups to print the installation report.');return;}
-      w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>MYNS SOLAR Installation Report</title><style>body{font:14px Arial,sans-serif;color:#172b40;margin:32px}h1{margin:0;color:#1f3a52}h2{font-size:16px;margin-top:26px;border-bottom:2px solid #d9a52e;padding-bottom:7px}.muted{color:#64748b}.top{display:flex;justify-content:space-between;border-bottom:4px solid #d9a52e;padding-bottom:16px}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{padding:9px;border:1px solid #dbe2ea;text-align:left}th{background:#f1f5f9}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.box{padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px}.sign{display:flex;justify-content:space-between;margin-top:65px}.no-print{margin-bottom:18px}@media print{.no-print{display:none}body{margin:15mm}}</style></head><body><div class="no-print"><button onclick="window.print()">Print / Save PDF</button></div><div class="top"><div><h1>MYNS SOLAR</h1><div class="muted">Solar Installation & Service Report · Kano, Nigeria</div></div><div><b>Report date:</b> ${new Date().toLocaleDateString('en-NG')}<br><b>Reference:</b> ${escapeHtml(j.quoteNo)}</div></div><h2>Customer & Installation Details</h2><div class="grid"><div class="box"><b>Customer:</b> ${escapeHtml(j.client)}<br><b>Phone:</b> ${escapeHtml(j.phone||'N/A')}<br><b>Location:</b> ${escapeHtml(j.address||'N/A')}</div><div class="box"><b>Installation / Job:</b> ${escapeHtml(j.description||'N/A')}<br><b>Job date:</b> ${escapeHtml(j.date||'N/A')}<br><b>Status:</b> ${escapeHtml(j.status||'N/A')}<br><b>Warranty expiry:</b> ${exp.toLocaleDateString('en-NG')}</div></div><h2>Materials Issued</h2><table><thead><tr><th>Item</th><th>Qty</th><th>Unit cost</th><th>Total</th></tr></thead><tbody>${materials}</tbody></table><h2>Financial Summary (NGN)</h2><div class="grid"><div class="box">Contract value: <b>${formatNaira(j.salePrice)}</b><br>Materials cost: <b>${formatNaira(j.materialCost)}</b></div><div class="box">Amount paid: <b>${formatNaira(j.paid)}</b><br>Balance: <b>${formatNaira(Math.max(0,toNum(j.salePrice)-toNum(j.paid)))}</b></div></div><h2>Payment History</h2><table><thead><tr><th>Date</th><th>Method</th><th>Amount</th></tr></thead><tbody>${payments}</tbody></table><div class="sign"><div>________________________<br>Customer signature</div><div>________________________<br>MYNS SOLAR representative</div></div><p class="muted" style="margin-top:35px">This report is generated from the records currently saved in MYNS SOLAR. Please verify installation specifications and warranty terms before signing.</p></body></html>`);
-      w.document.close();setTimeout(()=>{w.focus();w.print();},350);
-    }
-    function sendWarrantyReminder(id){const j=jobs.find(x=>x.id===id);if(!j)return;const exp=new Date((j.date||new Date().toISOString().slice(0,10))+'T00:00:00');exp.setMonth(exp.getMonth()+parseInt(j.warrantyMonths||12,10));opsWhatsApp(j.phone,`MYNS SOLAR — SERVICE / WARRANTY REMINDER\nDear ${j.client},\nThis is a reminder regarding your solar installation (${j.quoteNo}). Our recorded warranty expiry is ${exp.toLocaleDateString('en-NG')}. Please contact MYNS SOLAR if you need assistance. Thank you.`);}
-
     // Analytics
     function renderCharts() {
       const isDark = document.documentElement.classList.contains('dark');
@@ -2553,11 +2369,11 @@ self.addEventListener('fetch', e => {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' })); a.download = 'MYNS_SOLAR_Jobs.csv'; a.click();
     }
     function backupJSON() {
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ jobs, expenses, inventory, goodsSales, operations:{suppliers:opsRead(OPS_SUPPLIERS_KEY),purchases:opsRead(OPS_PURCHASES_KEY),reminders:opsRead(OPS_REMINDERS_KEY),jobMaterialIssues:opsRead(OPS_MATERIAL_ISSUES_KEY)} }, null, 2)], { type: 'application/json' })); a.download = 'MYNS_SOLAR_Backup.json'; a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ jobs, expenses, inventory, goodsSales }, null, 2)], { type: 'application/json' })); a.download = 'MYNS_SOLAR_Backup.json'; a.click();
     }
     function restoreJSON(ev) {
       const f = ev.target.files?.[0]; if (!f) return;
-      const r = new FileReader(); r.onload = e => { try { const d = JSON.parse(e.target.result); if (d.jobs) jobs = d.jobs; if (d.expenses) expenses = d.expenses; if (d.inventory) inventory = d.inventory; if (d.goodsSales) goodsSales = d.goodsSales; if(d.operations){opsWrite(OPS_SUPPLIERS_KEY,d.operations.suppliers||[]);opsWrite(OPS_PURCHASES_KEY,d.operations.purchases||[]);opsWrite(OPS_REMINDERS_KEY,d.operations.reminders||[]);opsWrite(OPS_MATERIAL_ISSUES_KEY,d.operations.jobMaterialIssues||[]);} saveJobs(); saveExpenses(); saveInventory(); saveGoodsSales(); refreshAll(); showToast('Restored!'); } catch { showToast('Invalid JSON.'); } };
+      const r = new FileReader(); r.onload = e => { try { const d = JSON.parse(e.target.result); if (d.jobs) jobs = d.jobs; if (d.expenses) expenses = d.expenses; if (d.inventory) inventory = d.inventory; if (d.goodsSales) goodsSales = d.goodsSales; saveJobs(); saveExpenses(); saveInventory(); saveGoodsSales(); refreshAll(); showToast('Restored!'); } catch { showToast('Invalid JSON.'); } };
       r.readAsText(f); ev.target.value = '';
     }
     function resetSampleData() {
