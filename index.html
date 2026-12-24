@@ -98,7 +98,16 @@
     function ctAdd(id){const i=inventory.find(x=>x.id===id);if(!i)return;const c=opsRead(CT_KEY),l=c.find(x=>x.id===id),q=l?l.qty+1:1;if(q>toNum(i.qty)){showToast('Not enough stock for '+i.name);return;}if(l)l.qty=q;else c.push({id,name:i.name,qty:1,price:toNum(i.sellPrice)});opsWrite(CT_KEY,c);ctRender();showToast(i.name+' added');}
     function ctScan(code){code=String(code).trim();if(!code)return;const i=inventory.find(x=>x.barcode===code);if(i){ctAdd(i.id);return;}bcStop();bcNew(code);}
     function ctSet(n,k,v){const c=opsRead(CT_KEY),l=c[n];if(!l)return;if(k==='qty'){const i=inventory.find(x=>x.id===l.id);v=Math.min(Math.floor(Number(v)||0),toNum(i?.qty));}l[k]=Math.max(0,Number(v)||0);if(!l.qty)c.splice(n,1);opsWrite(CT_KEY,c);ctRender();}
-    function ctRender(){const c=opsRead(CT_KEY);document.getElementById('ct-lines').innerHTML=c.length?c.map((l,n)=>`<div class="text-xs"><b>${itemIcon(l.name)} ${opsEsc(l.name)}</b><div class="flex gap-2 items-center"><input type="number" aria-label="Quantity" min="0" value="${l.qty}" onchange="ctSet(${n},'qty',this.value)"><input type="number" aria-label="Price" min="0" value="${l.price}" onchange="ctSet(${n},'price',this.value)"><button type="button" class="rp-btn" onclick="ctSet(${n},'qty',0)">✕</button></div></div>`).join('')+`<div class="rp-total">Total: ${opsNaira(ctSum(c))}</div>`:'<p class="text-xs">Cart is empty.</p>';
+    let posCat='';
+    function posSet(c){posCat=c;posRender();}
+    function posRender(){const grid=document.getElementById('pos-grid');if(!grid)return;
+      const q=document.getElementById('pos-search').value.toLowerCase().trim(),cart=opsRead(CT_KEY),cats=[...new Set(inventory.map(i=>i.category).filter(Boolean))].sort();
+      if(!cats.includes(posCat))posCat='';
+      document.getElementById('pos-cats').innerHTML=['',...cats].map((c,n)=>`<button type="button" class="${c===posCat?'on':''}" data-c="${opsEsc(c)}" onclick="posSet(this.dataset.c)">${c?catIcon(c)+' '+opsEsc(c):'All'}</button>`).join('');
+      grid.innerHTML=inventory.filter(i=>(!posCat||i.category===posCat)&&`${i.name} ${i.barcode||''}`.toLowerCase().includes(q)).sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(i=>{const n=toNum(i.qty),inCart=cart.find(l=>l.id===i.id)?.qty;
+        return `<button type="button" class="pos-tile" ${n<=0?'disabled':''} onclick="ctAdd('${opsEsc(i.id)}')">${inCart?`<em>${inCart}</em>`:''}<span>${catIcon(i.category)}</span><i>${opsEsc(catName(i.category))}</i><b>${opsEsc(i.name)}</b><strong>${opsNaira(i.sellPrice)}</strong><small class="${n<=toNum(i.threshold)?'low':''}">${n<=0?'Out of stock':n+' left'}</small></button>`;}).join('')||'<p class="text-xs">No products found.</p>';
+      const bar=document.getElementById('pos-bar');bar.style.display=cart.length?'':'none';bar.textContent=`🛒 ${cart.reduce((s,l)=>s+l.qty,0)} item(s) · ${opsNaira(ctSum(cart))} · View cart`;}
+    function ctRender(){posRender();const c=opsRead(CT_KEY);document.getElementById('ct-lines').innerHTML=c.length?c.map((l,n)=>`<div class="text-xs"><b>${itemIcon(l.name)} ${opsEsc(l.name)}</b><div class="flex gap-2 items-center"><input type="number" aria-label="Quantity" min="0" value="${l.qty}" onchange="ctSet(${n},'qty',this.value)"><input type="number" aria-label="Price" min="0" value="${l.price}" onchange="ctSet(${n},'price',this.value)"><button type="button" class="rp-btn" onclick="ctSet(${n},'qty',0)">✕</button></div></div>`).join('')+`<div class="rp-total">Total: ${opsNaira(ctSum(c))}</div>`:'<p class="text-xs">Cart is empty.</p>';
       const seen=new Set();document.getElementById('ct-recent').innerHTML=goodsSales.filter(g=>g.saleNo&&!seen.has(g.saleNo)&&seen.add(g.saleNo)).slice(0,5).map(g=>{const due=ctDue(g.saleNo);return `<div class="flex flex-wrap gap-2 items-center text-xs"><span>${opsEsc(g.saleNo)} · ${opsEsc(g.customer)} · ${due?'Owes '+opsNaira(due):'Paid'}</span><button type="button" class="rp-btn" onclick="ctPrint('${opsEsc(g.saleNo)}')">Print</button>${due?`<button type="button" class="rp-btn" onclick="ctPaid('${opsEsc(g.saleNo)}')">Mark paid</button>`:''}</div>`;}).join('');}
     const ctLines=no=>goodsSales.filter(g=>g.saleNo===no);
     const ctTotal=l=>l.reduce((s,g)=>s+toNum(g.qty)*toNum(g.sellPrice),0);
@@ -170,7 +179,14 @@
       const sales=goodsSales.filter(g=>g.date===d).reduce((s,g)=>s+toNum(g.qty)*(toNum(g.sellPrice)-toNum(g.buyPrice)),0),rep=reps.filter(r=>r.collected===d).reduce((s,r)=>s+rpCharge(r)-rpNum(r.parts),0),job=jobs.filter(j=>j.date===d&&j.status!=='Quoted').reduce((s,j)=>s+toNum(j.salePrice)-toNum(j.materialCost)-toNum(j.jobExpense),0),exp=expenses.filter(x=>x.date===d).reduce((s,x)=>s+toNum(x.amount),0);
       const row=(k,v)=>`<div class="rp-card text-xs">${opsEsc(k)}<b class="block text-lg">${opsNaira(v)}</b></div>`;
       document.getElementById('dy-out').innerHTML=`<div class="rp-total">Money received: ${opsNaira(Object.values(money).reduce((a,b)=>a+b,0))}</div>`+Object.entries(money).map(([k,v])=>row(k,v)).join('')+row('Profit from stock sales',sales)+row('Profit from repairs collected',rep)+row('Profit from jobs',job)+row('Expenses',exp)+row('Estimated profit',sales+rep+job-exp);}
-    const catIcon=c=>({'Solar Panels':'☀️','Inverters':'⚡','Batteries':'🔋','Appliances':'📺','Accessories':'🔌'}[c]||'📦');
+    const CAT_ART={
+      'Solar Panels':'<path d="M11 7h26l7 27H4z" fill="#2563eb"/><path d="M9 16h30M7 25h34M20 7l-3 27M28 7l3 27" stroke="#fff" stroke-width="1.6"/><path d="M24 34v8M15 43h18" stroke="#94a3b8" stroke-width="3"/>',
+      'Inverters':'<rect x="8" y="5" width="32" height="38" rx="5" fill="#64748b"/><rect x="13" y="11" width="22" height="13" rx="2" fill="#0f172a"/><path d="M16 18q3-7 7 0t8 0" fill="none" stroke="#34d399" stroke-width="2"/><circle cx="16" cy="32" r="2.5" fill="#34d399"/><circle cx="24" cy="32" r="2.5" fill="#fff"/><path d="M14 38h20" stroke="#cbd5e1" stroke-width="2"/>',
+      'Batteries':'<rect x="10" y="7" width="9" height="8" fill="#94a3b8"/><rect x="29" y="7" width="9" height="8" fill="#94a3b8"/><rect x="5" y="13" width="38" height="29" rx="4" fill="#16a34a"/><path d="M11 25h10M16 20v10M28 25h10" stroke="#fff" stroke-width="3"/>',
+      'Appliances':'<rect x="5" y="9" width="38" height="27" rx="3" fill="#7c3aed"/><rect x="9" y="13" width="30" height="19" fill="#ddd6fe"/><path d="M16 42h16M24 36v6" stroke="#94a3b8" stroke-width="3"/>',
+      'Accessories':'<path d="M16 5v10M32 5v10" stroke="#94a3b8" stroke-width="5"/><path d="M10 15h28v8a14 14 0 0 1-28 0z" fill="#ea580c"/><path d="M24 36v9" stroke="#94a3b8" stroke-width="5"/>'};
+    const catIcon=c=>`<svg viewBox="0 0 48 48" width="1.2em" height="1.2em" aria-hidden="true" style="display:inline-block;vertical-align:middle">${CAT_ART[c]||'<rect x="8" y="12" width="32" height="30" rx="3" fill="#a16207"/>'}</svg>`;
+    const catName=c=>({'Solar Panels':'Solar Panel','Inverters':'Inverter','Batteries':'Battery','Appliances':'Appliance','Accessories':'Accessory'}[c]||c||'Other');
     const itemIcon=name=>catIcon(inventory.find(i=>i.name===name)?.category);
     function tkRender(){rpRender();const q=document.getElementById('tk-search').value.toLowerCase(),s=document.getElementById('tk-status').value;
       document.getElementById('tk-list').innerHTML=opsRead(RP_KEY).filter(r=>(!s||r.status===s)&&[r.no,r.client,r.phone].join(' ').toLowerCase().includes(q)).map(r=>`<div class="rp-card text-xs"><b>${opsEsc(r.no)} · ${opsEsc(r.client)}</b><div>${opsEsc(r.type)} ${opsEsc(r.model)} · ${opsEsc(r.status)}</div><div>Balance ${opsNaira(Math.max(0,rpCharge(r)-rpNum(r.paid)))}</div><div class="flex gap-2 mt-2"><button class="rp-btn" onclick="rpPrint('${opsEsc(r.id)}')">Print</button><button class="rp-btn" onclick="rpSend('${opsEsc(r.id)}')">WhatsApp</button><button class="rp-btn" onclick="switchTab('repairs');rpEdit('${opsEsc(r.id)}')">Open</button></div></div>`).join('')||'<p class="text-xs">No tickets found. Each saved repair creates one.</p>';}
@@ -378,7 +394,6 @@
     #inventory-list>h4{grid-column:1/-1}
     #inventory-list>.rp-card{display:flex;flex-direction:column;gap:6px;padding:10px;min-width:0;overflow-wrap:anywhere}
     #inventory-list>.rp-card>div:last-child{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-    #inventory-list>.rp-card>div:last-child>button:first-child{grid-column:1/-1}
     #lock-screen:not(.hidden){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;background:#141414;color:#fff;padding:28px 14px calc(14px + env(safe-area-inset-bottom))}
     #lock-screen .hidden{display:none}
     .lk-card{flex:1;display:flex;flex-direction:column;align-items:center;width:100%;max-width:420px;margin:20px auto 0;background:#1e1e1f;border-radius:32px;padding:24px 18px}
@@ -490,6 +505,18 @@
     @media (prefers-reduced-motion: reduce) { .metric-value.value-changed, .tab-panel:not(.hidden) { animation: none; } #app-shell .metric-card, #app-shell .nav-pill { transition: none; } }
     html.dark{color-scheme:dark}
     .jb{max-width:100%}.jb button,.jb-s{padding:6px 10px!important;font-size:11px!important;line-height:1.3}
+    .pos-cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+    .pos-cats button{white-space:nowrap;padding:8px 14px;border-radius:999px;border:1px solid #64748b55;font-size:12px;font-weight:700}
+    .pos-cats button.on{background:#34D399;color:#141414;border-color:#34D399}
+    .pos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+    .pos-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 6px;border-radius:16px;background:#fff;border:1px solid #e2e8f0;text-align:center;min-width:0;overflow-wrap:anywhere}
+    .dark .pos-tile{background:#1e1e1f;border-color:#2e2e30}
+    .pos-tile span{font-size:34px;line-height:1.2}.pos-tile b{font-size:12px;line-height:1.3}.pos-tile strong{font-size:13px;color:#059669}.dark .pos-tile strong{color:#34D399}
+    .pos-tile small{font-size:10px;opacity:.7;margin-top:auto}.pos-tile small.low{color:#f43f5e;opacity:1;font-weight:700}
+    .pos-tile em{position:absolute;top:6px;right:6px;min-width:22px;border-radius:999px;background:#34D399;color:#141414;font-style:normal;font-weight:800;font-size:12px;line-height:22px}
+    .pos-tile:disabled{opacity:.45}.pos-tile:active{transform:scale(.96)}
+    #pos-bar{position:sticky;bottom:90px;z-index:20;padding:14px;font-size:14px}
+    .pos-tile span{font-size:40px}.pos-tile i{font-style:normal;font-size:9px;font-weight:800;text-transform:uppercase;opacity:.65}
   </style>
   <link rel="manifest" href="./manifest.json" />
 </head>
@@ -692,6 +719,7 @@
           <button type="button" data-tab="daily" onclick="switchTab('daily')" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10">📅 Daily Summary</button>
           <button type="button" data-tab="add" onclick="switchTab('add')" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10">➕ Add Product</button>
           <button type="button" data-tab="jobcosts" onclick="switchTab('jobcosts')" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10">🧾 Job Expenses</button>
+          <button type="button" data-tab="manage" onclick="switchTab('manage')" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10">📦 Manage Stock</button>
           <button type="button" data-tab="operations" onclick="switchTab('operations')" title="Operations Hub" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10 transition cursor-pointer">
             <span class="text-amberbrand text-lg">✦</span><span class="sidebar-label truncate">Operations Hub</span>
           </button>
@@ -1178,52 +1206,22 @@
         <!-- TAB 6: INVENTORY & GOODS SALES             -->
         <!-- ========================================== -->
         <section id="tab-inventory" class="tab-panel hidden space-y-4">
+          <div class="rp">
+            <div class="flex gap-2"><input id="pos-search" type="search" placeholder="Search product" oninput="posRender()"><button type="button" class="rp-btn" onclick="bcStart('ct-cam',ctScan,true)">📷 Scan</button><button type="button" class="rp-btn" onclick="bcStop()">Stop</button></div>
+            <div id="ct-cam"></div><div id="ct-new"></div>
+            <div id="pos-cats" class="pos-cats"></div>
+            <div id="pos-grid" class="pos-grid"></div>
+            <button type="button" id="pos-bar" class="rp-btn" onclick="document.getElementById('pos-cart').scrollIntoView({behavior:'smooth'})"></button>
+          </div>
           <div class="rp rp-card">
-            <b>🛒 Scan &amp; sell</b>
-            <div class="flex flex-wrap gap-2"><button type="button" class="rp-btn" onclick="bcStart('ct-cam',ctScan,true)">📷 Scan items</button><button type="button" class="rp-btn" onclick="bcStop()">Stop</button><button type="button" class="rp-btn" onclick="switchTab('barcode')">▥ Barcode labels</button></div>
-            <div id="ct-cam"></div>
+            <b id="pos-cart">🛒 Cart</b>
             <form onsubmit="event.preventDefault();bcBeep();ctScan(this.firstElementChild.value);this.reset()"><input placeholder="Or type the barcode, then press Enter"></form>
-            <select id="ct-pick" onfocus="ctOptions()" onchange="ctAdd(this.value);this.value=''"><option value="">Or choose an item…</option></select>
-            <div id="ct-new"></div>
             <div class="rp" id="ct-lines"></div>
             <div class="rp-grid"><input id="ct-name" placeholder="Customer name"><input id="ct-phone" type="tel" placeholder="Phone"><select id="ct-method"><option value="">Not recorded</option><option>Cash</option><option>Transfer</option><option>POS</option></select><input id="ct-paid" type="number" min="0" inputmode="decimal" placeholder="Amount paid (blank = full)"></div>
             <button type="button" class="rp-btn" onclick="ctCheckout()">Check out</button>
             <div class="rp" id="ct-recent"></div>
           </div>
-          <div class="grid gap-5">
-            <div class="space-y-4">
-              <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-navy/10 dark:border-slate-800 p-4 sm:p-5 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
-                  <div>
-                    <h3 class="text-base font-extrabold text-navy dark:text-white">Current Stock</h3>
-                    <span id="inv-total-value" class="text-xs font-bold text-navy dark:text-amberbrand">Stock: ₦0</span>
-                  </div>
-                  <div class="flex flex-wrap gap-1.5">
-                    <label class="px-2.5 py-1 text-xs font-bold bg-emerald-600 text-white rounded-lg cursor-pointer">
-                      Import CSV
-                      <input type="file" accept=".csv" onchange="handleInventoryCSVImport(event)" class="hidden" />
-                    </label>
-                    <button type="button" onclick="exportInventoryCSV()" class="px-2.5 py-1 text-xs font-bold bg-navy text-white rounded-lg cursor-pointer">Export CSV</button>
-                    <button type="button" onclick="downloadInventoryCSVTemplate()" class="px-2.5 py-1 text-xs font-bold bg-cream text-navy border border-amberbrand/60 rounded-lg cursor-pointer">Template</button>
-                  </div>
-                </div>
-                <div class="rp"><input id="inv-search" placeholder="Search product or barcode" oninput="renderInventory()"><select id="inv-filter" onchange="renderInventory()"><option value="">All products</option><option value="low">Low stock only</option><option>Solar Panels</option><option>Inverters</option><option>Batteries</option><option>Accessories</option><option>Appliances</option></select></div>
-                <div id="inventory-list" class="space-y-2.5"></div>
-                <p id="no-inventory-msg" class="hidden text-center text-sm text-slate-500 py-8">No inventory items yet.</p>
-              </div>
-
-              <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-navy/10 dark:border-slate-800 p-4 sm:p-5 space-y-2.5">
-                <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
-                  <h3 class="text-sm font-extrabold text-navy dark:text-white">Goods Sold Ledger</h3>
-                  <span id="goods-ledger-profit" class="text-xs font-black text-emerald-700 dark:text-emerald-400">Profit: ₦0</span>
-                </div>
-                <button type="button" onclick="openSalesEditor()" class="w-full py-2.5 rounded-xl border border-amberbrand/60 text-xs font-bold text-amberbrand-dark dark:text-amberbrand cursor-pointer">✎ Edit / undo sales</button>
-            <div id="goods-sales-list" class="space-y-2"></div>
-                <p id="no-goods-sales-msg" class="hidden text-xs text-slate-400 text-center py-4">No goods sold yet.</p>
-              </div>
-            </div>
-          </div>
-        </section>
+          </section>
 
         <!-- ========================================== -->
         <!-- TAB 7: ANALYTICS                           -->
@@ -1444,6 +1442,42 @@
   <input id="jl-search" type="search" placeholder="Search customer or quote number" oninput="jlRender()">
   <div class="rp" id="jl-list"></div>
 </div></section>
+        <section id="tab-manage" class="tab-panel hidden space-y-4">
+          <div class="flex gap-2"><button type="button" class="rp-btn" onclick="switchTab('add')">➕ Add product</button><button type="button" class="rp-btn" onclick="switchTab('barcode')">▥ Barcode labels</button></div>
+          <div class="grid gap-5">
+            <div class="space-y-4">
+              <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-navy/10 dark:border-slate-800 p-4 sm:p-5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+                  <div>
+                    <h3 class="text-base font-extrabold text-navy dark:text-white">Current Stock</h3>
+                    <span id="inv-total-value" class="text-xs font-bold text-navy dark:text-amberbrand">Stock: ₦0</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    <label class="px-2.5 py-1 text-xs font-bold bg-emerald-600 text-white rounded-lg cursor-pointer">
+                      Import CSV
+                      <input type="file" accept=".csv" onchange="handleInventoryCSVImport(event)" class="hidden" />
+                    </label>
+                    <button type="button" onclick="exportInventoryCSV()" class="px-2.5 py-1 text-xs font-bold bg-navy text-white rounded-lg cursor-pointer">Export CSV</button>
+                    <button type="button" onclick="downloadInventoryCSVTemplate()" class="px-2.5 py-1 text-xs font-bold bg-cream text-navy border border-amberbrand/60 rounded-lg cursor-pointer">Template</button>
+                  </div>
+                </div>
+                <div class="rp"><input id="inv-search" placeholder="Search product or barcode" oninput="renderInventory()"><select id="inv-filter" onchange="renderInventory()"><option value="">All products</option><option value="low">Low stock only</option><option>Solar Panels</option><option>Inverters</option><option>Batteries</option><option>Accessories</option><option>Appliances</option></select></div>
+                <div id="inventory-list" class="space-y-2.5"></div>
+                <p id="no-inventory-msg" class="hidden text-center text-sm text-slate-500 py-8">No inventory items yet.</p>
+              </div>
+
+              <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-navy/10 dark:border-slate-800 p-4 sm:p-5 space-y-2.5">
+                <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+                  <h3 class="text-sm font-extrabold text-navy dark:text-white">Goods Sold Ledger</h3>
+                  <span id="goods-ledger-profit" class="text-xs font-black text-emerald-700 dark:text-emerald-400">Profit: ₦0</span>
+                </div>
+                <button type="button" onclick="openSalesEditor()" class="w-full py-2.5 rounded-xl border border-amberbrand/60 text-xs font-bold text-amberbrand-dark dark:text-amberbrand cursor-pointer">✎ Edit / undo sales</button>
+            <div id="goods-sales-list" class="space-y-2"></div>
+                <p id="no-goods-sales-msg" class="hidden text-xs text-slate-400 text-center py-4">No goods sold yet.</p>
+              </div>
+            </div>
+          </div>
+        </section>
         <section id="tab-reports" class="tab-panel hidden space-y-4">
           <div class="rp rp-card"><b>☁ Online backup</b><p class="text-xs" id="cl-status"></p>
             <form id="cl-form" class="rp" onsubmit="clSignIn(event)"><input name="email" type="email" placeholder="Supabase user email" autocomplete="username" required><input name="pass" type="password" placeholder="Supabase user password" autocomplete="current-password" required><button class="rp-btn">Sign in</button></form>
@@ -1906,7 +1940,7 @@
       if (usePinBtn) usePinBtn.classList.toggle('hidden', !(getStoredPin() || hasBiometricsEnabled()));
     }
     const STAFF_KEY='myns_staff_v1', WHO_KEY='myns_current_staff';
-    const STAFF_BLOCKED=['jobcosts','dashboard','reports','daily','analytics','operations','expenses'];
+    const STAFF_BLOCKED=['manage','jobcosts','dashboard','reports','daily','analytics','operations','expenses'];
     const isStaff=()=>{try{const n=localStorage.getItem(WHO_KEY);return !!n&&opsRead(STAFF_KEY).some(s=>s.username===n);}catch{return false;}};
     const setStaff=n=>{try{n?localStorage.setItem(WHO_KEY,n):localStorage.removeItem(WHO_KEY);}catch{}};
     function usRender(){document.getElementById('us-list').innerHTML=opsRead(STAFF_KEY).map((s,n)=>`<div class="flex justify-between items-center text-xs"><b>${opsEsc(s.username)}</b><button type="button" class="rp-btn" onclick="usRemove(${n})">Remove</button></div>`).join('')||'<p class="text-xs">No staff users yet.</p>';}
@@ -2337,6 +2371,7 @@
       if (tab === 'analytics') renderCharts();
       if (tab === 'operations') opsRender();
       if (tab === 'jobcosts') { const t = document.getElementById('header-page-title'); if (t) t.textContent = 'Job Expenses'; jlRender(); }
+      if (tab === 'manage') { const t = document.getElementById('header-page-title'); if (t) t.textContent = 'Manage Stock'; renderInventory(); }
       if (tab === 'reports') { renderReports(); usRender(); }
       if (tab === 'add') { const t = document.getElementById('header-page-title'); if (t) t.textContent = 'Add Product'; }
       if (tab === 'owed' || tab === 'daily') { const t = document.getElementById('header-page-title'); if (t) t.textContent = tab === 'owed' ? 'Who Owes Me' : 'Daily Summary'; tab === 'owed' ? owRender() : dyRender(); }
@@ -2675,6 +2710,7 @@
       document.getElementById('inv-profit-preview').textContent = `Unit Profit: ${formatNaira(p)} (${m.toFixed(1)}%)`;
     }
     function renderInventory() {
+      posRender();
       const totalVal = inventory.reduce((s, i) => s + toNum(i.qty) * toNum(i.buyPrice), 0);
       const low = inventory.filter(i => toNum(i.qty) <= toNum(i.threshold)).length;
       document.getElementById('inv-total-value').textContent = `Stock: ${formatNaira(totalVal)}`;
@@ -2695,11 +2731,9 @@
           <div class="text-[11px] text-slate-500">${escapeHtml(i.barcode || 'No barcode')}</div>
           <div class="text-[11px]">${isStaff() ? '' : cell('Cost', formatNaira(i.buyPrice))}${cell('Selling', formatNaira(i.sellPrice))}${isStaff() ? '' : cell('Profit', formatNaira(toNum(i.sellPrice) - toNum(i.buyPrice)))}</div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" class="${btn}" onclick="ctAdd('${i.id}')">🛒 Add to cart</button>
             ${isStaff() ? '' : `<button type="button" class="${btn}" onclick="ieOpen('${i.id}')">✎ Edit price</button>`}
             <button type="button" class="${btn}" aria-label="Remove one" onclick="adjustStock('${i.id}',-1)">−</button>
             <button type="button" class="${btn}" aria-label="Add one" onclick="adjustStock('${i.id}',1)">+</button>
-            <button type="button" class="${btn}" ${toNum(i.qty) <= 0 ? 'disabled' : ''} onclick="openSellGoodsModal('${i.id}')">Sell</button>
             <button type="button" class="${btn} text-rose-600" onclick="deleteInventory('${i.id}')">Delete</button>
           </div></div>`;
       }).join('') || (inventory.length ? '<p class="text-xs">No matching products.</p>' : '');
