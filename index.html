@@ -444,6 +444,7 @@
     .mobile-nav-btn .nav-pill { transition: transform .2s ease, background-color .2s ease; }
     #app-shell .mobile-nav-btn.nav-active-mobile .nav-pill { transform: translateY(-2px) scale(1.08); }
     @media (prefers-reduced-motion: reduce) { .metric-value.value-changed, .tab-panel:not(.hidden) { animation: none; } #app-shell .metric-card, #app-shell .nav-pill { transition: none; } }
+    html.dark{color-scheme:dark}
   </style>
   <link rel="manifest" href="./manifest.json" />
 </head>
@@ -645,6 +646,7 @@
           <button type="button" data-tab="owed" onclick="switchTab('owed')" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10">💰 Who Owes Me</button>
           <button type="button" data-tab="daily" onclick="switchTab('daily')" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10">📅 Daily Summary</button>
           <button type="button" data-tab="add" onclick="switchTab('add')" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10">➕ Add Product</button>
+          <button type="button" data-tab="jobcosts" onclick="switchTab('jobcosts')" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10">🧾 Job Expenses</button>
           <button type="button" data-tab="operations" onclick="switchTab('operations')" title="Operations Hub" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 hover:bg-white/10 transition cursor-pointer">
             <span class="text-amberbrand text-lg">✦</span><span class="sidebar-label truncate">Operations Hub</span>
           </button>
@@ -1217,7 +1219,7 @@
                 <input id="calc-panel-custom" type="number" min="50" value="550" oninput="renderSizingCalc()" class="hidden w-20 px-2 py-1.5 text-xs font-bold border border-slate-200 dark:border-slate-700 rounded-lg dark:bg-slate-800 dark:text-white" />
                 <input id="calc-panel-count" type="number" min="1" value="4" oninput="renderSizingCalc()" class="w-16 px-2 py-1.5 text-xs font-bold border border-slate-200 dark:border-slate-700 rounded-lg dark:bg-slate-800 dark:text-white" title="Panels" />
                 <input id="calc-sun-hours" type="number" min="1" max="10" step="0.5" value="5.5" oninput="renderSizingCalc()" class="w-16 px-2 py-1.5 text-xs font-bold border border-slate-200 dark:border-slate-700 rounded-lg dark:bg-slate-800 dark:text-white" title="Sun hrs" />
-                <select id="calc-voltage" onchange="renderSizingCalc()" class="px-2.5 py-1.5 text-xs font-bold border border-slate-200 rounded-lg bg-cream text-navy">
+                <select id="calc-voltage" onchange="renderSizingCalc()" class="px-2.5 py-1.5 text-xs font-bold border border-slate-200 rounded-lg bg-cream text-navy dark:bg-slate-800 dark:text-white dark:border-slate-700">
                   <option value="12">12V</option>
                   <option value="24" selected>24V</option>
                   <option value="48">48V</option>
@@ -1229,16 +1231,16 @@
               <input id="calc-app-name" type="text" placeholder="Appliance" class="col-span-2 px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 dark:text-white" />
               <input id="calc-app-watts" type="number" min="1" placeholder="Watts" class="px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 dark:text-white" />
               <div class="flex gap-1">
-                <input id="calc-app-qty" type="number" min="1" value="1" class="w-1/2 px-2 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 dark:text-white" />
-                <input id="calc-app-hrs" type="number" min="0.5" step="0.5" value="8" class="w-1/2 px-2 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 dark:text-white" />
+                <input id="calc-app-qty" type="number" min="1" value="1" class="w-full px-2 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 dark:text-white" />
               </div>
               <button type="button" onclick="addAppliance()" class="col-span-2 sm:col-span-1 py-2 bg-navy text-white text-xs font-bold rounded-lg cursor-pointer">+ Add Load</button>
             </div>
 
             <div class="rp">
   <select aria-label="Common appliances" onchange="cxPreset(this)"><option value="">Pick a common appliance (typical watts, edit if needed)…</option><option value="10">LED bulb</option><option value="60">Fan</option><option value="100">Television</option><option value="65">Laptop</option><option value="15">Wi-Fi router</option><option value="150" data-m="1">Fridge</option><option value="200" data-m="1">Freezer</option><option value="750" data-m="1">Water pump (1HP)</option><option value="900" data-m="1">Air conditioner (1HP)</option><option value="1000">Pressing iron</option></select>
+  <div class="rp-grid"><label class="text-xs font-bold">Runs from<input id="calc-app-from" type="time" value="18:00"></label><label class="text-xs font-bold">Runs to<input id="calc-app-to" type="time" value="23:00"></label></div>
   <label class="text-xs flex gap-2"><input id="calc-app-surge" type="checkbox" style="width:auto">Motor load (high start-up power)</label>
-  <div class="rp-grid"><label class="text-xs font-bold">Battery type<select id="cx-type" onchange="cxType()"><option value="0.9">Lithium</option><option value="0.5">Tubular / lead-acid</option></select></label><label class="text-xs font-bold">Each battery (V)<input id="cx-bv" type="number" min="0" step="any" value="24" oninput="renderSizingCalc()"></label><label class="text-xs font-bold">Each battery (Ah)<input id="cx-bah" type="number" min="0" step="any" value="100" oninput="renderSizingCalc()"></label><label class="text-xs font-bold">Energy from battery (%)<input id="cx-share" type="number" min="0" step="any" value="100" max="100" oninput="renderSizingCalc()"></label><label class="text-xs font-bold">Days of backup<input id="cx-days" type="number" min="0" step="any" value="1" oninput="renderSizingCalc()"></label></div>
+  <div class="rp-grid"><label class="text-xs font-bold">Battery type<select id="cx-type" onchange="cxType()"><option value="0.9">Lithium</option><option value="0.5">Tubular / lead-acid</option></select></label><label class="text-xs font-bold">Each battery (V)<input id="cx-bv" type="number" min="0" step="any" value="24" oninput="renderSizingCalc()"></label><label class="text-xs font-bold">Each battery (Ah)<input id="cx-bah" type="number" min="0" step="any" value="100" oninput="renderSizingCalc()"></label><label class="text-xs font-bold">Sun on panels from<input id="cx-sun-from" type="time" value="09:00" oninput="renderSizingCalc()"></label><label class="text-xs font-bold">Sun on panels to<input id="cx-sun-to" type="time" value="16:00" oninput="renderSizingCalc()"></label><label class="text-xs font-bold">Days of backup<input id="cx-days" type="number" min="0" step="any" value="1" oninput="renderSizingCalc()"></label></div>
   <div id="calc-appliances-list" class="space-y-2"></div></div>
 
             <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
@@ -1393,7 +1395,14 @@
             </div>
 
             </div></section>
+        <section id="tab-jobcosts" class="tab-panel hidden"><div class="rp">
+  <input id="jl-search" type="search" placeholder="Search customer or quote number" oninput="jlRender()">
+  <div class="rp" id="jl-list"></div>
+</div></section>
         <section id="tab-reports" class="tab-panel hidden space-y-4">
+          <div class="rp rp-card"><b>☁ Online backup</b><p class="text-xs" id="cl-status"></p>
+            <form id="cl-form" class="rp" onsubmit="clSignIn(event)"><input name="email" type="email" placeholder="Supabase user email" autocomplete="username" required><input name="pass" type="password" placeholder="Supabase user password" autocomplete="current-password" required><button class="rp-btn">Sign in</button></form>
+            <div id="cl-in" class="rp"><button type="button" class="rp-btn" onclick="clBackup()">Back up now</button><button type="button" class="rp-btn" onclick="clList()">Restore from online</button><div class="rp text-xs" id="cl-list"></div><button type="button" class="rp-btn" onclick="clSignOut()">Sign out of online backup</button></div></div>
           <form class="rp rp-card" onsubmit="usAdd(event)"><b>👥 Staff users</b><p class="text-xs">Staff sign in on this device with their own username and password.</p>
             <div class="rp-grid"><input id="us-name" placeholder="Username" autocomplete="off" required><input id="us-pass" type="password" placeholder="Password (4+ characters)" autocomplete="new-password" required></div>
             <button class="rp-btn">Add user</button><div class="rp" id="us-list"></div></form>
@@ -1852,7 +1861,7 @@
       if (usePinBtn) usePinBtn.classList.toggle('hidden', !(getStoredPin() || hasBiometricsEnabled()));
     }
     const STAFF_KEY='myns_staff_v1', WHO_KEY='myns_current_staff';
-    const STAFF_BLOCKED=['dashboard','reports','daily','analytics','operations','expenses'];
+    const STAFF_BLOCKED=['jobcosts','dashboard','reports','daily','analytics','operations','expenses'];
     const isStaff=()=>{try{const n=localStorage.getItem(WHO_KEY);return !!n&&opsRead(STAFF_KEY).some(s=>s.username===n);}catch{return false;}};
     const setStaff=n=>{try{n?localStorage.setItem(WHO_KEY,n):localStorage.removeItem(WHO_KEY);}catch{}};
     function usRender(){document.getElementById('us-list').innerHTML=opsRead(STAFF_KEY).map((s,n)=>`<div class="flex justify-between items-center text-xs"><b>${opsEsc(s.username)}</b><button type="button" class="rp-btn" onclick="usRemove(${n})">Remove</button></div>`).join('')||'<p class="text-xs">No staff users yet.</p>';}
@@ -2220,6 +2229,40 @@
       if (m) localStorage.setItem(QUOTE_SEQ_KEY, String(Math.max(parseInt(localStorage.getItem(QUOTE_SEQ_KEY) || '0', 10), parseInt(m[1], 10))));
     }
 
+    let jcId = null;
+    function openJobCosts(id) { jcId = id; document.getElementById('jc-modal').style.display = 'flex'; jcRender(); }
+    function closeJobCosts() { document.getElementById('jc-modal').style.display = 'none'; }
+    function jcRender() {
+      const j = jobs.find(x => x.id === jcId); if (!j) return closeJobCosts();
+      const list = j.costs || [], sale = toNum(j.salePrice), mat = toNum(j.materialCost), je = toNum(j.jobExpense), other = je - list.reduce((s, c) => s + c.amount, 0);
+      const row = (k, v, x = '') => `<div class="flex justify-between gap-2 items-center"><span>${k}</span><span><b>${formatNaira(v)}</b> ${x}</span></div>`;
+      document.getElementById('jc-body').innerHTML = `<b>${escapeHtml(j.client)} · ${escapeHtml(j.quoteNo)}</b>` + row('Material cost on job', mat) + (Math.abs(other) > 0.009 ? row('Other job expense (not itemised)', other) : '') +
+        list.map((c, n) => row(`${escapeHtml(c.desc)} <small>${escapeHtml(c.date)}</small>`, c.amount, `<button type="button" class="rp-btn" aria-label="Remove" onclick="jcRemove(${n})">✕</button>`)).join('') +
+        `<div class="rp-total">Charge: ${formatNaira(sale)}<br>Spent: ${formatNaira(mat + je)}<br>Profit: ${formatNaira(sale - mat - je)}</div>` + row('Received from customer', toNum(j.paid));
+    }
+    function jcSave() { saveJobs(); refreshAll(); jcRender(); jlRender(); }
+    function jlRender() {
+      const q = document.getElementById('jl-search').value.toLowerCase().trim();
+      const list = jobs.filter(j => `${j.client} ${j.quoteNo}`.toLowerCase().includes(q)).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      const row = (k, v) => `<div class="flex justify-between gap-2"><span>${k}</span><b>${formatNaira(v)}</b></div>`;
+      const spentOf = j => toNum(j.materialCost) + toNum(j.jobExpense);
+      document.getElementById('jl-list').innerHTML = `<div class="rp-total">Spent on ${list.length} job(s): ${formatNaira(list.reduce((s, j) => s + spentOf(j), 0))}</div>` + (list.map(j => {
+        const items = j.costs || [], other = toNum(j.jobExpense) - items.reduce((s, c) => s + c.amount, 0), sale = toNum(j.salePrice), spent = spentOf(j);
+        return `<div class="rp-card text-xs space-y-1"><b class="text-sm block">${escapeHtml(j.client)} · ${escapeHtml(j.quoteNo)}</b><div>${escapeHtml(j.date || '')} · ${escapeHtml(j.status)}</div>` +
+          (toNum(j.materialCost) ? row('Materials', toNum(j.materialCost)) : '') + items.map(c => row(`${escapeHtml(c.desc)} <small>${escapeHtml(c.date)}</small>`, c.amount)).join('') + (Math.abs(other) > 0.009 ? row('Other job expense', other) : '') +
+          (spent ? '' : '<p>No expenses yet.</p>') + `<hr>${row('Total spent', spent)}${row('Charge', sale)}${row(sale >= spent ? 'Profit' : 'Loss', Math.abs(sale - spent))}<button type="button" class="rp-btn" onclick="openJobCosts('${j.id}')">Add / remove expense</button></div>`;
+      }).join('') || '<p class="text-xs">No jobs found. A quotation appears here after you save it to jobs.</p>');
+    }
+    function jcAdd(e) {
+      e.preventDefault(); const j = jobs.find(x => x.id === jcId), f = e.target.elements, amount = toNum(f.amount.value), desc = f.desc.value.trim();
+      if (!j || !desc || amount <= 0) return showToast('Enter what you bought and the amount.');
+      j.costs = [...(j.costs || []), { desc, amount, date: todayStr() }]; j.jobExpense = toNum(j.jobExpense) + amount; e.target.reset(); jcSave(); showToast('Expense added');
+    }
+    function jcRemove(n) {
+      const j = jobs.find(x => x.id === jcId), c = j?.costs?.[n]; if (!c) return;
+      openConfirmModal('Remove expense?', `${c.desc}: ${formatNaira(c.amount)}`, () => { j.costs.splice(j.costs.indexOf(c), 1); j.jobExpense = Math.max(0, toNum(j.jobExpense) - c.amount); jcSave(); });
+    }
+
     function refreshAll() {
       renderKPIs(); renderDashboard(); renderCustomers(); renderWarrantyTracker();
       renderExpenses(); renderInventory(); renderGoodsSales(); renderCharts(); renderReports();
@@ -2248,6 +2291,7 @@
       if (tab === 'calculator') renderSizingCalc();
       if (tab === 'analytics') renderCharts();
       if (tab === 'operations') opsRender();
+      if (tab === 'jobcosts') { const t = document.getElementById('header-page-title'); if (t) t.textContent = 'Job Expenses'; jlRender(); }
       if (tab === 'reports') { renderReports(); usRender(); }
       if (tab === 'add') { const t = document.getElementById('header-page-title'); if (t) t.textContent = 'Add Product'; }
       if (tab === 'owed' || tab === 'daily') { const t = document.getElementById('header-page-title'); if (t) t.textContent = tab === 'owed' ? 'Who Owes Me' : 'Daily Summary'; tab === 'owed' ? owRender() : dyRender(); }
@@ -2427,13 +2471,14 @@
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cream dark:bg-slate-800 text-navy dark:text-amberbrand">${escapeHtml(j.status)}</span>
             </div>
             <div class="grid grid-cols-3 gap-1.5 text-center text-xs">
-              <div class="bg-slate-50 dark:bg-slate-800/70 rounded-lg p-2"><span class="text-[10px] text-slate-400 block">Sale</span><strong>${formatNaira(sale)}</strong></div>
-              <div class="bg-sky-50 dark:bg-sky-950/40 rounded-lg p-2"><span class="text-[10px] text-sky-600 block">Gross</span><strong class="text-sky-700 dark:text-sky-300">${formatNaira(gross)}</strong></div>
-              <div class="bg-cream dark:bg-amberbrand/15 rounded-lg p-2"><span class="text-[10px] text-amberbrand-dark block">Net</span><strong>${formatNaira(net)}</strong></div>
+              <div class="bg-slate-50 dark:bg-slate-800/70 rounded-lg p-2"><span class="text-[10px] text-slate-400 block">Charge</span><strong>${formatNaira(sale)}</strong></div>
+              <div class="bg-sky-50 dark:bg-sky-950/40 rounded-lg p-2"><span class="text-[10px] text-sky-600 block">Spent</span><strong class="text-sky-700 dark:text-sky-300">${formatNaira(mat + je)}</strong></div>
+              <div class="bg-cream dark:bg-amberbrand/15 rounded-lg p-2"><span class="text-[10px] text-amberbrand-dark block">Profit</span><strong>${formatNaira(net)}</strong></div>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px]">
               <span class="font-bold text-rose-600 dark:text-rose-400">Paid: ${formatNaira(paid)} • Due: ${formatNaira(bal)}</span>
               <div class="flex gap-1.5">
+                <button type="button" onclick="openJobCosts('${j.id}')" class="rp-btn">Expenses</button>
                 <button type="button" onclick="openPaymentModal('${j.id}')" class="px-2.5 py-1 bg-emerald-600 text-white font-bold rounded-lg cursor-pointer">+ Pay</button>
                 <button type="button" onclick="sendLatestPaymentReceipt('${j.id}')" class="px-2.5 py-1 bg-emerald-50 text-emerald-800 font-bold rounded-lg cursor-pointer">WhatsApp Receipt</button>
                 <button type="button" onclick="printInstallationReport('${j.id}')" class="px-2.5 py-1 bg-amber-50 text-amber-900 font-bold rounded-lg cursor-pointer">Report</button>
@@ -2614,6 +2659,11 @@
       }).join('') || (inventory.length ? '<p class="text-xs">No matching products.</p>' : '');
     }
 
+    function handleAddInventory(e) {
+      e.preventDefault();
+      inventory.unshift({ id: 'inv-' + Date.now(), name: document.getElementById('inv-name').value.trim(), category: document.getElementById('inv-category').value, qty: Math.max(0, parseInt(document.getElementById('inv-qty').value, 10) || 0), threshold: Math.max(0, parseInt(document.getElementById('inv-threshold').value, 10) || 0), buyPrice: toNum(document.getElementById('inv-buy').value), sellPrice: toNum(document.getElementById('inv-sell').value) });
+      saveInventory(); e.target.reset(); updateInvProfitPreview(); refreshAll(); showToast('Added to stock!');
+    }
     function adjustStock(id, d) { const i = inventory.find(x => x.id === id); if (i) { i.qty = Math.max(0, toNum(i.qty) + d); saveInventory(); refreshAll(); } }
     function openSellGoodsModal(id) {
       const i = inventory.find(x => x.id === id); if (!i) return;
@@ -3038,10 +3088,21 @@
 
     // Dual-Mode Sizing Calculator
     function toggleCustomWatt() { document.getElementById('calc-panel-custom').classList.toggle('hidden', document.getElementById('calc-panel-watt').value !== 'custom'); }
+    const cxMin = t => { const [a, b] = String(t).split(':').map(Number); return a * 60 + (b || 0); };
+    const cxTime = t => { const m = cxMin(t), a = Math.floor(m / 60); return `${a % 12 || 12}:${String(m % 60).padStart(2, '0')} ${a < 12 ? 'AM' : 'PM'}`; };
+    // Split an appliance's running hours into sun time (panels) and the rest (battery). Same start and end means 24 hours.
+    function cxHours(a) {
+      const f = cxMin(a.from), t = cxMin(a.to), s = cxMin(document.getElementById('cx-sun-from').value || '09:00'), e = cxMin(document.getElementById('cx-sun-to').value || '16:00');
+      const parts = t > f ? [[f, t]] : [[f, 1440], [0, t]], suns = e > s ? [[s, e]] : [];
+      let total = 0, day = 0;
+      parts.forEach(([x, y]) => { total += y - x; suns.forEach(([p, q]) => { day += Math.max(0, Math.min(y, q) - Math.max(x, p)); }); });
+      return { total: total / 60, day: day / 60, night: (total - day) / 60 };
+    }
     function addAppliance() {
-      const name = document.getElementById('calc-app-name').value.trim() || 'Load', watts = toNum(document.getElementById('calc-app-watts').value), qty = Math.max(1, toNum(document.getElementById('calc-app-qty').value)), hrs = Math.max(0.5, toNum(document.getElementById('calc-app-hrs').value));
+      const name = document.getElementById('calc-app-name').value.trim() || 'Load', watts = toNum(document.getElementById('calc-app-watts').value), qty = Math.max(1, toNum(document.getElementById('calc-app-qty').value)), from = document.getElementById('calc-app-from').value, to = document.getElementById('calc-app-to').value;
+      if (!from || !to) return showToast('Choose the start and end time.');
       if (watts <= 0) return showToast('Enter wattage > 0');
-      appliances.push({ name, watts, qty, hrs, surge: document.getElementById('calc-app-surge').checked }); document.getElementById('calc-app-surge').checked = false; document.getElementById('calc-app-name').value = ''; document.getElementById('calc-app-watts').value = ''; renderSizingCalc();
+      appliances.push({ name, watts, qty, from, to, surge: document.getElementById('calc-app-surge').checked }); document.getElementById('calc-app-surge').checked = false; document.getElementById('calc-app-name').value = ''; document.getElementById('calc-app-watts').value = ''; renderSizingCalc();
     }
     function renderSizingCalc() {
       const sel = document.getElementById('calc-panel-watt').value;
@@ -3050,15 +3111,16 @@
       const sunHrs = Math.max(1, toNum(document.getElementById('calc-sun-hours').value));
       const v = parseInt(document.getElementById('calc-voltage').value || '24', 10);
       const arrayW = pWatt * pCount;
-      const totalWh = appliances.reduce((s, a) => s + a.watts * a.qty * a.hrs, 0);
+      const wh = k => appliances.reduce((s, a) => s + a.watts * a.qty * cxHours(a)[k], 0);
+      const totalWh = wh('total'), dayWh = wh('day'), nightWh = wh('night');
       const peakW = appliances.reduce((s, a) => s + a.watts * a.qty, 0);
       const daytimeHrs = peakW > 0 ? ((arrayW * 0.8 * sunHrs) / peakW) : 0;
       const surgeW = peakW + Math.max(0, ...appliances.filter(a => a.surge).map(a => a.watts * 2));
       const recKva = peakW > 0 ? Math.max(1, Math.ceil((peakW * 1.25 / 0.8) / 500) * 0.5, Math.ceil((surgeW / 1.6) / 500) * 0.5) : 0;
-      const batWh = totalWh * Math.min(100, cxVal('share')) / 100 * cxVal('days') / (cxVal('type') * 0.9), batAh = Math.ceil(batWh / v);
-      const solarW = Math.ceil(totalWh / (sunHrs * 0.75)), panels = Math.ceil(solarW / Math.max(1, pWatt));
+      const batWh = nightWh * cxVal('days') / (cxVal('type') * 0.9), batAh = Math.ceil(batWh / v);
+      const solarW = Math.ceil((dayWh + nightWh / (cxVal('type') > 0.6 ? 0.85 : 0.75)) / (sunHrs * 0.75)), panels = Math.ceil(solarW / Math.max(1, pWatt));
 
-      document.getElementById('calc-appliances-list').innerHTML = appliances.map((a, i) => `<div class="flex justify-between text-xs bg-white dark:bg-slate-900 border dark:border-slate-700 rounded-lg px-3 py-2"><span><strong>${escapeHtml(a.name)}</strong> — ${a.qty}×${a.watts}W×${a.hrs}h</span><button type="button" onclick="appliances.splice(${i},1);renderSizingCalc()" class="text-rose-600 font-bold cursor-pointer">&times;</button></div>`).join('');
+      document.getElementById('calc-appliances-list').innerHTML = appliances.map((a, i) => `<div class="flex justify-between text-xs bg-white dark:bg-slate-900 border dark:border-slate-700 rounded-lg px-3 py-2"><span><strong>${escapeHtml(a.name)}</strong> — ${a.qty}×${a.watts}W<br>${cxTime(a.from)} – ${cxTime(a.to)}<br>☀ ${+cxHours(a).day.toFixed(1)}h panels · 🌙 ${+cxHours(a).night.toFixed(1)}h battery</span><button type="button" onclick="appliances.splice(${i},1);renderSizingCalc()" class="text-rose-600 font-bold cursor-pointer">&times;</button></div>`).join('');
       document.getElementById('calc-res-daytime').textContent = `${daytimeHrs.toFixed(1)} hrs`;
       document.getElementById('calc-res-array').textContent = `${arrayW.toLocaleString()} W array`;
       document.getElementById('calc-res-wh').textContent = `${Math.round(totalWh).toLocaleString()} Wh`;
@@ -3069,9 +3131,9 @@
       document.getElementById('calc-res-solar').textContent = `${solarW} W`;
       document.getElementById('calc-res-panels').textContent = `~${panels} × ${pWatt}W`;
       const bv = cxVal('bv'), bah = cxVal('bah'), fits = bv > 0 && bah > 0 && v % bv === 0, series = fits ? v / bv : 0, parallel = fits ? Math.ceil(batAh / bah) : 0;
-      cxResult = { kva: recKva, panels, pWatt, batteries: series * parallel, bv, bah, amps: Math.ceil(panels * pWatt / v * 1.25) };
+      cxResult = { fits, kva: recKva, panels, pWatt, batteries: series * parallel, bv, bah, amps: Math.ceil(panels * pWatt / v * 1.25) };
       const tip = recKva > 3 && v < 48 ? 'Use a 48V system for this inverter size.' : recKva > 1.5 && v < 24 ? 'Use at least 24V for this inverter size.' : '';
-      document.getElementById('calc-extra').innerHTML = !peakW ? 'Add your loads to see the design.' : `<b>Start-up surge:</b> ${Math.round(surgeW)} W<br><b>Batteries:</b> ${fits ? `${series * parallel} × ${bv}V ${bah}Ah (${series} in series, ${parallel} in parallel)` : 'Battery voltage does not fit the system voltage.'}<br><b>Charge controller:</b> at least ${cxResult.amps} A<br>${tip ? `<b class="text-rose-600">${tip}</b><br>` : ''}Estimate only. Check the inverter, battery and panel datasheets before installing.`;
+      document.getElementById('calc-extra').innerHTML = !peakW ? 'Add your loads to see the design.' : `<b>Day load (panels):</b> ${Math.round(dayWh).toLocaleString()} Wh<br><b>Night load (battery):</b> ${Math.round(nightWh).toLocaleString()} Wh<br><b>Start-up surge:</b> ${Math.round(surgeW)} W<br><b>Batteries:</b> ${fits ? `${series * parallel} × ${bv}V ${bah}Ah (${series} in series, ${parallel} in parallel)` : 'Battery voltage does not fit the system voltage.'}<br><b>Charge controller:</b> at least ${cxResult.amps} A<br>${tip ? `<b class="text-rose-600">${tip}</b><br>` : ''}Estimate only. Check the inverter, battery and panel datasheets before installing.`;
     }
     let cxResult = {};
     const CX_KEY = 'myns_calc_prices_v1', CX_P = ['p-inv','p-pan','p-bat','p-ins'];
@@ -3080,7 +3142,7 @@
     function cxType(){const li=cxVal('type')>0.6;document.getElementById('cx-bv').value=li?24:12;document.getElementById('cx-bah').value=li?100:200;renderSizingCalc();}
     function cxSave(){try{localStorage.setItem(CX_KEY,JSON.stringify(Object.fromEntries(CX_P.map(i=>[i,cxVal(i)]))));}catch{}}
     document.addEventListener('DOMContentLoaded',()=>{try{const p=JSON.parse(localStorage.getItem(CX_KEY))||{};CX_P.forEach(i=>{if(p[i])document.getElementById('cx-'+i).value=p[i];});}catch{}});
-    function cxReady(){renderSizingCalc();if(!appliances.length){showToast('Add your loads first.');return false;}if(!cxResult.batteries&&cxVal('share')&&cxVal('days')){showToast('Check the battery voltage and Ah.');return false;}return true;}
+    function cxReady(){renderSizingCalc();if(!appliances.length){showToast('Add your loads first.');return false;}if(!cxResult.fits){showToast('Check the battery voltage and Ah.');return false;}return true;}
     function createQuoteFromSizing() {
       if(!cxReady())return;const r=cxResult;
       quoteItems=[{desc:`${r.kva} kVA Hybrid Inverter`,qty:1,price:cxVal('p-inv')},{desc:`${r.pWatt}W Solar Panel`,qty:r.panels,price:cxVal('p-pan')},{desc:`${r.bv}V ${r.bah}Ah Battery`,qty:r.batteries,price:cxVal('p-bat')},{desc:'Installation, mounting & protection',qty:1,price:cxVal('p-ins')}].filter(x=>x.qty>0);
@@ -3088,7 +3150,7 @@
       renderQuoteItemRows(); document.getElementById('qb-quote-no').value = getNextQuoteNumber(); renderInvoicePreview(); switchTab('quote');
     }
     function cxPrint(){if(!cxReady())return;const w=window.open('','_blank');if(!w){showToast('Allow pop-ups to print.');return;}const t=id=>document.getElementById(id).textContent;
-      w.document.write(`<meta charset="utf-8"><title>Sizing report</title><body style="font:14px Arial;margin:24px"><h2>MYNS SOLAR — System Sizing</h2><table cellpadding="4"><tr><th>Load</th><th>Qty</th><th>Watts</th><th>Hours</th></tr>${appliances.map(a=>`<tr><td>${opsEsc(a.name)}</td><td>${a.qty}</td><td>${a.watts}</td><td>${a.hrs}</td></tr>`).join('')}</table><p>Daily energy: ${t('calc-res-wh')}<br>Inverter: ${t('calc-res-inverter')}<br>Panels: ${t('calc-res-panels')}</p>${document.getElementById('calc-extra').innerHTML}</body>`);w.document.close();setTimeout(()=>{w.focus();w.print();},300);}
+      w.document.write(`<meta charset="utf-8"><title>Sizing report</title><body style="font:14px Arial;margin:24px"><h2>MYNS SOLAR — System Sizing</h2><table cellpadding="4"><tr><th>Load</th><th>Qty</th><th>Watts</th><th>Time</th><th>Panel hrs</th><th>Battery hrs</th></tr>${appliances.map(a=>`<tr><td>${opsEsc(a.name)}</td><td>${a.qty}</td><td>${a.watts}</td><td>${cxTime(a.from)} – ${cxTime(a.to)}</td><td>${+cxHours(a).day.toFixed(1)}</td><td>${+cxHours(a).night.toFixed(1)}</td></tr>`).join('')}</table><p>Daily energy: ${t('calc-res-wh')}<br>Inverter: ${t('calc-res-inverter')}<br>Panels: ${t('calc-res-panels')}</p>${document.getElementById('calc-extra').innerHTML}</body>`);w.document.close();setTimeout(()=>{w.focus();w.print();},300);}
 
     // Reports & Backup
     function renderReports() {
@@ -3264,5 +3326,80 @@ function undoSale(n) {
 }
 </script>
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+<div id="jc-modal" role="dialog" aria-modal="true" aria-label="Job expenses" style="display:none;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.7);align-items:center;justify-content:center;padding:12px">
+  <div class="rp bg-white dark:bg-slate-900 rounded-2xl p-4" style="width:100%;max-width:420px;max-height:88vh;overflow:auto">
+    <div class="flex justify-between items-center"><b>Job expenses</b><button type="button" class="rp-btn" onclick="closeJobCosts()">Close</button></div>
+    <form class="rp" onsubmit="jcAdd(event)"><input name="desc" list="jc-kinds" placeholder="What did you spend on?" required><input name="amount" type="number" min="1" step="any" inputmode="decimal" placeholder="Amount (₦)" required><button class="rp-btn">Add expense</button></form>
+    <datalist id="jc-kinds"><option>Transport</option><option>Workmen</option><option>Cables</option><option>Mounting materials</option><option>Feeding</option></datalist>
+    <div class="rp text-xs" id="jc-body"></div>
+  </div>
+</div>
+<script>
+// Online backup (Supabase). The publishable key is meant to be public; the table's security rules protect the data.
+const CL_URL='https://fwzhcorlwtwcdgjmtfxj.supabase.co', CL_PUB='sb_publishable_YJNPhdDy4e8LWwbvypLZ8g_JQ3sGuKt', CL_STORE='myns_cloud_v1';
+// Business records only: no passwords, PIN or fingerprint data
+const CL_KEYS=[JOBS_KEY,EXPENSES_KEY,INVENTORY_KEY,GOODS_SALES_KEY,BANK_KEY,QUOTE_SEQ_KEY,OPS_PURCHASES_KEY,OPS_REMINDERS_KEY,OPS_MATERIAL_ISSUES_KEY,OPS_SUPPLIERS_KEY,RP_KEY,CT_KEY,CX_KEY];
+const clGet=()=>{try{return JSON.parse(localStorage.getItem(CL_STORE))||{};}catch{return {};}};
+const clPut=v=>localStorage.setItem(CL_STORE,JSON.stringify(v));
+let clToken='', clExpires=0, clWait=null, clBusy=false, clRows=[];
+async function clFetch(path,opt={}){
+  const r=await fetch(CL_URL+path,{...opt,headers:{apikey:CL_PUB,'Content-Type':'application/json',...opt.headers}});
+  const t=await r.text(), d=t?JSON.parse(t):null;
+  if(!r.ok) throw new Error(d?.msg||d?.error_description||d?.message||('Error '+r.status));
+  return d;
+}
+function clKeep(d,email){ clToken=d.access_token; clExpires=Date.now()+(d.expires_in-60)*1000; clPut({...clGet(),email,refresh:d.refresh_token}); }
+async function clAuth(){
+  if(!clToken||Date.now()>clExpires){
+    const c=clGet(); if(!c.refresh) throw new Error('Sign in to online backup first.');
+    clWait=clWait||clFetch('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:c.refresh})}).then(d=>clKeep(d,c.email)).finally(()=>clWait=null);
+    await clWait;
+  }
+  return {Authorization:'Bearer '+clToken};
+}
+function clRender(){
+  const c=clGet(), on=!!c.refresh;
+  document.getElementById('cl-form').style.display=on?'none':'';
+  document.getElementById('cl-in').style.display=on?'':'none';
+  document.getElementById('cl-status').textContent=on?`Signed in as ${c.email}. Last backup from this phone: ${c.last?new Date(c.last).toLocaleString():'none yet'}`:'Sign in with the user you added in Supabase.';
+}
+async function clSignIn(e){
+  e.preventDefault(); const f=e.target.elements;
+  try{ const email=f.email.value.trim(); clKeep(await clFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password:f.pass.value})}),email); e.target.reset(); clRender(); showToast('Signed in'); }
+  catch(x){ showToast(x.message); }
+}
+function clSignOut(){ localStorage.removeItem(CL_STORE); clToken=''; document.getElementById('cl-list').innerHTML=''; clRender(); }
+async function clBackup(auto){
+  if(clBusy) return; clBusy=true;
+  try{
+    const data={}; CL_KEYS.forEach(k=>{const v=localStorage.getItem(k); if(v!==null) data[k]=v;});
+    await clFetch('/rest/v1/backups',{method:'POST',headers:{...await clAuth(),Prefer:'return=minimal'},body:JSON.stringify({data})});
+    clPut({...clGet(),last:Date.now()}); clRender(); if(!auto) showToast('Backed up online');
+  }catch(x){ if(!auto) showToast('Backup failed: '+x.message); }
+  finally{ clBusy=false; }
+}
+async function clList(){
+  const box=document.getElementById('cl-list'); box.textContent='Loading…';
+  try{
+    clRows=await clFetch('/rest/v1/backups?select=data,created_at&order=created_at.desc&limit=5',{headers:await clAuth()});
+    const n=(d,k)=>{try{return JSON.parse(d[k]||'[]').length;}catch{return 0;}};
+    box.innerHTML=clRows.map((r,i)=>`<button type="button" class="rp-btn" onclick="clRestore(${i})">${escapeHtml(new Date(r.created_at).toLocaleString())}: ${n(r.data,JOBS_KEY)} jobs, ${n(r.data,INVENTORY_KEY)} stock, ${n(r.data,RP_KEY)} repairs</button>`).join('')||'No online backup yet.';
+  }catch(x){ box.textContent='Could not load: '+x.message; }
+}
+function clRestore(i){
+  const r=clRows[i]; if(!r) return;
+  openConfirmModal('Restore this backup?','It replaces the records on this phone.',()=>{
+    const old=CL_KEYS.map(k=>[k,localStorage.getItem(k)]);
+    const write=list=>list.forEach(([k,v])=>v===null||v===undefined?localStorage.removeItem(k):localStorage.setItem(k,v));
+    try{ write(CL_KEYS.map(k=>[k,r.data[k]])); }catch{ write(old); return showToast('Restore failed. Nothing was changed.'); }
+    clPut({...clGet(),last:Date.now()}); location.reload();
+  });
+}
+// Once a day, after the first manual backup or restore on this phone
+function clAutoBackup(){ const c=clGet(); if(navigator.onLine&&c.refresh&&c.last&&Date.now()-c.last>20*3600000) clBackup(true); }
+clRender(); setTimeout(clAutoBackup,5000);
+window.addEventListener('online',clAutoBackup);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) clAutoBackup(); });
+</script>
 </body>
 </html>
