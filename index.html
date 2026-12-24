@@ -111,8 +111,52 @@
       const no='S-'+Date.now().toString(36).toUpperCase();
       c.slice().reverse().forEach((l,n)=>{const i=inventory.find(x=>x.id===l.id);i.qty=toNum(i.qty)-l.qty;goodsSales.unshift({id:'gs-'+Date.now()+'-'+n,saleNo:no,date:todayStr(),itemName:i.name,customer:name||'Walk-in Buyer',phone:document.getElementById('ct-phone').value.trim(),qty:l.qty,buyPrice:toNum(i.buyPrice),sellPrice:l.price,paid:0});});
       const first=ctLines(no)[0];first.paid=paid;first.pays=[{date:todayStr(),amount:paid,method:document.getElementById('ct-method').value}];saveInventory();saveGoodsSales();opsWrite(CT_KEY,[]);['ct-name','ct-phone','ct-paid'].forEach(x=>document.getElementById(x).value='');bcStop();refreshAll();ctRender();ctPrint(no);}
-    function ctPrint(no){const l=ctLines(no);if(!l.length)return;const t=ctTotal(l),due=ctDue(no),w=window.open('','_blank');if(!w){showToast('Sale saved. Allow pop-ups, then tap Print.');return;}
-      w.document.write(`<meta charset="utf-8"><title>${opsEsc(no)}</title><body style="font:13px Arial;margin:16px"><h2>MYNS SOLAR — ${due?'INVOICE':'RECEIPT'}</h2><p>${opsEsc(no)} · ${opsEsc(l[0].date)}<br>${opsEsc(l[0].customer)} ${opsEsc(l[0].phone)}</p><table width="100%" cellpadding="4" border="1" style="border-collapse:collapse"><tr><th>Item</th><th>Qty</th><th>Price</th><th>Amount</th></tr>${l.map(g=>`<tr><td>${opsEsc(g.itemName)}</td><td>${opsEsc(g.qty)}</td><td>${opsNaira(g.sellPrice)}</td><td>${opsNaira(g.qty*g.sellPrice)}</td></tr>`).join('')}</table><h3>Total: ${opsNaira(t)}<br>Paid: ${opsNaira(t-due)}<br>Balance: ${opsNaira(due)}</h3><p>Thank you.</p></body>`);w.document.close();setTimeout(()=>{w.focus();w.print();},300);}
+    let rcImg = null, rcName = '';
+    function ctPrint(no) {
+      const l = ctLines(no); if (!l.length) return;
+      const total = ctTotal(l), due = ctDue(no), val = id => (document.getElementById(id)?.value || '').trim();
+      rcImg = drawQuoteReceipt({ docType: due ? 'Invoice' : 'Receipt', quoteNo: no, issueDate: l[0].date, dueDate: '', clientName: l[0].customer, clientPhone: l[0].phone || '', clientAddress: '',
+        items: l.map(g => ({ desc: g.itemName, qty: toNum(g.qty), price: toNum(g.sellPrice) })), subtotal: total, discount: 0, vatPct: 0, vatAmount: 0, grandTotal: total, paid: total - due, balance: due,
+        businessPhone: val('qb-business-phone'), bankName: val('qb-bank-name'), accountName: val('qb-bank-account-name'), accountNo: val('qb-bank-account-no'), notes: 'Thank you for your business.' });
+      rcName = `${due ? 'Invoice' : 'Receipt'}-${no}.png`;
+      document.getElementById('rc-view').src = rcImg.toDataURL('image/png');
+      document.getElementById('rc-modal').style.display = 'flex';
+    }
+    function rcClose() { document.getElementById('rc-modal').style.display = 'none'; }
+    function rcShare() {
+      rcImg.toBlob(async blob => {
+        const file = new File([blob], rcName, { type: 'image/png' });
+        if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = rcName; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      }, 'image/png');
+    }
+    async function rcPrint() {
+      const area = document.getElementById('print-area');
+      area.innerHTML = `<img src="${rcImg.toDataURL('image/png')}" style="display:block;margin:0 auto;max-width:100%;max-height:270mm">`;
+      try { await area.firstChild.decode(); } catch {}
+      window.print();
+    }
+    function ieOpen(id) {
+      const i = inventory.find(x => x.id === id); if (!i) return;
+      const f = document.getElementById('ie-form');
+      f.dataset.id = id; f.elements.n.value = i.name; f.elements.c.value = i.category; f.elements.q.value = toNum(i.qty); f.elements.t.value = toNum(i.threshold); f.elements.b.value = toNum(i.buyPrice); f.elements.s.value = toNum(i.sellPrice);
+      document.getElementById('ie-modal').style.display = 'flex';
+    }
+    function ieClose() { document.getElementById('ie-modal').style.display = 'none'; }
+    function ieSave(e) {
+      e.preventDefault();
+      const form = e.target, f = form.elements, i = inventory.find(x => x.id === form.dataset.id), name = f.n.value.trim();
+      if (!i || !name) return;
+      if (inventory.some(x => x !== i && x.name.toLowerCase() === name.toLowerCase())) return showToast('Another product already has that name.');
+      // keep past sales linked to the product if its name changes
+      if (name !== i.name) { goodsSales.forEach(g => { if (g.itemName === i.name) g.itemName = name; }); saveGoodsSales(); }
+      const oldPrice = toNum(i.sellPrice);
+      Object.assign(i, { name, category: f.c.value, qty: toNum(f.q.value), threshold: toNum(f.t.value), buyPrice: toNum(f.b.value), sellPrice: toNum(f.s.value) });
+      const cart = opsRead(CT_KEY);
+      cart.forEach(l => { if (l.id === i.id) { l.name = name; if (l.price === oldPrice) l.price = i.sellPrice; } });
+      opsWrite(CT_KEY, cart);
+      saveInventory(); refreshAll(); ctRender(); ieClose(); showToast('Product updated');
+    }
     function owAll(){const o=jobs.map(j=>({ref:j.quoteNo,name:j.client,phone:j.phone,due:toNum(j.salePrice)-toNum(j.paid),kind:j.status==='Quoted'?'Quote not yet accepted':'Job'}));
       opsRead(RP_KEY).forEach(r=>o.push({ref:r.no||'Repair',name:r.client,phone:r.phone,due:rpCharge(r)-rpNum(r.paid),kind:'Repair'}));
       [...new Set(goodsSales.map(g=>g.saleNo).filter(Boolean))].forEach(no=>{const g=ctLines(no)[0];o.push({ref:no,name:g.customer,phone:g.phone,due:ctDue(no),kind:'Sale'});});
@@ -2483,7 +2527,7 @@
                 <button type="button" onclick="sendLatestPaymentReceipt('${j.id}')" class="px-2.5 py-1 bg-emerald-50 text-emerald-800 font-bold rounded-lg cursor-pointer">WhatsApp Receipt</button>
                 <button type="button" onclick="printInstallationReport('${j.id}')" class="px-2.5 py-1 bg-amber-50 text-amber-900 font-bold rounded-lg cursor-pointer">Report</button>
                 <button type="button" onclick="loadJobIntoQuoteBuilder('${j.id}')" class="px-2.5 py-1 bg-sky-50 text-sky-800 font-bold rounded-lg cursor-pointer">Invoice</button>
-                <button type="button" onclick="openEditModal('${j.id}')" class="px-2.5 py-1 bg-cream text-navy font-bold rounded-lg cursor-pointer">Edit</button>
+                <button type="button" onclick="openEditModal('${j.id}')" class="rp-btn" style="min-width:84px;font-size:14px">✎ Edit</button>
                 <button type="button" onclick="deleteJob('${j.id}')" class="px-2.5 py-1 bg-rose-50 text-rose-700 font-bold rounded-lg cursor-pointer">Del</button>
               </div>
             </div>
@@ -2578,7 +2622,7 @@
           <div><p class="text-sm font-bold text-navy dark:text-white">${escapeHtml(e.title)}</p><p class="text-[11px] text-slate-500">${escapeHtml(e.category)} • ${escapeHtml(e.date)}</p></div>
           <div class="flex items-center gap-1.5">
             <strong class="text-sm text-orange-600 mr-1">${formatNaira(e.amount)}</strong>
-            <button type="button" onclick="editExpense('${e.id}')" class="px-2 py-1 text-xs bg-cream text-navy font-bold rounded-lg cursor-pointer">Edit</button>
+            <button type="button" onclick="editExpense('${e.id}')" class="rp-btn" style="min-width:84px;font-size:14px">✎ Edit</button>
             <button type="button" onclick="deleteExpense('${e.id}')" class="px-2 py-1 text-xs bg-rose-50 text-rose-700 rounded-lg cursor-pointer">Del</button>
           </div>
         </div>`).join('');
@@ -2651,6 +2695,7 @@
           <div class="text-[11px]">${isStaff() ? '' : cell('Cost', formatNaira(i.buyPrice))}${cell('Selling', formatNaira(i.sellPrice))}${isStaff() ? '' : cell('Profit', formatNaira(toNum(i.sellPrice) - toNum(i.buyPrice)))}</div>
           <div class="flex flex-wrap gap-2">
             <button type="button" class="${btn}" onclick="ctAdd('${i.id}')">🛒 Add to cart</button>
+            ${isStaff() ? '' : `<button type="button" class="${btn}" onclick="ieOpen('${i.id}')">✎ Edit price</button>`}
             <button type="button" class="${btn}" aria-label="Remove one" onclick="adjustStock('${i.id}',-1)">−</button>
             <button type="button" class="${btn}" aria-label="Add one" onclick="adjustStock('${i.id}',1)">+</button>
             <button type="button" class="${btn}" ${toNum(i.qty) <= 0 ? 'disabled' : ''} onclick="openSellGoodsModal('${i.id}')">Sell</button>
@@ -3401,5 +3446,9 @@ clRender(); setTimeout(clAutoBackup,5000);
 window.addEventListener('online',clAutoBackup);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) clAutoBackup(); });
 </script>
+<div id="ie-modal" role="dialog" aria-modal="true" aria-label="Edit product" style="display:none;position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:12px">
+  <div class="rp bg-white dark:bg-slate-900 rounded-2xl p-4" style="width:100%;max-width:440px;max-height:90vh;overflow:auto"><b>Edit product</b><form id="ie-form" class="rp" onsubmit="ieSave(event)"><label class="text-xs font-bold">Product name<input name="n" type="text" required></label><label class="text-xs font-bold">Category<select name="c"><option>Solar Panels</option><option>Inverters</option><option>Batteries</option><option>Appliances</option><option>Accessories</option></select></label><div class="rp-grid"><label class="text-xs font-bold">Cost price (₦)<input name="b" type="number" min="0" step="any" inputmode="decimal" required></label><label class="text-xs font-bold">Selling price (₦)<input name="s" type="number" min="0" step="any" inputmode="decimal" required></label><label class="text-xs font-bold">Quantity<input name="q" type="number" min="0" step="any" inputmode="decimal" required></label><label class="text-xs font-bold">Low-stock alert at<input name="t" type="number" min="0" step="any" inputmode="decimal" required></label></div><button class="rp-btn">Save changes</button><button type="button" class="rp-btn" onclick="ieClose()">Cancel</button></form></div></div>
+<div id="rc-modal" role="dialog" aria-modal="true" aria-label="Receipt" style="display:none;position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:12px">
+  <div class="rp bg-white dark:bg-slate-900 rounded-2xl p-4" style="width:100%;max-width:440px;max-height:90vh;overflow:auto"><div class="flex gap-2 flex-wrap"><button type="button" class="rp-btn" onclick="rcShare()">Share / Save</button><button type="button" class="rp-btn" onclick="rcPrint()">Print</button><button type="button" class="rp-btn" onclick="rcClose()">Close</button></div><img id="rc-view" alt="Sales receipt" style="width:100%;height:auto"></div></div>
 </body>
 </html>
